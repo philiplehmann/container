@@ -1,4 +1,4 @@
-import { dockerSpawn } from './docker-helper';
+import { dockerSpawn } from './docker-helper.ts';
 
 export function dockerImageRemove(image: string) {
   return new Promise<void>((resolve) => {

@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { ExecutorContext } from '@nx/devkit';
-import { envForDockerFile } from './docker-helper';
+import { envForDockerFile } from './docker-helper.ts';
 
 export const versionFromPackageJson = (
   packageName: string,
