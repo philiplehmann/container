@@ -1,7 +1,7 @@
 # Build the image with `bun nx docker-build-test office-pdf`.
 #
 # Run the container with `docker run -p 3000:3000 -t philiplehmann/office-pdf`.
-FROM rust:1.100.0-slim-trixie AS build
+FROM rust:1.100.0-slim-trixie@sha256:24516ae4487ab804e3db145c93f7240e58e225587ab9b7c62ea31a218727bf67 AS build
 
 ARG BUILDKIT_SBOM_SCAN_STAGE=true
 
@@ -23,7 +23,7 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry,sharing=locked \
     cargo build --release --locked --offline --bin office-pdf && \
     cp target/release/office-pdf /office-pdf
 
-FROM debian:trixie-slim
+FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
 
 ARG OFFICE_PDF_VERSION
 
