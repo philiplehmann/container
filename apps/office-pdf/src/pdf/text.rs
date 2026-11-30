@@ -158,49 +158,125 @@ pub fn extract(bytes: &[u8], password: Option<&str>, pages: &[u32]) -> Result<Ve
   Ok(out)
 }
 
-/// Group glyphs into lines: glyphs whose baselines are close form a line, ordered left to right;
-/// a gap wider than a fraction of the font size becomes a space.
+/// Whether two glyphs sit on the same baseline.
+fn same_baseline(a: &Run, b: &Run) -> bool {
+  (a.baseline - b.baseline).abs() <= a.size.min(b.size) * 0.4
+}
+
+/// A line being assembled: its glyphs, its right edge, and the text and left of each segment in it.
+struct Row {
+  runs: Vec<Run>,
+  right: f64,
+  segments: Vec<(String, f64)>,
+}
+
+/// Group glyphs into lines, in two passes so overlapping text layers (a stamp over a heading)
+/// stay apart instead of being interleaved glyph by glyph:
+///
+/// 1. In drawing order, glyphs that follow each other closely on the same baseline, left to
+///    right, form a segment (as pdftotext builds words from the content stream).
+/// 2. Segments on the same baseline share a line when they sit side by side; a segment overlapping
+///    every line on its baseline starts a line of its own (or is dropped when it repeats one, fake
+///    bold drawn as a second pass).
+///
+/// Within a line, a gap wider than a fraction of the font size becomes a space.
 fn lines(mut runs: Vec<Run>) -> Vec<Line> {
   runs.retain(|r| !r.text.chars().all(char::is_control));
-  runs.sort_by(|a, b| a.baseline.total_cmp(&b.baseline));
-  let mut groups: Vec<Vec<Run>> = Vec::new();
+
+  let mut segments: Vec<Vec<Run>> = Vec::new();
   for run in runs {
+    if let Some(segment) = segments.last_mut() {
+      let last = segment.last().expect("segments are never empty");
+      // Glyphs drawn twice (fake bold) at the same spot appear once.
+      if (run.x - last.x).abs() < 0.01 && (run.baseline - last.baseline).abs() < 0.01 && run.text == last.text {
+        continue;
+      }
+      // Next to the previous glyph: not back over it, not past a word gap (wider gaps start a
+      // segment of their own, which pass 2 joins back when nothing overlaps).
+      let size = run.size.min(last.size);
+      let adjacent = (last.right - size * 0.3..=last.right + size).contains(&run.x);
+      if same_baseline(last, &run) && adjacent {
+        segment.push(run);
+        continue;
+      }
+    }
+    segments.push(vec![run]);
+  }
+
+  segments.sort_by(|a, b| a[0].baseline.total_cmp(&b[0].baseline));
+  let mut groups: Vec<Vec<Vec<Run>>> = Vec::new();
+  for segment in segments {
     match groups.last_mut() {
-      Some(group) if (group[0].baseline - run.baseline).abs() <= group[0].size.min(run.size) * 0.4 => group.push(run),
-      _ => groups.push(vec![run]),
+      Some(group) if same_baseline(&group[0][0], &segment[0]) => group.push(segment),
+      _ => groups.push(vec![segment]),
     }
   }
-  groups
-    .into_iter()
-    .filter_map(|mut group| {
-      group.sort_by(|a, b| a.x.total_cmp(&b.x));
-      let size = group.iter().map(|r| r.size).fold(0.0, f64::max);
-      let mut text = String::new();
-      let mut previous: Option<&Run> = None;
-      for run in &group {
-        if let Some(p) = previous {
-          let gap = run.x - p.right;
-          let space_before = run.text.starts_with(' ') || text.ends_with(' ');
-          if gap > run.size.min(p.size) * 0.18 && !space_before {
-            text.push(' ');
-          }
-          // Glyphs drawn twice (fake bold) at the same spot appear once.
-          if (run.x - p.x).abs() < 0.01 && run.text == p.text {
-            continue;
-          }
-        }
-        text.push_str(&run.text);
-        previous = Some(run);
+
+  let mut out: Vec<(f64, Line)> = Vec::new();
+  for mut group in groups {
+    group.sort_by(|a, b| a[0].x.total_cmp(&b[0].x));
+    let mut rows: Vec<Row> = Vec::new();
+    for segment in group {
+      let x = segment[0].x;
+      let right = segment.iter().map(|r| r.right).fold(f64::MIN, f64::max);
+      let size = segment.iter().map(|r| r.size).fold(0.0, f64::max);
+      let text: String = segment.iter().map(|r| r.text.as_str()).collect();
+      if let Some(row) = rows.iter_mut().find(|row| row.right <= x + size * 0.3) {
+        row.runs.extend(segment);
+        row.right = row.right.max(right);
+        row.segments.push((text, x));
+      } else if !rows.iter().any(|row| {
+        row
+          .segments
+          .iter()
+          .any(|(t, tx)| *t == text && (tx - x).abs() < size * 0.1)
+      }) {
+        rows.push(Row {
+          runs: segment,
+          right,
+          segments: vec![(text, x)],
+        });
       }
-      let text = text.trim_end().to_string();
-      (!text.trim().is_empty()).then(|| Line {
-        x: group[0].x,
-        top: group[0].baseline - size * 0.8,
-        size,
-        text,
-      })
-    })
-    .collect()
+    }
+    for Row { runs, .. } in rows {
+      let baseline = runs[0].baseline;
+      if let Some(line) = line(runs) {
+        out.push((baseline, line));
+      }
+    }
+  }
+  out.sort_by(|(a, la), (b, lb)| a.total_cmp(b).then(la.x.total_cmp(&lb.x)));
+  out.into_iter().map(|(_, line)| line).collect()
+}
+
+/// One line's glyphs as text, left to right.
+fn line(mut runs: Vec<Run>) -> Option<Line> {
+  runs.sort_by(|a, b| a.x.total_cmp(&b.x));
+  let size = runs.iter().map(|r| r.size).fold(0.0, f64::max);
+  let mut text = String::new();
+  let mut previous: Option<&Run> = None;
+  for run in &runs {
+    if let Some(p) = previous {
+      let gap = run.x - p.right;
+      let space_before = run.text.starts_with(' ') || text.ends_with(' ');
+      if gap > run.size.min(p.size) * 0.18 && !space_before {
+        text.push(' ');
+      }
+      // Glyphs drawn twice (fake bold) at the same spot appear once.
+      if (run.x - p.x).abs() < 0.01 && run.text == p.text {
+        continue;
+      }
+    }
+    text.push_str(&run.text);
+    previous = Some(run);
+  }
+  let text = text.trim_end().to_string();
+  (!text.trim().is_empty()).then(|| Line {
+    x: runs[0].x,
+    top: runs[0].baseline - size * 0.8,
+    size,
+    text,
+  })
 }
 
 /// pdftotext's output: the lines of each page, pages separated by a form feed.
@@ -288,6 +364,27 @@ mod tests {
     ]);
     let texts: Vec<&str> = lines.iter().map(|l| l.text.as_str()).collect();
     assert_eq!(texts, ["Hi", "a b x"]);
+  }
+
+  #[test]
+  fn keeps_overlapping_text_layers_apart() {
+    // A heading, then a stamp drawn over it on almost the same baseline.
+    let lines = lines(vec![
+      run("A", 10.0, 100.0),
+      run("B", 15.0, 100.0),
+      run("C", 12.0, 101.0),
+      run("D", 17.0, 101.0),
+    ]);
+    let texts: Vec<&str> = lines.iter().map(|l| l.text.as_str()).collect();
+    assert_eq!(texts, ["AB", "CD"]);
+  }
+
+  #[test]
+  fn drops_text_drawn_twice_for_fake_bold() {
+    let glyphs = [run("A", 10.0, 100.0), run("B", 15.0, 100.0)];
+    let lines = lines(glyphs.iter().chain(glyphs.iter()).cloned().collect());
+    let texts: Vec<&str> = lines.iter().map(|l| l.text.as_str()).collect();
+    assert_eq!(texts, ["AB"]);
   }
 
   #[test]
