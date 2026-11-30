@@ -36,7 +36,7 @@ RUN --mount=type=cache,target=/var/lib/apt/lists,sharing=locked \
     --mount=type=cache,target=/var/cache/apt,sharing=locked \
     rm -f /etc/apt/apt.conf.d/docker-clean && \
     apt-get update && \
-    apt-get upgrade --yas && \
+    apt-get upgrade --yes && \
     apt-get install --yes --no-install-recommends \
                     ca-certificates libfontconfig1 fontconfig \
                     fonts-liberation2 fonts-dejavu-core fonts-crosextra-carlito fonts-crosextra-caladea fonts-noto-core
