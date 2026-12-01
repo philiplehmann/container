@@ -1,7 +1,7 @@
 # Build the image with `bun nx docker-build-test office-pdf`.
 #
 # Run the container with `docker run -p 3000:3000 -t philiplehmann/office-pdf`.
-FROM rust:1.100.0-slim-trixie@sha256:24516ae4487ab804e3db145c93f7240e58e225587ab9b7c62ea31a218727bf67 AS build
+FROM rust:1.100.1-slim-trixie@sha256:391b75c3f92c9be38199a8c5b93a4e05394f1b33e288aac99f327706f918a578 AS build
 
 ARG BUILDKIT_SBOM_SCAN_STAGE=true
 
