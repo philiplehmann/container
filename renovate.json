@@ -36,6 +36,12 @@
       "prBodyNotes": ["⚠️ Update `PDFTK_SHA256` in `apps/pdftk/.env.docker` before merging."]
     },
     {
+      "description": "office-pdf's craft-pdf must stay on the craft-libs revision its WordCraft pin uses (see apps/office-pdf/README.md); update it by hand with WordCraft",
+      "matchManagers": ["cargo"],
+      "matchDepNames": ["craft-pdf"],
+      "enabled": false
+    },
+    {
       "matchDatasources": ["github-releases"],
       "matchDepNames": ["nx-cache-server"],
       "extractVersion": "^v(?<version>.*)$"
