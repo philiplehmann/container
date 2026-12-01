@@ -17,7 +17,7 @@ export const s3Backends = [
   { id: 'seaweedfs', name: 'SeaweedFS' },
 ] as const;
 
-export type S3BackendId = (typeof s3Backends)[number]['id'];
+type S3BackendId = (typeof s3Backends)[number]['id'];
 
 interface StartNxCacheServerTestSetupProps {
   arch: string;

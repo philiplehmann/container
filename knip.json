@@ -26,11 +26,16 @@
     "@riwi/node",
     "@riwi/docker",
     "@riwi/helper",
+    "@riwi/cargo",
+    "@riwi/playwright",
     "@nx/esbuild",
+    "@nx/js",
+    "@nx/plugin",
+    "@nx/workspace",
     "@biomejs/biome",
-    "@typescript/native",
     "esbuild",
-    "playwright"
+    "playwright",
+    "typescript-7"
   ],
   "ignoreBinaries": ["pdftotext", "pdftohtml", "tesseract", "unoconvert", "unoserver"]
 }
