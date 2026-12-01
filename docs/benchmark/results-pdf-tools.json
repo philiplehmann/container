@@ -1,0 +1,107 @@
+[
+  {
+    "op": "pdf-to-text",
+    "file": "dummy.pdf",
+    "vs": "poppler",
+    "office-pdf": {
+      "p50": 0.4,
+      "p95": 0.9,
+      "rps": 7009
+    },
+    "poppler": {
+      "p50": 9.6,
+      "p95": 10.6,
+      "rps": 732
+    }
+  },
+  {
+    "op": "pdf-to-html",
+    "file": "dummy.pdf",
+    "vs": "poppler",
+    "office-pdf": {
+      "p50": 0.5,
+      "p95": 1.5,
+      "rps": 10755
+    },
+    "poppler": {
+      "p50": 8.8,
+      "p95": 11.4,
+      "rps": 825
+    }
+  },
+  {
+    "op": "compress",
+    "file": "uncompressed.pdf",
+    "vs": "pdftk",
+    "office-pdf": {
+      "p50": 22.3,
+      "p95": 23.7,
+      "rps": 185
+    },
+    "pdftk": {
+      "p50": 131.7,
+      "p95": 146.3,
+      "rps": 11
+    }
+  },
+  {
+    "op": "uncompress",
+    "file": "compressed.pdf",
+    "vs": "pdftk",
+    "office-pdf": {
+      "p50": 5.4,
+      "p95": 5.9,
+      "rps": 858
+    },
+    "pdftk": {
+      "p50": 103.6,
+      "p95": 108.8,
+      "rps": 12
+    }
+  },
+  {
+    "op": "data/fields",
+    "file": "form.pdf",
+    "vs": "pdftk",
+    "office-pdf": {
+      "p50": 0.9,
+      "p95": 1.8,
+      "rps": 2632
+    },
+    "pdftk": {
+      "p50": 68.4,
+      "p95": 71.3,
+      "rps": 23
+    }
+  },
+  {
+    "op": "form/fill",
+    "file": "form.pdf",
+    "vs": "pdftk",
+    "office-pdf": {
+      "p50": 2.3,
+      "p95": 2.6,
+      "rps": 1785
+    },
+    "pdftk": {
+      "p50": 196.7,
+      "p95": 211.2,
+      "rps": 7
+    }
+  },
+  {
+    "op": "encrypt",
+    "file": "dummy.pdf",
+    "vs": "pdftk",
+    "office-pdf": {
+      "p50": 2.8,
+      "p95": 4.7,
+      "rps": 1778
+    },
+    "pdftk": {
+      "p50": 106.4,
+      "p95": 111.1,
+      "rps": 15
+    }
+  }
+]

@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>office-pdf – office documents to PDF in milliseconds · philiplehmann/container</title>
+<meta name="description" content="office-pdf converts Word, PowerPoint and Excel documents to PDF without LibreOffice: one 97 MB image, 11 MiB idle, milliseconds per document. Plus the other container images of philiplehmann/container.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f5bea'/%3E%3Cpath d='M10 7h9l5 5v13H10z' fill='none' stroke='white' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M19 7v5h5' fill='none' stroke='white' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root {
+  --bg: #fbfbfa;
+  --surface: #ffffff;
+  --text: #1c1f26;
+  --muted: #5d6472;
+  --border: #e3e5ea;
+  --grid: #eceef2;
+  --accent: #2f5bea;
+  --accent-text: #ffffff;
+  --code-bg: #14171f;
+  --code-text: #e6e9f0;
+  --code-muted: #7d8596;
+  --warn-bg: #fff6e0;
+  --warn-border: #f0d48a;
+  --radius: 12px;
+  /* chart series (validated: categorical slots 1–3, all pairs, light + dark) */
+  --s-office: #2a78d6;
+  --s-running: #eb6834;
+  --s-perfile: #1baf7a;
+  --s-tools: #eda100;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1116;
+    --surface: #171a22;
+    --text: #e8eaf0;
+    --muted: #9aa1b0;
+    --border: #2a2f3b;
+    --grid: #222733;
+    --accent: #6f8dff;
+    --accent-text: #0f1116;
+    --code-bg: #0a0c10;
+    --warn-bg: #2a2410;
+    --warn-border: #5c4d1a;
+    --s-office: #3987e5;
+    --s-running: #d95926;
+    --s-perfile: #199e70;
+    --s-tools: #c98500;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 4.5rem; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); text-underline-offset: 3px; }
+code, pre { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+code { overflow-wrap: anywhere; font-size: .9em; background: color-mix(in srgb, var(--text) 8%, transparent); padding: .1em .35em; border-radius: 5px; }
+.wrap { max-width: 920px; margin: 0 auto; padding: 0 20px; }
+
+/* nav */
+nav {
+  position: sticky; top: 0; z-index: 10;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+nav .wrap { display: flex; align-items: center; gap: 20px; height: 56px; }
+nav .brand { font-weight: 700; color: var(--text); text-decoration: none; letter-spacing: -.01em; margin-right: auto; }
+nav a.link { color: var(--muted); text-decoration: none; font-size: .92rem; }
+nav a.link:hover { color: var(--text); }
+@media (max-width: 680px) { nav a.link.hide-sm { display: none; } }
+
+/* hero */
+.hero { padding: 72px 0 40px; }
+.eyebrow { color: var(--accent); font-weight: 600; font-size: .85rem; letter-spacing: .06em; text-transform: uppercase; }
+h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); line-height: 1.1; letter-spacing: -.03em; margin: .3em 0 .4em; }
+.lead { font-size: 1.2rem; color: var(--muted); max-width: 40em; margin: 0 0 1.6em; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.btn {
+  display: inline-block; padding: 10px 18px; border-radius: 9px; font-weight: 600; text-decoration: none;
+  border: 1px solid var(--border); color: var(--text); background: var(--surface);
+}
+.btn.primary { background: var(--accent); color: var(--accent-text); border-color: transparent; }
+.btn:hover { filter: brightness(1.06); }
+
+/* stat tiles */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; margin-top: 40px; }
+.stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; }
+.stat .label { color: var(--muted); font-size: .85rem; }
+.stat .value { font-size: 2rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; margin: 2px 0; font-variant-numeric: tabular-nums; }
+.stat .cmp { color: var(--muted); font-size: .85rem; }
+
+/* sections */
+section { padding: 40px 0; border-top: 1px solid var(--border); }
+h2 { font-size: 1.7rem; letter-spacing: -.02em; margin: 0 0 .5em; }
+h3 { font-size: 1.05rem; margin: 1.6em 0 .4em; }
+p { margin: .6em 0; }
+.muted { color: var(--muted); }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; margin-top: 24px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; }
+.card h3 { margin: 0 0 .3em; }
+.card p { margin: 0; color: var(--muted); font-size: .95rem; }
+
+/* image catalogue */
+.images { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 24px; }
+.image { display: flex; flex-direction: column; gap: 8px; }
+.image.featured { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.image header { display: flex; align-items: baseline; gap: 8px; }
+.image h3 { margin: 0; font-size: 1.05rem; }
+.image .tag { font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--accent); }
+.image p { flex: 1; }
+.image .meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .82rem; color: var(--muted); }
+.image .meta a { color: var(--muted); }
+.image .run { font-size: .78rem; background: var(--code-bg); color: var(--code-text); border-radius: 8px; padding: 8px 10px;  white-space: normal; overflow-wrap: anywhere; }
+
+.table-scroll { overflow-x: auto; }
+table.kv { width: 100%; border-collapse: collapse; font-size: .92rem; margin-top: 12px; }
+table.kv th, table.kv td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+table.kv td:first-child { white-space: nowrap; }
+table.kv th { color: var(--muted); font-weight: 600; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; }
+table.kv td.num, table.kv th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.code { position: relative; margin: 10px 0; }
+.code pre {
+  margin: 0; padding: 14px 16px; padding-right: 76px;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+  background: var(--code-bg); color: var(--code-text);
+  border-radius: 10px; font-size: .88rem; line-height: 1.55;
+}
+.code pre .c { color: var(--code-muted); }
+.copy {
+  position: absolute; top: 8px; right: 8px;
+  font: inherit; font-size: .75rem; padding: 4px 10px; border-radius: 6px; cursor: pointer;
+  background: rgba(255,255,255,.1); color: var(--code-text); border: 1px solid rgba(255,255,255,.18);
+}
+.copy:hover { background: rgba(255,255,255,.18); }
+
+.note { background: var(--warn-bg); border: 1px solid var(--warn-border); border-radius: 10px; padding: 12px 16px; margin: 16px 0; font-size: .95rem; }
+.note p { margin: 0; }
+
+.stack { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.stack span { background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 4px 12px; font-size: .88rem; }
+
+/* charts */
+.chart { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px 14px; margin-top: 20px; }
+.chart h3 { margin: 0; }
+.chart .sub { color: var(--muted); font-size: .88rem; margin: 2px 0 12px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .85rem; color: var(--muted); margin-bottom: 14px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.group { margin: 0 0 14px; }
+.group-label { font-size: .88rem; font-weight: 600; margin-bottom: 4px; }
+.row { display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: center; gap: 10px; min-height: 22px; }
+.row .name { font-size: .8rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.track { position: relative; height: 22px; display: flex; align-items: center; cursor: default; }
+.bar { height: 14px; border-radius: 0 4px 4px 0; min-width: 2px; margin: 1px 0; }
+.track .val { font-size: .8rem; color: var(--text); margin-left: 6px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.track .fail { font-size: .8rem; color: var(--muted); }
+.track:hover .bar, .track:focus .bar { filter: brightness(1.12); }
+.track:focus { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+@media (max-width: 640px) { .row { grid-template-columns: 116px minmax(0, 1fr); } }
+details.data { margin-top: 6px; font-size: .88rem; }
+details.data summary { cursor: pointer; color: var(--muted); }
+#tip {
+  position: fixed; z-index: 20; pointer-events: none; display: none;
+  background: var(--surface); color: var(--text); border: 1px solid var(--border);
+  box-shadow: 0 6px 20px rgba(0,0,0,.14); border-radius: 8px; padding: 8px 10px; font-size: .82rem; line-height: 1.45; max-width: 280px;
+}
+#tip b { display: block; }
+#tip .k { color: var(--muted); }
+
+footer { border-top: 1px solid var(--border); padding: 28px 0 56px; color: var(--muted); font-size: .9rem; }
+</style>
+</head>
+<body id="top">
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#top">philiplehmann/container</a>
+    <a class="link hide-sm" href="#office-pdf">office-pdf</a>
+    <a class="link hide-sm" href="#benchmark">Benchmark</a>
+    <a class="link hide-sm" href="#images">All images</a>
+    <a class="link" href="https://github.com/philiplehmann/container">GitHub</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">office-pdf · Docker image · Open source</div>
+    <h1>Office documents to PDF in milliseconds, without LibreOffice.</h1>
+    <p class="lead">
+      <strong>office-pdf</strong> is a single Rust HTTP server that turns Word, PowerPoint and Excel documents into PDF and images,
+      and does the PDF work of poppler and pdftk on top. One 97&nbsp;MB image instead of three, the same API as the unoserver image.
+    </p>
+    <div class="actions">
+      <a class="btn primary" href="#quick-start">Run it</a>
+      <a class="btn" href="#benchmark">See the benchmark</a>
+      <a class="btn" href="https://hub.docker.com/r/philiplehmann/office-pdf">Docker Hub</a>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="label">Word document to PDF</div>
+        <div class="value">2 ms</div>
+        <div class="cmp">LibreOffice: 106 ms running, 571 ms per file</div>
+      </div>
+      <div class="stat">
+        <div class="label">Image download</div>
+        <div class="value">97 MB</div>
+        <div class="cmp">unoserver + pdftk + poppler: 957 MB</div>
+      </div>
+      <div class="stat">
+        <div class="label">Memory when idle</div>
+        <div class="value">11 MiB</div>
+        <div class="cmp">unoserver with LibreOffice running: 178 MiB</div>
+      </div>
+      <div class="stat">
+        <div class="label">Start to ready</div>
+        <div class="value">0.4 s</div>
+        <div class="cmp">unoserver with LibreOffice running: 7.3 s</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section id="office-pdf">
+  <div class="wrap">
+    <h2>What office-pdf does</h2>
+    <p class="muted">
+      Documents are laid out by ArtCraft's clean-room Rust office engines, linked into the binary. There is no LibreOffice,
+      JVM, poppler, Python or Node runtime in the image: one process, conversions run in-process and in parallel.
+    </p>
+    <div class="grid">
+      <div class="card">
+        <h3>Word &amp; text</h3>
+        <p>docx, docm, dotx, dotm, doc, dot, odt, ott, rtf, html, md, txt, xml to PDF, PNG, JPEG or WebP. Optional tracked changes and comments.</p>
+      </div>
+      <div class="card">
+        <h3>Presentations</h3>
+        <p>pptx, pptm, potx, ppsx, ppt, pps to PDF or a slide as an image. <code>PageRange</code> picks slides.</p>
+      </div>
+      <div class="card">
+        <h3>Spreadsheets</h3>
+        <p>xlsx, xlsm, xltx, xls, xlsb, ods, csv, tsv to PDF.</p>
+      </div>
+      <div class="card">
+        <h3>PDF tools</h3>
+        <p>Text and HTML extraction, page images, compress, encrypt, decrypt, form fields and filling, split, merge, rotate, stamp, background.</p>
+      </div>
+      <div class="card">
+        <h3>Drop-in for unoserver</h3>
+        <p>Same endpoints and query parameters under <code>/v1</code>: <code>/convert</code>, <code>/direct</code>, <code>/direct-fs</code>, <code>/processes</code>. OpenAPI document at <code>/v1/openapi.json</code>.</p>
+      </div>
+      <div class="card">
+        <h3>Safe defaults</h3>
+        <p>Bounded concurrency, request timeouts, size limits, non-root user, and <code>strict=true</code> to refuse output with missing glyphs or pictures.</p>
+      </div>
+    </div>
+
+    <div class="note"><p><strong>Alpha layout engines.</strong> Fidelity is good for typical business documents but not yet on par with LibreOffice for complex layouts. Compare the output on your own documents, and keep the unoserver image for the cases it doesn't cover yet.</p></div>
+  </div>
+</section>
+
+<section id="quick-start">
+  <div class="wrap">
+    <h2>Quick start</h2>
+    <ol>
+      <li>
+        <p>Start the container:</p>
+        <div class="code"><pre>docker run --rm -p 3000:3000 philiplehmann/office-pdf</pre><button class="copy" type="button">Copy</button></div>
+      </li>
+      <li>
+        <p>Post a document, get a PDF back:</p>
+        <div class="code"><pre>curl --data-binary @report.docx -o report.pdf http://localhost:3000/v1/convert</pre><button class="copy" type="button">Copy</button></div>
+      </li>
+      <li>
+        <p>Or an image of slide 2, or the text of a PDF:</p>
+        <div class="code"><pre>curl --data-binary @slides.pptx -o slide2.png \
+  'http://localhost:3000/v1/convert?outputFilter=impress_png_Export&amp;filterOptions=PageRange%3D2'
+curl --data-binary @report.pdf http://localhost:3000/v1/pdf-to-text</pre><button class="copy" type="button">Copy</button></div>
+      </li>
+    </ol>
+
+    <h3>Moving from the unoserver, poppler and pdftk images</h3>
+    <div class="table-scroll">
+    <table class="kv">
+      <thead><tr><th>Before</th><th>office-pdf</th></tr></thead>
+      <tbody>
+        <tr><td><code>unoserver</code> <code>POST /convert</code>, <code>/direct</code>, <code>/direct-fs</code></td><td><code>POST /v1/convert</code>, <code>/v1/direct</code>, <code>/v1/direct-fs</code></td></tr>
+        <tr><td><code>unoserver</code> <code>/processes</code></td><td><code>/v1/processes</code></td></tr>
+        <tr><td><code>poppler-server</code> <code>/pdf-to-text</code>, <code>/pdf-to-html</code></td><td><code>/v1/pdf-to-text</code>, <code>/v1/pdf-to-html</code></td></tr>
+        <tr><td><code>pdftk</code> <code>/compress</code>, <code>/encrypt</code>, <code>/data/fields</code>, <code>/form/fill</code>, …</td><td>the same paths under <code>/v1</code></td></tr>
+        <tr><td><code>/health/liveness</code>, <code>/health/readiness</code></td><td>unchanged</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="muted">The full API, configuration and the differences from pdftk and poppler are in the <a href="https://github.com/philiplehmann/container/tree/main/apps/office-pdf#readme">office-pdf README</a>.</p>
+  </div>
+</section>
+
+<section id="benchmark">
+  <div class="wrap">
+    <h2>Benchmark</h2>
+    <p class="muted">
+      office-pdf against the unoserver image in both of its modes: with LibreOffice already running (<code>/convert</code>, one long-lived
+      soffice) and with LibreOffice started for every file (<code>/direct</code>). The PDF tools are compared with the poppler-server and pdftk images.
+      Shorter bars are better for latency, longer bars for throughput. Hover a bar for details.
+    </p>
+
+    <div class="chart" id="chart-latency">
+      <h3>Office document to PDF: median latency</h3>
+      <div class="sub">One request at a time, 20 requests per file, milliseconds (lower is better)</div>
+    </div>
+
+    <div class="chart" id="chart-throughput">
+      <h3>Office document to PDF: throughput with 8 parallel requests</h3>
+      <div class="sub">40 requests, 8 in flight, requests per second (higher is better)</div>
+    </div>
+
+    <div class="chart" id="chart-tools">
+      <h3>PDF tools: median latency</h3>
+      <div class="sub">One request at a time, 20 requests per operation, milliseconds (lower is better)</div>
+    </div>
+
+    <h3>Container footprint</h3>
+    <div class="table-scroll">
+    <table class="kv">
+      <thead><tr><th></th><th class="num">office-pdf</th><th class="num">unoserver, LibreOffice running</th><th class="num">unoserver, per file</th></tr></thead>
+      <tbody>
+        <tr><td>Image download (compressed, amd64)</td><td class="num">97 MB</td><td class="num">713 MB</td><td class="num">713 MB</td></tr>
+        <tr><td>Image on disk</td><td class="num">350 MiB</td><td class="num">2,551 MiB</td><td class="num">2,551 MiB</td></tr>
+        <tr><td>Start to ready</td><td class="num">0.4 s</td><td class="num">7.3 s</td><td class="num">0.2 s</td></tr>
+        <tr><td>Memory when idle</td><td class="num">11 MiB</td><td class="num">178 MiB</td><td class="num">13 MiB</td></tr>
+        <tr><td>Peak memory, Word documents</td><td class="num">21–197 MiB</td><td class="num">377 MiB</td><td class="num">696–804 MiB</td></tr>
+        <tr><td>Peak memory, presentation</td><td class="num">467 MiB</td><td class="num">435 MiB</td><td class="num">573 MiB</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>What the numbers say</h3>
+    <ul>
+      <li><strong>Word documents are 46× faster</strong> than a running LibreOffice and 96–250× faster than starting it per file, and they scale with the cores: about 2,900 docx and 565 doc conversions per second on 4 CPUs.</li>
+      <li><strong>Presentations are closer</strong>: 1.4× faster than a running LibreOffice, 4.8× faster than starting it per file, and the most memory-hungry case for office-pdf.</li>
+      <li><strong>A running LibreOffice converts one document at a time</strong>, so parallel requests queue: throughput stops at about 16 docx per second. Starting it per file runs in parallel but costs ~0.6 s and up to 800 MiB per conversion.</li>
+      <li><strong>PDF tools are 6–86× faster</strong> than the poppler and pdftk images, which start a process (and for pdftk, a JVM) per request.</li>
+      <li>Page counts match LibreOffice for every test file; the presentation PDF is larger (275 KiB against 20 KiB).</li>
+    </ul>
+
+    <h3>How it was measured</h3>
+    <p class="muted">
+      The <code>:latest</code> images from Docker Hub as of 1 December 2026 (unoserver with LibreOffice 26.8.3), on an Apple silicon Mac (arm64),
+      each container limited to 4 CPUs and 4 GB of memory. Every case had two warm-up requests, 20 requests one at a time, then 40 requests at
+      1, 4 and 8 in flight. Every response was checked to be a 200 with a PDF body. The test files are the fixtures of the repository's test
+      suites: a 1-page docx, a 10-slide pptx, a 7-page legacy Word .doc and 13 KB–1.1 MB PDFs. They are small, so real documents take longer;
+      the ratios between the images are the point. The scripts and raw results are in <a href="https://github.com/philiplehmann/container/tree/main/docs/benchmark">docs/benchmark</a>.
+    </p>
+  </div>
+</section>
+
+<section id="images">
+  <div class="wrap">
+    <h2>All images</h2>
+    <p class="muted">Every image is built from this repository for <code>linux/amd64</code> and <code>linux/arm64</code>, published to Docker Hub as <code>philiplehmann/&lt;name&gt;</code>, runs as a non-root user and has a health check. Sizes are the compressed download.</p>
+    <div class="images" id="image-list"></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    philiplehmann/container · <a href="https://github.com/philiplehmann/container">github.com/philiplehmann/container</a> · <a href="https://hub.docker.com/u/philiplehmann">hub.docker.com/u/philiplehmann</a>
+  </div>
+</footer>
+
+<div id="tip" role="tooltip"></div>
+
+<script>
+// ---- data (from benchmark/results-convert.json and benchmark/results-pdf-tools.json) ----
+const SERIES = {
+  office: { name: 'office-pdf', short: 'office-pdf', color: 'var(--s-office)' },
+  running: { name: 'unoserver, LibreOffice running', short: 'LibreOffice running', color: 'var(--s-running)' },
+  perfile: { name: 'unoserver, LibreOffice per file', short: 'LibreOffice per file', color: 'var(--s-perfile)' },
+  tools: { name: 'poppler / pdftk image', color: 'var(--s-tools)' },
+};
+const CRASH = 'failed: the server crashed on this file';
+const CONVERT = [
+  {
+    label: 'dummy.docx · 1 page',
+    latency: { office: [2.3, 3], running: [106, 110], perfile: [571, 590] },
+    rps: { office: 2917, running: 15.8, perfile: 5.3 },
+  },
+  {
+    label: 'dummy.pptx · 10 slides',
+    latency: { office: [131, 141], running: [179, 183], perfile: [630, 706] },
+    rps: { office: 12.6, running: 7.1, perfile: 5.4 },
+  },
+  {
+    label: 'VorlageBusinessplan.doc · 7 pages, legacy Word',
+    latency: { office: [7.4, 10], running: null, perfile: [713, 853] },
+    rps: { office: 565, running: null, perfile: 5.4 },
+  },
+];
+const TOOLS = [
+  { label: 'pdf-to-text', vs: 'poppler', office: [0.4, 0.9], tools: [9.6, 10.6] },
+  { label: 'pdf-to-html', vs: 'poppler', office: [0.5, 1.5], tools: [8.8, 11.4] },
+  { label: 'compress (1.1 MB)', vs: 'pdftk', office: [22.3, 23.7], tools: [131.7, 146.3] },
+  { label: 'uncompress (0.5 MB)', vs: 'pdftk', office: [5.4, 5.9], tools: [103.6, 108.8] },
+  { label: 'data/fields', vs: 'pdftk', office: [0.9, 1.8], tools: [68.4, 71.3] },
+  { label: 'form/fill', vs: 'pdftk', office: [2.3, 2.6], tools: [196.7, 211.2] },
+  { label: 'encrypt', vs: 'pdftk', office: [2.8, 4.7], tools: [106.4, 111.1] },
+];
+const IMAGES = [
+  {
+    name: 'office-pdf',
+    featured: true,
+    size: 97,
+    ports: [3000],
+    src: 'office-pdf',
+    text: 'Office documents to PDF and images, plus PDF text extraction, forms, encryption, split and merge. Rust, no LibreOffice.',
+  },
+  {
+    name: 'unoserver',
+    size: 713,
+    ports: [3000],
+    src: 'unoserver',
+    text: 'Office documents to PDF and images with LibreOffice, running (unoserver) or started per file.',
+  },
+  {
+    name: 'pdftk',
+    size: 146,
+    ports: [3000],
+    src: 'pdftk',
+    text: 'REST API for pdftk: compress, encrypt, decrypt, form fields and form filling.',
+  },
+  {
+    name: 'poppler-server',
+    size: 98,
+    ports: [3000],
+    src: 'poppler',
+    text: 'REST API for poppler: PDF to text and PDF to HTML.',
+  },
+  {
+    name: 'puppeteer',
+    size: 384,
+    ports: [3000],
+    src: 'puppeteer',
+    text: 'Headless Chrome: URLs or HTML to PDF and screenshots.',
+  },
+  { name: 'tesseract', size: 129, ports: [3000], src: 'tesseract', text: 'Tesseract OCR: images to text.' },
+  {
+    name: 'nx-cache-server',
+    size: 33,
+    ports: [3000],
+    src: 'nx-cache-server',
+    text: 'Self-hosted Nx remote cache backed by S3 or S3-compatible storage.',
+  },
+  {
+    name: 'mailcatcher',
+    size: 86,
+    ports: [1025, 1080],
+    src: 'mailcatcher',
+    text: 'Catches outgoing mail in development and shows it in a web interface.',
+  },
+  {
+    name: 'maildev',
+    size: 100,
+    ports: [1025, 1080],
+    src: 'maildev',
+    text: 'Development SMTP server with a web interface, search and attachments.',
+  },
+  {
+    name: 'mailhog',
+    size: 38,
+    ports: [1025, 8025],
+    src: 'mailhog',
+    text: 'Development SMTP server with a web interface and API.',
+  },
+];
+
+// ---- rendering ----
+const el = (tag, cls, text) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+};
+const fmt = (v, unit) => {
+  const n =
+    v >= 100 ? Math.round(v).toLocaleString('en-US') : v >= 10 ? v.toFixed(1).replace(/\.0$/, '') : String(v);
+  return `${n} ${unit}`;
+};
+const legend = (keys) => {
+  const l = el('div', 'legend');
+  for (const k of keys) {
+    const s = el('span');
+    const i = el('i');
+    i.style.background = SERIES[k].color;
+    s.append(i, SERIES[k].name);
+    l.append(s);
+  }
+  return l;
+};
+// rows: [{ key, name, value, tip }]; value null = failed
+const group = (label, rows, max, unit) => {
+  const g = el('div', 'group');
+  g.append(el('div', 'group-label', label));
+  for (const r of rows) {
+    const row = el('div', 'row');
+    row.append(el('div', 'name', r.short ?? r.name));
+    const t = el('div', 'track');
+    t.tabIndex = 0;
+    if (r.value == null) {
+      t.append(el('span', 'fail', '⚠ failed: server crashed'));
+      t.dataset.tip = `<b>${r.name}</b>${CRASH}; every later request was refused.`;
+    } else {
+      const b = el('div', 'bar');
+      const share = r.value / max;
+      b.style.width = `calc(${share * 100}% - ${share * 90}px)`;
+      b.style.background = SERIES[r.key].color;
+      t.append(b, el('span', 'val', fmt(r.value, unit)));
+      t.dataset.tip = `<b>${r.name}</b>${r.tip}`;
+    }
+    t.setAttribute('aria-label', `${r.name}: ${r.value == null ? CRASH : fmt(r.value, unit)}`);
+    row.append(t);
+    g.append(row);
+  }
+  return g;
+};
+const table = (head, body) => {
+  const d = el('details', 'data');
+  d.append(el('summary', null, 'Show data table'));
+  const wrap = el('div', 'table-scroll');
+  const t = el('table', 'kv');
+  const thead = el('thead');
+  const tr = el('tr');
+  head.forEach((h, i) => {
+    tr.append(el('th', i ? 'num' : null, h));
+  });
+  thead.append(tr);
+  const tbody = el('tbody');
+  for (const r of body) {
+    const row = el('tr');
+    r.forEach((c, i) => {
+      row.append(el('td', i ? 'num' : null, c));
+    });
+    tbody.append(row);
+  }
+  t.append(thead, tbody);
+  wrap.append(t);
+  d.append(wrap);
+  return d;
+};
+const ms = (v) => `<span class=k>median</span> ${fmt(v[0], 'ms')} · <span class=k>p95</span> ${fmt(v[1], 'ms')}`;
+
+const KEYS = ['office', 'running', 'perfile'];
+
+const latency = document.getElementById('chart-latency');
+latency.append(legend(KEYS));
+for (const f of CONVERT) {
+  const max = Math.max(...KEYS.map((k) => f.latency[k]?.[0] ?? 0));
+  latency.append(
+    group(
+      f.label,
+      KEYS.map((k) => {
+        const v = f.latency[k];
+        return { key: k, name: SERIES[k].name, short: SERIES[k].short, value: v?.[0], tip: v && ms(v) };
+      }),
+      max,
+      'ms',
+    ),
+  );
+}
+latency.append(
+  table(
+    ['File', 'office-pdf p50 / p95', 'LibreOffice running', 'LibreOffice per file'],
+    CONVERT.map((f) => [
+      f.label,
+      ...KEYS.map((k) => {
+        const v = f.latency[k];
+        return v ? `${fmt(v[0], 'ms')} / ${fmt(v[1], 'ms')}` : 'failed';
+      }),
+    ]),
+  ),
+);
+
+const throughput = document.getElementById('chart-throughput');
+throughput.append(legend(KEYS));
+for (const f of CONVERT) {
+  const max = Math.max(...KEYS.map((k) => f.rps[k] ?? 0));
+  throughput.append(
+    group(
+      f.label,
+      KEYS.map((k) => {
+        const v = f.rps[k];
+        const x = v && f.rps.office / v;
+        const cmp = k === 'office' ? '' : `<br><span class=k>office-pdf is</span> ${x?.toFixed(x < 10 ? 1 : 0)}× faster`;
+        return { key: k, name: SERIES[k].name, short: SERIES[k].short, value: v, tip: v && fmt(v, 'requests/s') + cmp };
+      }),
+      max,
+      'req/s',
+    ),
+  );
+}
+throughput.append(
+  table(
+    ['File', 'office-pdf', 'LibreOffice running', 'LibreOffice per file'],
+    CONVERT.map((f) => [f.label, ...KEYS.map((k) => (f.rps[k] ? fmt(f.rps[k], 'req/s') : 'failed'))]),
+  ),
+);
+
+const tools = document.getElementById('chart-tools');
+tools.append(legend(['office', 'tools']));
+for (const o of TOOLS) {
+  const speedup = Math.round(o.tools[0] / o.office[0]);
+  tools.append(
+    group(
+      o.label,
+      [
+        {
+          key: 'office',
+          name: 'office-pdf',
+          value: o.office[0],
+          tip: `${ms(o.office)}<br>${speedup}× faster than ${o.vs}`,
+        },
+        { key: 'tools', name: `${o.vs} image`, value: o.tools[0], tip: ms(o.tools) },
+      ],
+      o.tools[0],
+      'ms',
+    ),
+  );
+}
+tools.append(
+  table(
+    ['Operation', 'office-pdf p50 / p95', 'poppler / pdftk p50 / p95', 'Speed-up'],
+    TOOLS.map((o) => [
+      o.label,
+      `${fmt(o.office[0], 'ms')} / ${fmt(o.office[1], 'ms')}`,
+      `${o.vs}: ${fmt(o.tools[0], 'ms')} / ${fmt(o.tools[1], 'ms')}`,
+      `${Math.round(o.tools[0] / o.office[0])}×`,
+    ]),
+  ),
+);
+
+const list = document.getElementById('image-list');
+for (const i of IMAGES) {
+  const card = el('article', `card image${i.featured ? ' featured' : ''}`);
+  const h = el('header');
+  h.append(el('h3', null, i.name));
+  if (i.featured) h.append(el('span', 'tag', 'Featured'));
+  const publish = i.ports.map((p) => `-p ${p}:${p}`).join(' ');
+  const meta = el('div', 'meta');
+  const hub = el('a', null, 'Docker Hub');
+  hub.href = `https://hub.docker.com/r/philiplehmann/${i.name}`;
+  const src = el('a', null, 'Source');
+  src.href = `https://github.com/philiplehmann/container/tree/main/apps/${i.src}`;
+  meta.append(el('span', null, `${i.size} MB`), el('span', null, `port ${i.ports.join(', ')}`), hub, src);
+  card.append(h, el('p', null, i.text), el('code', 'run', `docker run --rm ${publish} philiplehmann/${i.name}`), meta);
+  list.append(card);
+}
+
+// ---- tooltip ----
+const tip = document.getElementById('tip');
+const showTip = (t, x, y) => {
+  tip.innerHTML = t.dataset.tip;
+  tip.style.display = 'block';
+  tip.style.left = `${Math.min(window.innerWidth - tip.offsetWidth - 8, x + 14)}px`;
+  tip.style.top = `${Math.max(8, y - tip.offsetHeight - 10)}px`;
+};
+const hideTip = () => {
+  tip.style.display = 'none';
+};
+for (const t of document.querySelectorAll('.track')) {
+  t.addEventListener('mousemove', (e) => showTip(t, e.clientX, e.clientY));
+  t.addEventListener('mouseleave', hideTip);
+  t.addEventListener('focus', () => {
+    const r = t.getBoundingClientRect();
+    showTip(t, r.left, r.top);
+  });
+  t.addEventListener('blur', hideTip);
+}
+
+// ---- copy buttons ----
+for (const btn of document.querySelectorAll('.copy')) {
+  btn.addEventListener('click', () => {
+    const text = btn.parentElement.querySelector('pre').textContent.trim();
+    navigator.clipboard.writeText(text).then(
+      () => {
+        btn.textContent = 'Copied';
+        setTimeout(() => {
+          btn.textContent = 'Copy';
+        }, 1500);
+      },
+      () => {
+        btn.textContent = 'Press ⌘C';
+      },
+    );
+  });
+}
+</script>
+</body>
+</html>
