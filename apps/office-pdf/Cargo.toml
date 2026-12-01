@@ -41,7 +41,7 @@ gridcraft-engine = { git = "https://github.com/storytold/gridcraft", rev = "226a
 craft-pdf = { git = "https://github.com/storytold/craft-libs", rev = "aefb39847582b2515a995fb2300ddcb8dba0c377", features = ["read", "interpret", "raster"] }
 kurbo = "0.13"
 crc32fast = "1.5.6"
-getrandom = "0.3"
+getrandom = "0.4"
 serde_html_form = "0.4.1"
 
 [target.'cfg(all(target_os = "linux", target_env = "gnu"))'.dependencies]
