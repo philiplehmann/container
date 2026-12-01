@@ -38,7 +38,7 @@ deckcraft-engine = { git = "https://github.com/storytold/deckcraft", rev = "9db2
 gridcraft-engine = { git = "https://github.com/storytold/gridcraft", rev = "1b92ec071e407895f4245b238bf4063ef1efdb68" }
 # craft-libs' PDF reader (vendored hayro): text extraction and page rendering. Same revision as
 # WordCraft's, so the build has one craft-pdf.
-craft-pdf = { git = "https://github.com/storytold/craft-libs", rev = "4d224ac80b8af9a2bce45e4762272ecc3b3cf6ae", features = ["read", "interpret", "raster"] }
+craft-pdf = { git = "https://github.com/storytold/craft-libs", rev = "d73e274a01408ef433a291a667e6014937d72165", features = ["read", "interpret", "raster"] }
 kurbo = "0.13"
 crc32fast = "1.5.6"
 getrandom = "0.3"
