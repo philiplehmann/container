@@ -95,12 +95,20 @@ where
 {
   let job = state.jobs.start(command, args);
   let slots = state.conversions.clone();
+  let max_slots = state.config.max_concurrent_conversions;
 
   let task = async move {
-    let permit = slots.acquire_owned().await.map_err(|_| RunError::Killed)?;
+    let permit = slots.clone().acquire_owned().await.map_err(|_| RunError::Killed)?;
+    crate::memory::job_started();
     tokio::task::spawn_blocking(move || {
-      let _permit = permit;
-      work()
+      let result = work();
+      drop(permit);
+      // Once the server is idle (also after a job whose request timed out or was killed), the
+      // memory the jobs freed goes back to the OS; while jobs keep coming, they reuse it.
+      if slots.available_permits() == max_slots {
+        crate::memory::release_when_idle(move || slots.available_permits() == max_slots);
+      }
+      result
     })
     .await
     .map_err(|join| {

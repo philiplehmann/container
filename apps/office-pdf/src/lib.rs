@@ -9,6 +9,7 @@
 pub mod config;
 pub mod convert;
 pub mod jobs;
+pub mod memory;
 pub mod pdf;
 mod routes;
 

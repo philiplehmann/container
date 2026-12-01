@@ -199,14 +199,15 @@ pub fn convert(bytes: &[u8], request: &ConvertRequest) -> Result<Converted, Conv
         strict: request.strict,
       },
     )?,
-    Engine::Presentation => presentation::convert(&name, bytes, engine_output)?,
+    Engine::Presentation => presentation::convert(&name, bytes, engine_output, options.page_range.as_deref())?,
     Engine::Spreadsheet => spreadsheet::convert(&name, bytes, engine_output, password)?,
   };
 
   let bytes = match output {
     OutputType::Pdf => match &options.page_range {
-      Some(range) => pdf::select_pages(&rendered, range)?,
-      None => rendered,
+      // DeckCraft rendered only the selected slides.
+      Some(range) if engine != Engine::Presentation => pdf::select_pages(&rendered, range)?,
+      _ => rendered,
     },
     OutputType::Png => rendered,
     OutputType::Jpeg | OutputType::Webp => reencode(&rendered, output, options.quality)?,

@@ -158,6 +158,8 @@ type TargetResult = {
   imageMiB: number;
   coldStartMs: number;
   idleMiB: number;
+  /** Memory 15 s after the last request (allocator trims, idle threads exit), `null` if the container died. */
+  idleAfterMiB: number | null;
   files: Record<string, FileResult>;
 };
 const results: { meta: Record<string, unknown>; targets: Record<string, TargetResult> } = {
@@ -177,6 +179,7 @@ for (const t of targets) {
     imageMiB: r(size),
     coldStartMs: r(coldStartMs),
     idleMiB: r(idleMem),
+    idleAfterMiB: null,
     files: {},
   };
   results.targets[t.name] = tr;
@@ -246,6 +249,12 @@ for (const t of targets) {
     fr.peakMiB = r((await sampler.stop())[t.container]);
   }
 
+  await Bun.sleep(15_000);
+  // A stopped container reports 0 B.
+  const idleAfter = await memNow(t.container).catch(() => 0);
+  tr.idleAfterMiB = idleAfter > 0 ? r(idleAfter) : null;
+  console.error(`idle 15 s after the load: ${tr.idleAfterMiB ?? 'n/a'} MiB`);
+
   await $`docker rm -f ${t.container}`.quiet().nothrow();
 }
 
@@ -259,8 +268,9 @@ for (const [label, key] of [
   ['image size (MiB)', 'imageMiB'],
   ['cold start → ready (ms)', 'coldStartMs'],
   ['idle memory (MiB)', 'idleMiB'],
+  ['idle memory 15 s after the load (MiB)', 'idleAfterMiB'],
 ] as const) {
-  lines.push(`| ${label} | ${names.map((n) => results.targets[n][key]).join(' | ')} |`);
+  lines.push(`| ${label} | ${names.map((n) => results.targets[n][key] ?? 'n/a').join(' | ')} |`);
 }
 for (const file of files) {
   lines.push('', `## ${file.name}`, '', `| | ${names.join(' | ')} |`, `|---|${names.map(() => '---:').join('|')}|`);

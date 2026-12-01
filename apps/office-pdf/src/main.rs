@@ -17,6 +17,7 @@ async fn main() -> Result<(), String> {
     .with_env_filter(EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info")))
     .init();
 
+  office_pdf::memory::configure();
   let config = Config::from_env()?;
   let addr = config.addr()?;
   let listener = tokio::net::TcpListener::bind(addr)

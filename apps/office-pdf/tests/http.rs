@@ -156,6 +156,27 @@ mod unoserver_direct {
     assert_eq!(r.pages(), 2);
   }
 
+  #[tokio::test]
+  async fn should_convert_pptx_to_pdf_with_a_split_page_range() {
+    let uri = format!(
+      "/v1/convert?outputFilter=impress_pdf_Export&filterOptions={}",
+      encode("PageRange=1,9-")
+    );
+    let r = TestApp::new().post(&uri, asset("dummy.pptx")).await;
+    assert_eq!(r.status, StatusCode::OK);
+    assert_eq!(r.pages(), 3);
+  }
+
+  #[tokio::test]
+  async fn should_reject_a_pptx_page_range_past_the_last_slide() {
+    let uri = format!(
+      "/v1/convert?outputFilter=impress_pdf_Export&filterOptions={}",
+      encode("PageRange=11-")
+    );
+    let r = TestApp::new().post(&uri, asset("dummy.pptx")).await;
+    assert_eq!(r.status, StatusCode::BAD_REQUEST);
+  }
+
   /// unoserver answers 404 for `/convert` in direct-only mode; here both always work.
   #[tokio::test]
   async fn convert_and_direct_are_both_available() {

@@ -19,13 +19,15 @@ bun docs/benchmark/convert.ts     # ~10 minutes, mostly the LibreOffice-per-file
 bun docs/benchmark/pdf-tools.ts   # ~1 minute
 ```
 
-`OFFICE_IMAGE`, `UNO_IMAGE`, `SEQ` and `CONC_TOTAL` override the images and request counts of `convert.ts`. Each
+`OFFICE_IMAGE` (both scripts), `UNO_IMAGE`, `SEQ` and `CONC_TOTAL` (`convert.ts`) override the images and request counts. Each
 container gets 4 CPUs and 4 GB of memory; the converted PDFs land in `tmp/bench/out` for comparison.
 
 ## Recorded run
 
-1 December 2026, `:latest` images (unoserver with LibreOffice 26.8.3), Apple silicon (arm64), Docker Desktop.
+1 December 2026, Apple silicon (arm64), Docker Desktop. office-pdf built from this repository with its allocator
+tuning and slide-range rendering (`bun nx docker-build-test office-pdf`, then `OFFICE_IMAGE=philiplehmann/office-pdf:test-arm64`
+for both scripts); unoserver (LibreOffice 26.8.3), poppler-server and pdftk were the `:latest` images that day.
 
 The unoserver image's `/convert` (LibreOffice running) failed on `VorlageBusinessplan.doc`: the first request answered
 200 with an empty body and the server stopped accepting connections, so that row of `results-convert.json` holds
-connection errors, not timings.
+connection errors, not timings, and its memory 15 s after the load is `null` (the container had stopped).

@@ -3608,6 +3608,7 @@ dependencies = [
  "http-body-util",
  "image",
  "kurbo",
+ "libc",
  "lopdf",
  "serde",
  "serde_html_form 0.4.2",

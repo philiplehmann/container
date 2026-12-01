@@ -13,7 +13,7 @@ const CONC_TOTAL = 40;
 const CONC = 8;
 
 const containers = {
-  'office-pdf': { image: 'philiplehmann/office-pdf:latest', port: 3201, prefix: '/v1' },
+  'office-pdf': { image: process.env.OFFICE_IMAGE ?? 'philiplehmann/office-pdf:latest', port: 3201, prefix: '/v1' },
   poppler: { image: 'philiplehmann/poppler-server:latest', port: 3202, prefix: '' },
   pdftk: { image: 'philiplehmann/pdftk:latest', port: 3203, prefix: '' },
 } as const;

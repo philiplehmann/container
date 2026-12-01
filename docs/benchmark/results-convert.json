@@ -1,36 +1,35 @@
 {
   "meta": {
-    "OFFICE_IMAGE": "philiplehmann/office-pdf:latest",
+    "OFFICE_IMAGE": "philiplehmann/office-pdf:test-arm64",
     "UNO_IMAGE": "philiplehmann/unoserver:latest",
     "LIMITS": ["--cpus=4", "--memory=4g"],
     "SEQ": 20,
     "CONC_TOTAL": 40,
-    "date": "2026-12-01T19:23:28.568Z"
+    "date": "2026-12-01T21:00:45.516Z"
   },
   "targets": {
     "office-pdf": {
-      "image": "philiplehmann/office-pdf:latest",
-      "imageMiB": 350,
-      "coldStartMs": 427,
+      "image": "philiplehmann/office-pdf:test-arm64",
+      "imageMiB": 351,
+      "coldStartMs": 140,
       "idleMiB": 11,
+      "idleAfterMiB": 63,
       "files": {
         "dummy.docx": {
-          "firstMs": 8,
-          "pages": 1,
-          "outKiB": 8,
+          "firstMs": 3,
           "sequential": {
             "n": 20,
-            "min": 1.7944159999997282,
-            "p50": 2.26391699999931,
-            "p95": 2.855000000000473,
-            "max": 2.8938340000004246,
-            "mean": 2.246554100000003,
+            "min": 1.6965419999996811,
+            "p50": 2.080500000000029,
+            "p95": 2.6156660000001466,
+            "max": 3.1944579999999405,
+            "mean": 2.12856234999997,
             "failures": 0
           },
           "concurrent": {
             "1": {
-              "wallMs": 68,
-              "rps": 590.64,
+              "wallMs": 74,
+              "rps": 541.05,
               "p50": 2,
               "p95": 2,
               "failures": 0,
@@ -38,211 +37,213 @@
             },
             "4": {
               "wallMs": 18,
-              "rps": 2230.45,
+              "rps": 2200.19,
               "p50": 2,
-              "p95": 4,
+              "p95": 3,
               "failures": 0,
               "errors": []
             },
             "8": {
               "wallMs": 14,
-              "rps": 2917.23,
+              "rps": 2935.27,
               "p50": 2,
               "p95": 3,
               "failures": 0,
               "errors": []
             }
           },
-          "peakMiB": 21
+          "peakMiB": 20,
+          "pages": 1,
+          "outKiB": 8
         },
         "dummy.pptx": {
-          "firstMs": 175,
-          "pages": 10,
-          "outKiB": 275,
+          "firstMs": 220,
           "sequential": {
             "n": 20,
-            "min": 123.72508299999936,
-            "p50": 131.44208300000082,
-            "p95": 140.8185000000003,
-            "max": 144.8604580000001,
-            "mean": 132.01415620000012,
+            "min": 126.69824999999946,
+            "p50": 141.99745800000073,
+            "p95": 154.68566699999974,
+            "max": 159.34333400000014,
+            "mean": 143.0624604499999,
             "failures": 0
           },
           "concurrent": {
             "1": {
-              "wallMs": 5243,
-              "rps": 7.63,
-              "p50": 130,
-              "p95": 138,
+              "wallMs": 5454,
+              "rps": 7.33,
+              "p50": 136,
+              "p95": 149,
               "failures": 0,
               "errors": []
             },
             "4": {
-              "wallMs": 3369,
-              "rps": 11.87,
-              "p50": 326,
-              "p95": 387,
+              "wallMs": 3239,
+              "rps": 12.35,
+              "p50": 317,
+              "p95": 358,
               "failures": 0,
               "errors": []
             },
             "8": {
-              "wallMs": 3184,
-              "rps": 12.56,
-              "p50": 620,
-              "p95": 669,
+              "wallMs": 3302,
+              "rps": 12.11,
+              "p50": 674,
+              "p95": 683,
               "failures": 0,
               "errors": []
             }
           },
-          "peakMiB": 467
+          "peakMiB": 607,
+          "pages": 10,
+          "outKiB": 275
         },
         "VorlageBusinessplan.doc": {
-          "firstMs": 19,
-          "pages": 7,
-          "outKiB": 66,
+          "firstMs": 18,
           "sequential": {
             "n": 20,
-            "min": 6.377958000000945,
-            "p50": 7.415124999999534,
-            "p95": 10.457667000002402,
-            "max": 10.568999999999505,
-            "mean": 7.779812500000844,
+            "min": 6.9010420000013255,
+            "p50": 7.541291999998066,
+            "p95": 8.164457999999286,
+            "max": 9.375082999998995,
+            "mean": 7.685662499999125,
             "failures": 0
           },
           "concurrent": {
             "1": {
-              "wallMs": 285,
-              "rps": 140.29,
-              "p50": 7,
+              "wallMs": 305,
+              "rps": 131.08,
+              "p50": 8,
               "p95": 8,
               "failures": 0,
               "errors": []
             },
             "4": {
-              "wallMs": 69,
-              "rps": 581.48,
-              "p50": 7,
-              "p95": 7,
+              "wallMs": 77,
+              "rps": 516.65,
+              "p50": 8,
+              "p95": 8,
               "failures": 0,
               "errors": []
             },
             "8": {
-              "wallMs": 71,
-              "rps": 565.16,
-              "p50": 12,
+              "wallMs": 67,
+              "rps": 594.76,
+              "p50": 13,
               "p95": 14,
               "failures": 0,
               "errors": []
             }
           },
-          "peakMiB": 197
+          "peakMiB": 81,
+          "pages": 7,
+          "outKiB": 66
         }
       }
     },
     "uno-daemon": {
       "image": "philiplehmann/unoserver:latest",
       "imageMiB": 2551,
-      "coldStartMs": 7271,
-      "idleMiB": 178,
+      "coldStartMs": 7279,
+      "idleMiB": 352,
+      "idleAfterMiB": null,
       "files": {
         "dummy.docx": {
-          "firstMs": 467,
-          "pages": 1,
-          "outKiB": 11,
+          "firstMs": 462,
           "sequential": {
             "n": 20,
-            "min": 101.20920900000056,
-            "p50": 105.68108399999619,
-            "p95": 109.60725000000093,
-            "max": 111.42587500000081,
-            "mean": 105.96692499999953,
+            "min": 105.11991700000362,
+            "p50": 107.51854199999798,
+            "p95": 114.24808399999893,
+            "max": 116.56487499999639,
+            "mean": 109.14877509999897,
             "failures": 0
           },
           "concurrent": {
             "1": {
-              "wallMs": 4322,
-              "rps": 9.25,
-              "p50": 106,
-              "p95": 117,
+              "wallMs": 4432,
+              "rps": 9.02,
+              "p50": 110,
+              "p95": 119,
               "failures": 0,
               "errors": []
             },
             "4": {
-              "wallMs": 2446,
-              "rps": 16.36,
-              "p50": 237,
-              "p95": 258,
+              "wallMs": 2531,
+              "rps": 15.8,
+              "p50": 247,
+              "p95": 261,
               "failures": 0,
               "errors": []
             },
             "8": {
-              "wallMs": 2526,
+              "wallMs": 2525,
               "rps": 15.84,
-              "p50": 430,
-              "p95": 480,
+              "p50": 428,
+              "p95": 482,
               "failures": 0,
               "errors": []
             }
           },
-          "peakMiB": 377
+          "peakMiB": 585,
+          "pages": 1,
+          "outKiB": 11
         },
         "dummy.pptx": {
-          "firstMs": 267,
-          "pages": 10,
-          "outKiB": 20,
+          "firstMs": 256,
           "sequential": {
             "n": 20,
-            "min": 173.46375000000262,
-            "p50": 178.9666670000006,
-            "p95": 183.16312499999913,
-            "max": 188.6169579999987,
-            "mean": 179.3254353499993,
+            "min": 183.40908299999865,
+            "p50": 191.29141700000037,
+            "p95": 201.69641700000648,
+            "max": 204.79766599999857,
+            "mean": 191.68233545000075,
             "failures": 0
           },
           "concurrent": {
             "1": {
-              "wallMs": 7261,
-              "rps": 5.51,
-              "p50": 179,
-              "p95": 193,
+              "wallMs": 7595,
+              "rps": 5.27,
+              "p50": 190,
+              "p95": 197,
               "failures": 0,
               "errors": []
             },
             "4": {
-              "wallMs": 5650,
-              "rps": 7.08,
-              "p50": 563,
-              "p95": 580,
+              "wallMs": 5923,
+              "rps": 6.75,
+              "p50": 588,
+              "p95": 602,
               "failures": 0,
               "errors": []
             },
             "8": {
-              "wallMs": 5652,
-              "rps": 7.08,
-              "p50": 978,
-              "p95": 1982,
+              "wallMs": 6217,
+              "rps": 6.43,
+              "p50": 1021,
+              "p95": 1199,
               "failures": 0,
               "errors": []
             }
           },
-          "peakMiB": 435
+          "peakMiB": 653,
+          "pages": 10,
+          "outKiB": 20
         },
         "VorlageBusinessplan.doc": {
-          "firstMs": 447,
-          "firstError": "200 ",
+          "firstMs": 467,
           "sequential": {
             "n": 20,
-            "min": 0.6172919999953592,
-            "p50": 0.7804580000083661,
-            "p95": 1.1240410000027623,
-            "max": 1.5180419999960577,
-            "mean": 0.8439855999982683,
+            "min": 0.47454099998867605,
+            "p50": 0.5287919999973383,
+            "p95": 0.6901249999937136,
+            "max": 0.8238750000018626,
+            "mean": 0.5603041499991377,
             "failures": 20
           },
           "concurrent": {
             "1": {
               "wallMs": 23,
-              "rps": 1734.31,
+              "rps": 1702.82,
               "p50": 1,
               "p95": 1,
               "failures": 40,
@@ -251,159 +252,160 @@
               ]
             },
             "4": {
-              "wallMs": 13,
-              "rps": 3137.57,
+              "wallMs": 11,
+              "rps": 3718.03,
               "p50": 1,
-              "p95": 2,
+              "p95": 1,
               "failures": 40,
               "errors": [
                 "0 TypeError: ECONNRESET: The socket connection was closed unexpectedly. For more information, pass `verbose: true` in the "
               ]
             },
             "8": {
-              "wallMs": 15008,
-              "rps": 2.67,
-              "p50": 1,
-              "p95": 15002,
+              "wallMs": 11,
+              "rps": 3729.2,
+              "p50": 2,
+              "p95": 2,
               "failures": 40,
               "errors": [
-                "0 TypeError: ECONNRESET: The socket connection was closed unexpectedly. For more information, pass `verbose: true` in the ",
-                "0 TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?"
+                "0 TypeError: ECONNRESET: The socket connection was closed unexpectedly. For more information, pass `verbose: true` in the "
               ]
             }
           },
-          "peakMiB": 0
+          "peakMiB": 0,
+          "firstError": "200 "
         }
       }
     },
     "uno-direct": {
       "image": "philiplehmann/unoserver:latest",
       "imageMiB": 2551,
-      "coldStartMs": 194,
-      "idleMiB": 13,
+      "coldStartMs": 185,
+      "idleMiB": 15,
+      "idleAfterMiB": 30,
       "files": {
         "dummy.docx": {
-          "firstMs": 742,
-          "pages": 1,
-          "outKiB": 11,
+          "firstMs": 819,
           "sequential": {
             "n": 20,
-            "min": 552.5925419999985,
-            "p50": 570.5465839999961,
-            "p95": 589.8495410000032,
-            "max": 612.0358330000017,
-            "mean": 572.9177291500004,
+            "min": 572.4056669999991,
+            "p50": 595.4702499999985,
+            "p95": 632.1555420000077,
+            "max": 656.353375000006,
+            "mean": 603.8924083500002,
             "failures": 0
           },
           "concurrent": {
             "1": {
-              "wallMs": 23295,
-              "rps": 1.72,
-              "p50": 583,
-              "p95": 598,
+              "wallMs": 23655,
+              "rps": 1.69,
+              "p50": 584,
+              "p95": 627,
               "failures": 0,
               "errors": []
             },
             "4": {
-              "wallMs": 6888,
-              "rps": 5.81,
-              "p50": 656,
-              "p95": 788,
+              "wallMs": 6129,
+              "rps": 6.53,
+              "p50": 609,
+              "p95": 631,
               "failures": 0,
               "errors": []
             },
             "8": {
-              "wallMs": 7492,
-              "rps": 5.34,
-              "p50": 1411,
-              "p95": 1755,
+              "wallMs": 6483,
+              "rps": 6.17,
+              "p50": 1303,
+              "p95": 1376,
               "failures": 0,
               "errors": []
             }
           },
-          "peakMiB": 696
+          "peakMiB": 703,
+          "pages": 1,
+          "outKiB": 11
         },
         "dummy.pptx": {
-          "firstMs": 643,
-          "pages": 10,
-          "outKiB": 20,
+          "firstMs": 679,
           "sequential": {
             "n": 20,
-            "min": 609.5561670000025,
-            "p50": 630.2037920000148,
-            "p95": 705.7545830000017,
-            "max": 705.8992499999877,
-            "mean": 644.5874478999962,
+            "min": 611.2750000000233,
+            "p50": 622.0448749999923,
+            "p95": 634.4100000000035,
+            "max": 645.1441659999837,
+            "mean": 624.7553999999989,
             "failures": 0
           },
           "concurrent": {
             "1": {
-              "wallMs": 28112,
-              "rps": 1.42,
-              "p50": 703,
-              "p95": 729,
+              "wallMs": 24957,
+              "rps": 1.6,
+              "p50": 621,
+              "p95": 639,
               "failures": 0,
               "errors": []
             },
             "4": {
-              "wallMs": 7011,
-              "rps": 5.71,
-              "p50": 700,
-              "p95": 712,
+              "wallMs": 7073,
+              "rps": 5.66,
+              "p50": 710,
+              "p95": 718,
               "failures": 0,
               "errors": []
             },
             "8": {
-              "wallMs": 7367,
+              "wallMs": 7361,
               "rps": 5.43,
-              "p50": 1489,
+              "p50": 1479,
               "p95": 1507,
               "failures": 0,
               "errors": []
             }
           },
-          "peakMiB": 573
+          "peakMiB": 578,
+          "pages": 10,
+          "outKiB": 20
         },
         "VorlageBusinessplan.doc": {
-          "firstMs": 702,
-          "pages": 7,
-          "outKiB": 142,
+          "firstMs": 704,
           "sequential": {
             "n": 20,
-            "min": 683.5502919999999,
-            "p50": 713.2390829999931,
-            "p95": 852.7257910000044,
-            "max": 852.7802919999813,
-            "mean": 743.1141665000002,
+            "min": 648.8438329999917,
+            "p50": 682.6352500000212,
+            "p95": 721.5716660000035,
+            "max": 731.3347500000091,
+            "mean": 685.9577311000045,
             "failures": 0
           },
           "concurrent": {
             "1": {
-              "wallMs": 27635,
-              "rps": 1.45,
-              "p50": 707,
-              "p95": 729,
+              "wallMs": 26710,
+              "rps": 1.5,
+              "p50": 662,
+              "p95": 692,
               "failures": 0,
               "errors": []
             },
             "4": {
-              "wallMs": 7507,
-              "rps": 5.33,
+              "wallMs": 7524,
+              "rps": 5.32,
               "p50": 748,
-              "p95": 772,
+              "p95": 789,
               "failures": 0,
               "errors": []
             },
             "8": {
-              "wallMs": 7417,
-              "rps": 5.39,
-              "p50": 1496,
-              "p95": 1559,
+              "wallMs": 7585,
+              "rps": 5.27,
+              "p50": 1498,
+              "p95": 1708,
               "failures": 0,
               "errors": []
             }
           },
-          "peakMiB": 804
+          "peakMiB": 632,
+          "pages": 7,
+          "outKiB": 142
         }
       }
     }

@@ -16,8 +16,8 @@ for editing and craft-libs' vendored [hayro](https://github.com/LaurenzV/hayro) 
 rendering pages.
 
 There is no LibreOffice, JVM, poppler, Python or Node runtime in the image: one process of
-40–70 MB of memory (about 170 MB once presentations have been converted), and most requests take
-milliseconds. One container instead of four (unoserver, poppler, pdftk, and the JVM they need).
+about 15 MiB of memory when idle (about 60 MiB once presentations have been converted; a slide deck
+needs about 130 MB while it renders), and most requests take milliseconds. One container instead of four (unoserver, poppler, pdftk, and the JVM they need).
 
 > The ArtCraft engines are alpha software. Layout fidelity is good for typical documents but not on
 > par with LibreOffice yet; use `strict=true` to refuse output with missing glyphs or pictures.
@@ -200,6 +200,11 @@ Return `ok`.
 | `PROCESS_RETENTION_MS`       | `3600000`   | how long finished conversions stay listed          |
 | `PROCESS_MAX_COMPLETED`      | `1000`      | how many finished conversions stay listed          |
 | `RUST_LOG`                   | `info`      | log filter (`info,tower_http=debug` logs requests) |
+
+The server tunes glibc's malloc so memory freed by conversions goes back to the OS (32 MiB mmap
+threshold, 16 MiB trim threshold, and a trim after a second without requests). Setting
+`MALLOC_MMAP_THRESHOLD_` or `MALLOC_TRIM_THRESHOLD_` replaces the thresholds with glibc's own
+handling of these variables.
 
 Text is laid out with the fonts fontconfig finds. The image ships Liberation, DejaVu, Carlito,
 Caladea and Noto; mount or install more fonts (e.g. `fonts-noto-cjk`) for other scripts.
