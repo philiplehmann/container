@@ -3612,7 +3612,7 @@ dependencies = [
  "craft-pdf 0.1.0 (git+https://github.com/storytold/craft-libs?rev=aefb39847582b2515a995fb2300ddcb8dba0c377)",
  "crc32fast",
  "deckcraft-engine",
- "getrandom 0.3.4",
+ "getrandom 0.4.3",
  "gridcraft-engine",
  "http-body-util",
  "image",
