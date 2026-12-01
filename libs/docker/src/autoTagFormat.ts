@@ -1,5 +1,5 @@
 import type { ProjectGraph } from '@nx/devkit';
-import { createTags, isAutoTags, versionFromEnv, versionFromPackageJson } from './version';
+import { createTags, isAutoTags, versionFromEnv, versionFromPackageJson } from './version.ts';
 
 type AutoTagDeps = {
   createTags: typeof createTags;

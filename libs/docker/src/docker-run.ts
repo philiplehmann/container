@@ -1,6 +1,6 @@
-import { dockerBuildxBuild } from './docker-buildx-build';
-import { currentArch, dockerSpawn, isDockerPlatform } from './docker-helper';
-import { dockerImageRemove } from './docker-image-remove';
+import { dockerBuildxBuild } from './docker-buildx-build.ts';
+import { currentArch, dockerSpawn, isDockerPlatform } from './docker-helper.ts';
+import { dockerImageRemove } from './docker-image-remove.ts';
 
 export async function dockerRun({
   image,

@@ -1,5 +1,5 @@
 import type { PromiseExecutor } from '@nx/devkit';
-import { dockerRun } from '../../docker-run';
+import { dockerRun } from '../../docker-run.ts';
 import type { DockerRunExecutorSchema } from './schema';
 
 const runExecutor: PromiseExecutor<DockerRunExecutorSchema> = async (options) => {

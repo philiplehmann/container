@@ -1,5 +1,5 @@
-import { promiseSpawn } from '@riwi/nx';
-import { type DockerPlatform, dockerSpawn, envForDockerFile } from './docker-helper';
+import { promiseSpawn } from '../../nx/src/index.ts';
+import { type DockerPlatform, dockerSpawn, envForDockerFile } from './docker-helper.ts';
 
 export async function dockerBuildxBuild({
   platforms,
