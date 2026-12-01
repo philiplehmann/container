@@ -10,7 +10,7 @@
     "@nx/js": "24.1.0",
     "@nx/plugin": "24.1.0",
     "@nx/workspace": "24.1.0",
-    "@playwright/test": "1.65.1",
+    "@playwright/test": "1.65.2",
     "@swc-node/register": "1.12.1",
     "@swc/core": "1.16.22",
     "@swc/helpers": "0.5.24",
@@ -21,7 +21,7 @@
     "esbuild": "0.28.2",
     "nodemailer": "10.6.2",
     "nx": "24.1.0",
-    "playwright": "1.65.1",
+    "playwright": "1.65.2",
     "testcontainers": "12.2.2",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "typescript-7": "npm:typescript@^7.0.2"
