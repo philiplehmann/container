@@ -1170,19 +1170,6 @@ dependencies = [
 [[package]]
 name = "craft-pdf"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=4d224ac80b8af9a2bce45e4762272ecc3b3cf6ae#4d224ac80b8af9a2bce45e4762272ecc3b3cf6ae"
-dependencies = [
- "bytemuck",
- "hayro",
- "hayro-interpret",
- "hayro-syntax",
- "serde",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "craft-pdf"
-version = "0.1.0"
 source = "git+https://github.com/storytold/craft-libs?rev=63196e66f3033a6623eb629af95a104d26986725#63196e66f3033a6623eb629af95a104d26986725"
 dependencies = [
  "krilla",
@@ -1195,6 +1182,19 @@ version = "0.1.0"
 source = "git+https://github.com/storytold/craft-libs?rev=7097741460d683b4ddf1ba78026e7759f2d5ee21#7097741460d683b4ddf1ba78026e7759f2d5ee21"
 dependencies = [
  "krilla",
+ "serde",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "craft-pdf"
+version = "0.1.0"
+source = "git+https://github.com/storytold/craft-libs?rev=d73e274a01408ef433a291a667e6014937d72165#d73e274a01408ef433a291a667e6014937d72165"
+dependencies = [
+ "bytemuck",
+ "hayro",
+ "hayro-interpret",
+ "hayro-syntax",
  "serde",
  "thiserror 2.0.21",
 ]
@@ -3469,7 +3469,7 @@ dependencies = [
  "axum",
  "axum-extra",
  "chrono",
- "craft-pdf 0.1.0 (git+https://github.com/storytold/craft-libs?rev=4d224ac80b8af9a2bce45e4762272ecc3b3cf6ae)",
+ "craft-pdf 0.1.0 (git+https://github.com/storytold/craft-libs?rev=d73e274a01408ef433a291a667e6014937d72165)",
  "crc32fast",
  "deckcraft-engine",
  "getrandom 0.3.4",
