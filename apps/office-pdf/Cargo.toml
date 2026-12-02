@@ -31,7 +31,7 @@ image = { version = "0.25", default-features = false, features = ["png", "jpeg",
 # ArtCraft engines (MIT OR Apache-2.0), each pinned to one commit; bump them together with the
 # [patch.crates-io] block below.
 # WordCraft: DOCX / DOC / ODT / RTF / HTML / Markdown / TXT.
-wordcraft-engine = { git = "https://github.com/storytold/wordcraft", rev = "866b188e2a2a5324ec949fbccb141a82aa57a43d" }
+wordcraft-engine = { git = "https://github.com/storytold/wordcraft", rev = "3035dda6d4ba046e78292ffd57346cdd1e7d8f46" }
 # DeckCraft: PPTX / PPT.
 deckcraft-engine = { git = "https://github.com/storytold/deckcraft", rev = "e7b67fb029abd56fbf4af1d66af8646c84c36318" }
 # GridCraft: XLSX / XLS / XLSB / ODS / CSV.
