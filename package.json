@@ -28,7 +28,7 @@
     "typescript-7": "npm:typescript@^7.0.2"
   },
   "dependencies": {
-    "puppeteer-core": "25.19.0",
+    "puppeteer-core": "26.0.0",
     "zod": "4.6.7"
   },
   "engines": {
