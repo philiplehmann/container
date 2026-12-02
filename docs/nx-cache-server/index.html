@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nx-cache-server – self-hosted Nx remote cache on S3 · philiplehmann/container</title>
+<meta name="description" content="nx-cache-server is a self-hosted Nx remote cache: a 33 MB Docker image that stores task results in your own S3 or S3-compatible bucket, with bearer tokens scoped by bucket and prefix.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f5bea'/%3E%3Cpath d='M10 7h9l5 5v13H10z' fill='none' stroke='white' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M19 7v5h5' fill='none' stroke='white' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body id="top">
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="../">philiplehmann/container</a>
+    <a class="link hide-sm" href="../office-pdf/">Office &amp; PDF</a>
+    <a class="link active" href="./">Nx cache</a>
+    <a class="link hide-sm" href="../mail/">Dev mail</a>
+    <a class="link" href="https://github.com/philiplehmann/container">GitHub</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">nx-cache-server · Docker image · Open source</div>
+    <h1>Your own Nx remote cache, in your own bucket.</h1>
+    <p class="lead">
+      <strong>nx-cache-server</strong> implements the Nx self-hosted remote cache API. CI runs and developer machines share task results
+      through it, and the artifacts are stored in Amazon S3 or any S3-compatible storage you run, such as MinIO.
+    </p>
+    <div class="actions">
+      <a class="btn primary" href="#quick-start">Run it</a>
+      <a class="btn" href="https://github.com/philiplehmann/nx-cache-server#readme">Server documentation</a>
+      <a class="btn" href="https://hub.docker.com/r/philiplehmann/nx-cache-server">Docker Hub</a>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="label">Image download</div>
+        <div class="value">33 MB</div>
+        <div class="cmp">a single Rust binary on Debian slim</div>
+      </div>
+      <div class="stat">
+        <div class="label">Storage</div>
+        <div class="value">S3</div>
+        <div class="cmp">AWS, MinIO or any S3-compatible endpoint</div>
+      </div>
+      <div class="stat">
+        <div class="label">Access</div>
+        <div class="value">Tokens</div>
+        <div class="cmp">bearer tokens, scoped by bucket and prefix</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section id="features">
+  <div class="wrap">
+    <h2>Features</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>Your data, your bucket</h3>
+        <p>Artifacts go to an S3 bucket you control. Set <code>endpointUrl</code> and <code>forcePathStyle</code> for MinIO and other S3-compatible storage.</p>
+      </div>
+      <div class="card">
+        <h3>Scoped tokens</h3>
+        <p>Every service access token points to one bucket and one prefix, so CI, teams or projects can't see each other's cache.</p>
+      </div>
+      <div class="card">
+        <h3>Several buckets</h3>
+        <p>One server can serve several buckets, each with its own region, credentials and timeout.</p>
+      </div>
+      <div class="card">
+        <h3>Secrets from the environment</h3>
+        <p>Every credential has an <code>…Env</code> variant (<code>accessTokenEnv</code>, <code>accessKeyIdEnv</code>, …) so the config file holds no secrets.</p>
+      </div>
+      <div class="card">
+        <h3>Server-side encryption</h3>
+        <p>Per bucket SSE-S3, SSE-KMS or SSE-C.</p>
+      </div>
+      <div class="card">
+        <h3>Container-ready</h3>
+        <p><code>linux/amd64</code> and <code>linux/arm64</code>, runs as a non-root user, health check on <code>GET /health</code>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="quick-start">
+  <div class="wrap">
+    <h2>Quick start</h2>
+    <ol>
+      <li>
+        <p>Write a <code>config.yaml</code> with a bucket and a token:</p>
+        <div class="code"><pre class="nowrap">port: 3000
+
+buckets:
+  - name: production
+    bucketName: my-nx-cache
+    region: eu-central-1
+
+serviceAccessTokens:
+  - name: ci
+    bucket: production
+    prefix: /ci
+    accessTokenEnv: CI_ACCESS_TOKEN</pre><button class="copy" type="button">Copy</button></div>
+        <p class="muted">AWS credentials come from the usual sources (environment, config files, IAM role) unless the bucket sets <code>accessKeyId</code>/<code>accessKeyIdEnv</code> and <code>secretAccessKey</code>/<code>secretAccessKeyEnv</code>.</p>
+      </li>
+      <li>
+        <p>Start the container with the file mounted at <code>/nx-cache-server/config.yaml</code>:</p>
+        <div class="code"><pre>docker run --rm -p 3000:3000 \
+  -v ./config.yaml:/nx-cache-server/config.yaml:ro \
+  -e CI_ACCESS_TOKEN=change-me \
+  philiplehmann/nx-cache-server</pre><button class="copy" type="button">Copy</button></div>
+      </li>
+      <li>
+        <p>Point Nx at it, in CI or locally:</p>
+        <div class="code"><pre>export NX_SELF_HOSTED_REMOTE_CACHE_SERVER=http://localhost:3000
+export NX_SELF_HOSTED_REMOTE_CACHE_ACCESS_TOKEN=change-me</pre><button class="copy" type="button">Copy</button></div>
+        <p class="muted">See the Nx guide on <a href="https://nx.dev/recipes/running-tasks/self-hosted-caching">self-hosted caching</a> for the client side.</p>
+      </li>
+    </ol>
+
+    <h3>With MinIO in Docker Compose</h3>
+    <div class="code"><pre class="nowrap"><span class="c"># compose.yaml</span>
+services:
+  minio:
+    image: minio/minio
+    command: server /data
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+  nx-cache-server:
+    image: philiplehmann/nx-cache-server
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./config.yaml:/nx-cache-server/config.yaml:ro
+    environment:
+      CI_ACCESS_TOKEN: change-me
+      MINIO_ACCESS_KEY_ID: minioadmin
+      MINIO_SECRET_ACCESS_KEY: minioadmin
+
+<span class="c"># config.yaml</span>
+port: 3000
+buckets:
+  - name: minio
+    bucketName: nx-cache
+    region: us-east-1
+    endpointUrl: http://minio:9000
+    forcePathStyle: true
+    accessKeyIdEnv: MINIO_ACCESS_KEY_ID
+    secretAccessKeyEnv: MINIO_SECRET_ACCESS_KEY
+serviceAccessTokens:
+  - name: ci
+    bucket: minio
+    prefix: /ci
+    accessTokenEnv: CI_ACCESS_TOKEN</pre><button class="copy" type="button">Copy</button></div>
+    <p class="muted">Create the <code>nx-cache</code> bucket in MinIO before the first run. All options, including server-side encryption, TLS and TOML configuration, are in the <a href="https://github.com/philiplehmann/nx-cache-server#readme">nx-cache-server README</a>.</p>
+  </div>
+</section>
+
+<section id="images">
+  <div class="wrap">
+    <h2>Image</h2>
+    <div class="images" data-images="nx-cache-server"></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    philiplehmann/container · <a href="https://github.com/philiplehmann/container">github.com/philiplehmann/container</a> · <a href="https://hub.docker.com/u/philiplehmann">hub.docker.com/u/philiplehmann</a>
+  </div>
+</footer>
+
+<script src="../assets/site.js"></script>
+</body>
+</html>

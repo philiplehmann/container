@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dev mail – MailCatcher, MailDev and MailHog images · philiplehmann/container</title>
+<meta name="description" content="Docker images of MailCatcher, MailDev and MailHog: SMTP servers that catch the mail your app sends in development and show it in a web interface.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f5bea'/%3E%3Cpath d='M10 7h9l5 5v13H10z' fill='none' stroke='white' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M19 7v5h5' fill='none' stroke='white' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body id="top">
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="../">philiplehmann/container</a>
+    <a class="link hide-sm" href="../office-pdf/">Office &amp; PDF</a>
+    <a class="link hide-sm" href="../nx-cache-server/">Nx cache</a>
+    <a class="link active" href="./">Dev mail</a>
+    <a class="link" href="https://github.com/philiplehmann/container">GitHub</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Dev mail · Docker images · Open source</div>
+    <h1>Catch outgoing mail in development.</h1>
+    <p class="lead">
+      Point your app's SMTP settings at one of these servers instead of a real mail server. Every message is kept and shown in a web
+      interface, and nothing is delivered to real recipients.
+    </p>
+    <div class="actions">
+      <a class="btn primary" href="#quick-start">Run one</a>
+      <a class="btn" href="#compare">Compare</a>
+    </div>
+  </div>
+</header>
+
+<main>
+<section id="compare">
+  <div class="wrap">
+    <h2>Which one?</h2>
+    <p class="muted">All three accept SMTP on port 1025 and have a web interface. They differ in runtime, features and size.</p>
+    <div class="table-scroll">
+    <table class="kv">
+      <thead><tr><th>Image</th><th>Written in</th><th class="num">SMTP</th><th class="num">Web</th><th>Good for</th><th class="num">Size</th></tr></thead>
+      <tbody>
+        <tr><td><code>mailcatcher</code></td><td>Ruby</td><td class="num">1025</td><td class="num">1080</td><td>Simple, does one thing</td><td class="num">86 MB</td></tr>
+        <tr><td><code>maildev</code></td><td>Node</td><td class="num">1025</td><td class="num">1080</td><td>Search, HTML and text views, attachments, live updates</td><td class="num">100 MB</td></tr>
+        <tr><td><code>mailhog</code></td><td>Go</td><td class="num">1025</td><td class="num">8025</td><td>Smallest image, HTTP API for automated tests</td><td class="num">38 MB</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</section>
+
+<section id="quick-start">
+  <div class="wrap">
+    <h2>Quick start</h2>
+    <p>Start one, send mail to <code>localhost:1025</code> and open the web interface:</p>
+    <div class="code"><pre class="nowrap">docker run --rm -p 1025:1025 -p 1080:1080 philiplehmann/mailcatcher   <span class="c"># http://localhost:1080</span>
+docker run --rm -p 1025:1025 -p 1080:1080 philiplehmann/maildev       <span class="c"># http://localhost:1080</span>
+docker run --rm -p 1025:1025 -p 8025:8025 philiplehmann/mailhog       <span class="c"># http://localhost:8025</span></pre><button class="copy" type="button">Copy</button></div>
+
+    <h3>Next to your app in Docker Compose</h3>
+    <div class="code"><pre class="nowrap">services:
+  app:
+    build: .
+    environment:
+      SMTP_HOST: mail
+      SMTP_PORT: 1025
+  mail:
+    image: philiplehmann/maildev
+    ports:
+      - "1080:1080"</pre><button class="copy" type="button">Copy</button></div>
+    <p class="muted">The variable names depend on your app or framework. No authentication or TLS is needed.</p>
+  </div>
+</section>
+
+<section id="images">
+  <div class="wrap">
+    <h2>Images</h2>
+    <div class="images" data-images="mailcatcher maildev mailhog"></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    philiplehmann/container · <a href="https://github.com/philiplehmann/container">github.com/philiplehmann/container</a> · <a href="https://hub.docker.com/u/philiplehmann">hub.docker.com/u/philiplehmann</a>
+  </div>
+</footer>
+
+<script src="../assets/site.js"></script>
+</body>
+</html>

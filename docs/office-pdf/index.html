@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>office-pdf – office documents to PDF in milliseconds · philiplehmann/container</title>
+<meta name="description" content="office-pdf converts Word, PowerPoint and Excel documents to PDF without LibreOffice: one 97 MB image, 11 MiB idle, milliseconds per document. Plus the other container images of philiplehmann/container.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f5bea'/%3E%3Cpath d='M10 7h9l5 5v13H10z' fill='none' stroke='white' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M19 7v5h5' fill='none' stroke='white' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body id="top">
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="../">philiplehmann/container</a>
+    <a class="link active" href="./">Office &amp; PDF</a>
+    <a class="link hide-sm" href="../nx-cache-server/">Nx cache</a>
+    <a class="link hide-sm" href="../mail/">Dev mail</a>
+    <a class="link" href="https://github.com/philiplehmann/container">GitHub</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">office-pdf · Docker image · Open source</div>
+    <h1>Office documents to PDF in milliseconds, without LibreOffice.</h1>
+    <p class="lead">
+      <strong>office-pdf</strong> is a single Rust HTTP server that turns Word, PowerPoint and Excel documents into PDF and images,
+      and does the PDF work of poppler and pdftk on top. One 97&nbsp;MB image instead of three, the same API as the unoserver image.
+    </p>
+    <div class="actions">
+      <a class="btn primary" href="#quick-start">Run it</a>
+      <a class="btn" href="#benchmark">See the benchmark</a>
+      <a class="btn" href="https://hub.docker.com/r/philiplehmann/office-pdf">Docker Hub</a>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="label">Word document to PDF</div>
+        <div class="value">2 ms</div>
+        <div class="cmp">LibreOffice: 108 ms running, 596 ms per file</div>
+      </div>
+      <div class="stat">
+        <div class="label">Image download</div>
+        <div class="value">97 MB</div>
+        <div class="cmp">unoserver + pdftk + poppler: 957 MB</div>
+      </div>
+      <div class="stat">
+        <div class="label">Memory when idle</div>
+        <div class="value">11 MiB</div>
+        <div class="cmp">unoserver with LibreOffice running: 352 MiB</div>
+      </div>
+      <div class="stat">
+        <div class="label">Start to ready</div>
+        <div class="value">0.1 s</div>
+        <div class="cmp">unoserver with LibreOffice running: 7.3 s</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section id="office-pdf">
+  <div class="wrap">
+    <h2>What office-pdf does</h2>
+    <p class="muted">
+      Documents are laid out by ArtCraft's clean-room Rust office engines, linked into the binary. There is no LibreOffice,
+      JVM, poppler, Python or Node runtime in the image: one process, conversions run in-process and in parallel.
+    </p>
+    <div class="grid">
+      <div class="card">
+        <h3>Word &amp; text</h3>
+        <p>docx, docm, dotx, dotm, doc, dot, odt, ott, rtf, html, md, txt, xml to PDF, PNG, JPEG or WebP. Optional tracked changes and comments.</p>
+      </div>
+      <div class="card">
+        <h3>Presentations</h3>
+        <p>pptx, pptm, potx, ppsx, ppt, pps to PDF or a slide as an image. <code>PageRange</code> picks slides.</p>
+      </div>
+      <div class="card">
+        <h3>Spreadsheets</h3>
+        <p>xlsx, xlsm, xltx, xls, xlsb, ods, csv, tsv to PDF.</p>
+      </div>
+      <div class="card">
+        <h3>PDF tools</h3>
+        <p>Text and HTML extraction, page images, compress, encrypt, decrypt, form fields and filling, split, merge, rotate, stamp, background.</p>
+      </div>
+      <div class="card">
+        <h3>Drop-in for unoserver</h3>
+        <p>Same endpoints and query parameters under <code>/v1</code>: <code>/convert</code>, <code>/direct</code>, <code>/direct-fs</code>, <code>/processes</code>. OpenAPI document at <code>/v1/openapi.json</code>.</p>
+      </div>
+      <div class="card">
+        <h3>Safe defaults</h3>
+        <p>Bounded concurrency, request timeouts, size limits, non-root user, and <code>strict=true</code> to refuse output with missing glyphs or pictures.</p>
+      </div>
+    </div>
+
+    <div class="note"><p><strong>Alpha layout engines.</strong> Fidelity is good for typical business documents but not yet on par with LibreOffice for complex layouts. Compare the output on your own documents, and keep the unoserver image for the cases it doesn't cover yet.</p></div>
+  </div>
+</section>
+
+<section id="quick-start">
+  <div class="wrap">
+    <h2>Quick start</h2>
+    <ol>
+      <li>
+        <p>Start the container:</p>
+        <div class="code"><pre>docker run --rm -p 3000:3000 philiplehmann/office-pdf</pre><button class="copy" type="button">Copy</button></div>
+      </li>
+      <li>
+        <p>Post a document, get a PDF back:</p>
+        <div class="code"><pre>curl --data-binary @report.docx -o report.pdf http://localhost:3000/v1/convert</pre><button class="copy" type="button">Copy</button></div>
+      </li>
+      <li>
+        <p>Or an image of slide 2, or the text of a PDF:</p>
+        <div class="code"><pre>curl --data-binary @slides.pptx -o slide2.png \
+  'http://localhost:3000/v1/convert?outputFilter=impress_png_Export&amp;filterOptions=PageRange%3D2'
+curl --data-binary @report.pdf http://localhost:3000/v1/pdf-to-text</pre><button class="copy" type="button">Copy</button></div>
+      </li>
+    </ol>
+
+    <h3>Moving from the unoserver, poppler and pdftk images</h3>
+    <div class="table-scroll">
+    <table class="kv">
+      <thead><tr><th>Before</th><th>office-pdf</th></tr></thead>
+      <tbody>
+        <tr><td><code>unoserver</code> <code>POST /convert</code>, <code>/direct</code>, <code>/direct-fs</code></td><td><code>POST /v1/convert</code>, <code>/v1/direct</code>, <code>/v1/direct-fs</code></td></tr>
+        <tr><td><code>unoserver</code> <code>/processes</code></td><td><code>/v1/processes</code></td></tr>
+        <tr><td><code>poppler-server</code> <code>/pdf-to-text</code>, <code>/pdf-to-html</code></td><td><code>/v1/pdf-to-text</code>, <code>/v1/pdf-to-html</code></td></tr>
+        <tr><td><code>pdftk</code> <code>/compress</code>, <code>/encrypt</code>, <code>/data/fields</code>, <code>/form/fill</code>, …</td><td>the same paths under <code>/v1</code></td></tr>
+        <tr><td><code>/health/liveness</code>, <code>/health/readiness</code></td><td>unchanged</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="muted">The full API, configuration and the differences from pdftk and poppler are in the <a href="https://github.com/philiplehmann/container/tree/main/apps/office-pdf#readme">office-pdf README</a>.</p>
+  </div>
+</section>
+
+<section id="benchmark">
+  <div class="wrap">
+    <h2>Benchmark</h2>
+    <p class="muted">
+      office-pdf against the unoserver image in both of its modes: with LibreOffice already running (<code>/convert</code>, one long-lived
+      soffice) and with LibreOffice started for every file (<code>/direct</code>). The PDF tools are compared with the poppler-server and pdftk images.
+      Shorter bars are better for latency, longer bars for throughput. Hover a bar for details.
+    </p>
+
+    <div class="chart" id="chart-latency">
+      <h3>Office document to PDF: median latency</h3>
+      <div class="sub">One request at a time, 20 requests per file, milliseconds (lower is better)</div>
+    </div>
+
+    <div class="chart" id="chart-throughput">
+      <h3>Office document to PDF: throughput with 8 parallel requests</h3>
+      <div class="sub">40 requests, 8 in flight, requests per second (higher is better)</div>
+    </div>
+
+    <div class="chart" id="chart-tools">
+      <h3>PDF tools: median latency</h3>
+      <div class="sub">One request at a time, 20 requests per operation, milliseconds (lower is better)</div>
+    </div>
+
+    <h3>Container footprint</h3>
+    <div class="table-scroll">
+    <table class="kv">
+      <thead><tr><th></th><th class="num">office-pdf</th><th class="num">unoserver, LibreOffice running</th><th class="num">unoserver, per file</th></tr></thead>
+      <tbody>
+        <tr><td>Image download (compressed, amd64)</td><td class="num">97 MB</td><td class="num">713 MB</td><td class="num">713 MB</td></tr>
+        <tr><td>Image on disk</td><td class="num">351 MiB</td><td class="num">2,551 MiB</td><td class="num">2,551 MiB</td></tr>
+        <tr><td>Start to ready</td><td class="num">0.1 s</td><td class="num">7.3 s</td><td class="num">0.2 s</td></tr>
+        <tr><td>Memory when idle</td><td class="num">11 MiB</td><td class="num">352 MiB</td><td class="num">15 MiB</td></tr>
+        <tr><td>Memory 15 s after the load</td><td class="num">63 MiB</td><td class="num">n/a (crashed)</td><td class="num">30 MiB</td></tr>
+        <tr><td>Peak memory, Word documents</td><td class="num">20–81 MiB</td><td class="num">585 MiB</td><td class="num">632–703 MiB</td></tr>
+        <tr><td>Peak memory, presentation</td><td class="num">607 MiB</td><td class="num">653 MiB</td><td class="num">578 MiB</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>What the numbers say</h3>
+    <ul>
+      <li><strong>Word documents are 51× faster</strong> than a running LibreOffice and 91–280× faster than starting it per file, and they scale with the cores: about 2,900 docx and 595 doc conversions per second on 4 CPUs.</li>
+      <li><strong>Presentations are closer</strong>: 1.3× faster than a running LibreOffice and 4.4× faster than starting it per file. They are the most memory-hungry case for office-pdf: each slide is rendered as an image, about 130 MB per deck in flight. The memory goes back to the system once the server is idle (63 MiB 15 s after the load), and a <code>PageRange</code> renders only the slides it selects.</li>
+      <li><strong>A running LibreOffice converts one document at a time</strong>, so parallel requests queue: throughput stops at about 16 docx per second. Starting it per file runs in parallel but costs ~0.6 s and up to 700 MiB per conversion.</li>
+      <li><strong>PDF tools are 6–80× faster</strong> than the poppler and pdftk images, which start a process (and for pdftk, a JVM) per request.</li>
+      <li>Page counts match LibreOffice for every test file; the presentation PDF is larger (275 KiB against 20 KiB).</li>
+    </ul>
+
+    <h3>How it was measured</h3>
+    <p class="muted">
+      office-pdf built from this repository on 1 December 2026, with its allocator tuning and slide-range rendering; the unoserver (LibreOffice 26.8.3), poppler-server and pdftk images were the <code>:latest</code> ones from Docker Hub that day. On an Apple silicon Mac (arm64),
+      each container limited to 4 CPUs and 4 GB of memory. Every case had two warm-up requests, 20 requests one at a time, then 40 requests at
+      1, 4 and 8 in flight; memory was sampled throughout and once more 15 s after the last request. Every response was checked to be a 200 with a PDF body. The test files are the fixtures of the repository's test
+      suites: a 1-page docx, a 10-slide pptx, a 7-page legacy Word .doc and 13 KB–1.1 MB PDFs. They are small, so real documents take longer;
+      the ratios between the images are the point. The scripts and raw results are in <a href="https://github.com/philiplehmann/container/tree/main/docs/benchmark">docs/benchmark</a>.
+    </p>
+  </div>
+</section>
+
+<section id="images">
+  <div class="wrap">
+    <h2>Document images</h2>
+    <p class="muted">office-pdf replaces unoserver, pdftk and poppler-server for most uses; the other images stay available for what it doesn't cover, plus headless Chrome and OCR. All are built for <code>linux/amd64</code> and <code>linux/arm64</code>, run as a non-root user and have a health check. Sizes are the compressed download.</p>
+    <div class="images" data-images="office-pdf unoserver pdftk poppler-server puppeteer tesseract" data-featured="office-pdf"></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    philiplehmann/container · <a href="https://github.com/philiplehmann/container">github.com/philiplehmann/container</a> · <a href="https://hub.docker.com/u/philiplehmann">hub.docker.com/u/philiplehmann</a>
+  </div>
+</footer>
+
+<div id="tip" role="tooltip"></div>
+
+<script src="../assets/site.js"></script>
+<script>
+// ---- data (from benchmark/results-convert.json and benchmark/results-pdf-tools.json) ----
+const SERIES = {
+  office: { name: 'office-pdf', short: 'office-pdf', color: 'var(--s-office)' },
+  running: { name: 'unoserver, LibreOffice running', short: 'LibreOffice running', color: 'var(--s-running)' },
+  perfile: { name: 'unoserver, LibreOffice per file', short: 'LibreOffice per file', color: 'var(--s-perfile)' },
+  tools: { name: 'poppler / pdftk image', color: 'var(--s-tools)' },
+};
+const CRASH = 'failed: the server crashed on this file';
+const CONVERT = [
+  {
+    label: 'dummy.docx · 1 page',
+    latency: { office: [2.1, 2.6], running: [108, 114], perfile: [596, 632] },
+    rps: { office: 2935, running: 15.8, perfile: 6.2 },
+  },
+  {
+    label: 'dummy.pptx · 10 slides',
+    latency: { office: [142, 155], running: [191, 202], perfile: [622, 634] },
+    rps: { office: 12.1, running: 6.4, perfile: 5.4 },
+  },
+  {
+    label: 'VorlageBusinessplan.doc · 7 pages, legacy Word',
+    latency: { office: [7.5, 8.2], running: null, perfile: [683, 722] },
+    rps: { office: 595, running: null, perfile: 5.3 },
+  },
+];
+const TOOLS = [
+  { label: 'pdf-to-text', vs: 'poppler', office: [0.4, 0.6], tools: [8.2, 10.7] },
+  { label: 'pdf-to-html', vs: 'poppler', office: [0.6, 0.6], tools: [8.4, 10.7] },
+  { label: 'compress (1.1 MB)', vs: 'pdftk', office: [21, 22.1], tools: [120.9, 125] },
+  { label: 'uncompress (0.5 MB)', vs: 'pdftk', office: [5.4, 5.8], tools: [107.1, 113.2] },
+  { label: 'data/fields', vs: 'pdftk', office: [1.3, 2.1], tools: [74.9, 89.9] },
+  { label: 'form/fill', vs: 'pdftk', office: [2.5, 2.9], tools: [200.8, 226.3] },
+  { label: 'encrypt', vs: 'pdftk', office: [2.4, 2.8], tools: [91.8, 96.6] },
+];
+// ---- rendering ----
+const fmt = (v, unit) => {
+  const n =
+    v >= 100 ? Math.round(v).toLocaleString('en-US') : v >= 10 ? v.toFixed(1).replace(/\.0$/, '') : String(v);
+  return `${n} ${unit}`;
+};
+const legend = (keys) => {
+  const l = el('div', 'legend');
+  for (const k of keys) {
+    const s = el('span');
+    const i = el('i');
+    i.style.background = SERIES[k].color;
+    s.append(i, SERIES[k].name);
+    l.append(s);
+  }
+  return l;
+};
+// rows: [{ key, name, value, tip }]; value null = failed
+const group = (label, rows, max, unit) => {
+  const g = el('div', 'group');
+  g.append(el('div', 'group-label', label));
+  for (const r of rows) {
+    const row = el('div', 'row');
+    row.append(el('div', 'name', r.short ?? r.name));
+    const t = el('div', 'track');
+    t.tabIndex = 0;
+    if (r.value == null) {
+      t.append(el('span', 'fail', '⚠ failed: server crashed'));
+      t.dataset.tip = `<b>${r.name}</b>${CRASH}; every later request was refused.`;
+    } else {
+      const b = el('div', 'bar');
+      const share = r.value / max;
+      b.style.width = `calc(${share * 100}% - ${share * 90}px)`;
+      b.style.background = SERIES[r.key].color;
+      t.append(b, el('span', 'val', fmt(r.value, unit)));
+      t.dataset.tip = `<b>${r.name}</b>${r.tip}`;
+    }
+    t.setAttribute('aria-label', `${r.name}: ${r.value == null ? CRASH : fmt(r.value, unit)}`);
+    row.append(t);
+    g.append(row);
+  }
+  return g;
+};
+const table = (head, body) => {
+  const d = el('details', 'data');
+  d.append(el('summary', null, 'Show data table'));
+  const wrap = el('div', 'table-scroll');
+  const t = el('table', 'kv');
+  const thead = el('thead');
+  const tr = el('tr');
+  head.forEach((h, i) => {
+    tr.append(el('th', i ? 'num' : null, h));
+  });
+  thead.append(tr);
+  const tbody = el('tbody');
+  for (const r of body) {
+    const row = el('tr');
+    r.forEach((c, i) => {
+      row.append(el('td', i ? 'num' : null, c));
+    });
+    tbody.append(row);
+  }
+  t.append(thead, tbody);
+  wrap.append(t);
+  d.append(wrap);
+  return d;
+};
+const ms = (v) => `<span class=k>median</span> ${fmt(v[0], 'ms')} · <span class=k>p95</span> ${fmt(v[1], 'ms')}`;
+
+const KEYS = ['office', 'running', 'perfile'];
+
+const latency = document.getElementById('chart-latency');
+latency.append(legend(KEYS));
+for (const f of CONVERT) {
+  const max = Math.max(...KEYS.map((k) => f.latency[k]?.[0] ?? 0));
+  latency.append(
+    group(
+      f.label,
+      KEYS.map((k) => {
+        const v = f.latency[k];
+        return { key: k, name: SERIES[k].name, short: SERIES[k].short, value: v?.[0], tip: v && ms(v) };
+      }),
+      max,
+      'ms',
+    ),
+  );
+}
+latency.append(
+  table(
+    ['File', 'office-pdf p50 / p95', 'LibreOffice running', 'LibreOffice per file'],
+    CONVERT.map((f) => [
+      f.label,
+      ...KEYS.map((k) => {
+        const v = f.latency[k];
+        return v ? `${fmt(v[0], 'ms')} / ${fmt(v[1], 'ms')}` : 'failed';
+      }),
+    ]),
+  ),
+);
+
+const throughput = document.getElementById('chart-throughput');
+throughput.append(legend(KEYS));
+for (const f of CONVERT) {
+  const max = Math.max(...KEYS.map((k) => f.rps[k] ?? 0));
+  throughput.append(
+    group(
+      f.label,
+      KEYS.map((k) => {
+        const v = f.rps[k];
+        const x = v && f.rps.office / v;
+        const cmp = k === 'office' ? '' : `<br><span class=k>office-pdf is</span> ${x?.toFixed(x < 10 ? 1 : 0)}× faster`;
+        return { key: k, name: SERIES[k].name, short: SERIES[k].short, value: v, tip: v && fmt(v, 'requests/s') + cmp };
+      }),
+      max,
+      'req/s',
+    ),
+  );
+}
+throughput.append(
+  table(
+    ['File', 'office-pdf', 'LibreOffice running', 'LibreOffice per file'],
+    CONVERT.map((f) => [f.label, ...KEYS.map((k) => (f.rps[k] ? fmt(f.rps[k], 'req/s') : 'failed'))]),
+  ),
+);
+
+const tools = document.getElementById('chart-tools');
+tools.append(legend(['office', 'tools']));
+for (const o of TOOLS) {
+  const speedup = Math.round(o.tools[0] / o.office[0]);
+  tools.append(
+    group(
+      o.label,
+      [
+        {
+          key: 'office',
+          name: 'office-pdf',
+          value: o.office[0],
+          tip: `${ms(o.office)}<br>${speedup}× faster than ${o.vs}`,
+        },
+        { key: 'tools', name: `${o.vs} image`, value: o.tools[0], tip: ms(o.tools) },
+      ],
+      o.tools[0],
+      'ms',
+    ),
+  );
+}
+tools.append(
+  table(
+    ['Operation', 'office-pdf p50 / p95', 'poppler / pdftk p50 / p95', 'Speed-up'],
+    TOOLS.map((o) => [
+      o.label,
+      `${fmt(o.office[0], 'ms')} / ${fmt(o.office[1], 'ms')}`,
+      `${o.vs}: ${fmt(o.tools[0], 'ms')} / ${fmt(o.tools[1], 'ms')}`,
+      `${Math.round(o.tools[0] / o.office[0])}×`,
+    ]),
+  ),
+);
+
+// ---- tooltip ----
+const tip = document.getElementById('tip');
+const showTip = (t, x, y) => {
+  tip.innerHTML = t.dataset.tip;
+  tip.style.display = 'block';
+  tip.style.left = `${Math.min(window.innerWidth - tip.offsetWidth - 8, x + 14)}px`;
+  tip.style.top = `${Math.max(8, y - tip.offsetHeight - 10)}px`;
+};
+const hideTip = () => {
+  tip.style.display = 'none';
+};
+for (const t of document.querySelectorAll('.track')) {
+  t.addEventListener('mousemove', (e) => showTip(t, e.clientX, e.clientY));
+  t.addEventListener('mouseleave', hideTip);
+  t.addEventListener('focus', () => {
+    const r = t.getBoundingClientRect();
+    showTip(t, r.left, r.top);
+  });
+  t.addEventListener('blur', hideTip);
+}
+
+</script>
+</body>
+</html>
