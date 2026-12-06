@@ -679,6 +679,8 @@ mod api {
       "/v1/rotate",
       "/v1/stamp",
       "/v1/background",
+      "/v1/image-to-text",
+      "/v1/pdf-ocr-to-text",
     ] {
       assert!(paths.contains_key(path), "{path} missing");
     }

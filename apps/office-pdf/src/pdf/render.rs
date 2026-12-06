@@ -15,8 +15,21 @@ pub fn render(
   format: OutputType,
   quality: u8,
 ) -> Result<Vec<Vec<u8>>, PdfError> {
+  rasterize(bytes, password, pages, dpi, |_, image| encode(image, format, quality))
+}
+
+/// Render the 1-based `pages` at `dpi`, on white, handing each page number and its pixels to
+/// `each` as soon as the page is drawn (so only one page image is held at a time). The first
+/// error, from rendering or from `each`, stops it.
+pub fn rasterize<T, E: From<PdfError>>(
+  bytes: &[u8],
+  password: Option<&str>,
+  pages: &[u32],
+  dpi: f32,
+  mut each: impl FnMut(u32, image::RgbaImage) -> Result<T, E>,
+) -> Result<Vec<T>, E> {
   if !(1.0..=1200.0).contains(&dpi) {
-    return Err(PdfError::BadRequest(format!("dpi {dpi} is not within 1-1200")));
+    return Err(PdfError::BadRequest(format!("dpi {dpi} is not within 1-1200")).into());
   }
   let pdf = craft_pdf::open_slice(bytes, password).map_err(|e| {
     let message = e.to_string();
@@ -56,7 +69,7 @@ pub fn render(
       // Opaque background: premultiplied and straight alpha are the same.
       let image = image::RgbaImage::from_raw(raster.width, raster.height, raster.bytes().to_vec())
         .ok_or_else(|| PdfError::Write("raster size".into()))?;
-      encode(image, format, quality)
+      each(number, image)
     })
     .collect()
 }

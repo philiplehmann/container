@@ -11,6 +11,11 @@ description = "HTTP server converting office documents to PDF and images with Ar
 name = "office-pdf"
 path = "src/main.rs"
 
+[features]
+# Link the MNN found at MNN_LIB_DIR / MNN_INCLUDE_DIR (the Dockerfile's checksummed prebuilt)
+# instead of letting ocr-rs download one at build time.
+mnn-system = ["ocr-rs/mnn-static"]
+
 [dependencies]
 axum = { version = "0.8", default-features = false, features = ["http1", "tokio", "query", "json", "multipart"] }
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal", "sync", "fs", "time"] }
@@ -26,7 +31,10 @@ lopdf = "0.48"
 axum-extra = { version = "0.12", default-features = false, features = ["query"] }
 uuid = { version = "1", features = ["v4", "serde"] }
 chrono = { version = "0.4", default-features = false, features = ["std", "clock", "serde"] }
-image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "tiff", "gif"] }
+# OCR (`/v1/image-to-text`, `/v1/pdf-ocr-to-text`): PaddleOCR models on the MNN runtime, CPU only.
+# Without `mnn-system` its build script downloads a prebuilt MNN; the image links a pinned one.
+ocr-rs = { version = "2.4", default-features = false }
 
 # ArtCraft engines (MIT OR Apache-2.0), each pinned to one commit; bump them together with the
 # [patch.crates-io] block below.

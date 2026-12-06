@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>office-pdf – office documents to PDF in milliseconds · philiplehmann/container</title>
-<meta name="description" content="office-pdf converts Word, PowerPoint and Excel documents to PDF without LibreOffice: one 97 MB image, 11 MiB idle, milliseconds per document. Plus the other container images of philiplehmann/container.">
+<meta name="description" content="office-pdf converts Word, PowerPoint and Excel documents to PDF without LibreOffice, plus PDF tools and OCR: one 119 MB image, 11 MiB idle, milliseconds per document. Plus the other container images of philiplehmann/container.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f5bea'/%3E%3Cpath d='M10 7h9l5 5v13H10z' fill='none' stroke='white' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M19 7v5h5' fill='none' stroke='white' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../assets/site.css">
 </head>
@@ -26,7 +26,7 @@
     <h1>Office documents to PDF in milliseconds, without LibreOffice.</h1>
     <p class="lead">
       <strong>office-pdf</strong> is a single Rust HTTP server that turns Word, PowerPoint and Excel documents into PDF and images,
-      and does the PDF work of poppler and pdftk on top. One 97&nbsp;MB image instead of three, the same API as the unoserver image.
+      does the PDF work of poppler and pdftk on top, and reads text from images and scanned PDFs with OCR. One 119&nbsp;MB image instead of four, the same API as the unoserver image.
     </p>
     <div class="actions">
       <a class="btn primary" href="#quick-start">Run it</a>
@@ -42,8 +42,8 @@
       </div>
       <div class="stat">
         <div class="label">Image download</div>
-        <div class="value">97 MB</div>
-        <div class="cmp">unoserver + pdftk + poppler: 957 MB</div>
+        <div class="value">119 MB</div>
+        <div class="cmp">unoserver + pdftk + poppler + tesseract: 1086 MB</div>
       </div>
       <div class="stat">
         <div class="label">Memory when idle</div>
@@ -65,7 +65,8 @@
     <h2>What office-pdf does</h2>
     <p class="muted">
       Documents are laid out by ArtCraft's clean-room Rust office engines, linked into the binary. There is no LibreOffice,
-      JVM, poppler, Python or Node runtime in the image: one process, conversions run in-process and in parallel.
+      JVM, poppler, tesseract, Python or Node runtime in the image: one process, conversions run in-process and in parallel.
+      OCR runs PaddleOCR models on the CPU with the MNN runtime, loaded on the first OCR request.
     </p>
     <div class="grid">
       <div class="card">
@@ -83,6 +84,10 @@
       <div class="card">
         <h3>PDF tools</h3>
         <p>Text and HTML extraction, page images, compress, encrypt, decrypt, form fields and filling, split, merge, rotate, stamp, background.</p>
+      </div>
+      <div class="card">
+        <h3>OCR</h3>
+        <p>Text from images (PNG, JPEG, WebP, TIFF, GIF) and scanned PDFs, as plain text or JSON with each line's box and confidence. 50 languages, CPU only.</p>
       </div>
       <div class="card">
         <h3>Drop-in for unoserver</h3>
@@ -111,14 +116,15 @@
         <div class="code"><pre>curl --data-binary @report.docx -o report.pdf http://localhost:3000/v1/convert</pre><button class="copy" type="button">Copy</button></div>
       </li>
       <li>
-        <p>Or an image of slide 2, or the text of a PDF:</p>
+        <p>Or an image of slide 2, the text of a PDF, or of a scanned image with OCR:</p>
         <div class="code"><pre>curl --data-binary @slides.pptx -o slide2.png \
   'http://localhost:3000/v1/convert?outputFilter=impress_png_Export&amp;filterOptions=PageRange%3D2'
-curl --data-binary @report.pdf http://localhost:3000/v1/pdf-to-text</pre><button class="copy" type="button">Copy</button></div>
+curl --data-binary @report.pdf http://localhost:3000/v1/pdf-to-text
+curl --data-binary @scan.png http://localhost:3000/v1/image-to-text</pre><button class="copy" type="button">Copy</button></div>
       </li>
     </ol>
 
-    <h3>Moving from the unoserver, poppler and pdftk images</h3>
+    <h3>Moving from the unoserver, poppler, pdftk and tesseract images</h3>
     <div class="table-scroll">
     <table class="kv">
       <thead><tr><th>Before</th><th>office-pdf</th></tr></thead>
@@ -127,11 +133,12 @@ curl --data-binary @report.pdf http://localhost:3000/v1/pdf-to-text</pre><button
         <tr><td><code>unoserver</code> <code>/processes</code></td><td><code>/v1/processes</code></td></tr>
         <tr><td><code>poppler-server</code> <code>/pdf-to-text</code>, <code>/pdf-to-html</code></td><td><code>/v1/pdf-to-text</code>, <code>/v1/pdf-to-html</code></td></tr>
         <tr><td><code>pdftk</code> <code>/compress</code>, <code>/encrypt</code>, <code>/data/fields</code>, <code>/form/fill</code>, …</td><td>the same paths under <code>/v1</code></td></tr>
+        <tr><td><code>tesseract</code> <code>/image-to-text</code></td><td><code>/v1/image-to-text</code>; scanned PDFs: <code>/v1/pdf-ocr-to-text</code></td></tr>
         <tr><td><code>/health/liveness</code>, <code>/health/readiness</code></td><td>unchanged</td></tr>
       </tbody>
     </table>
     </div>
-    <p class="muted">The full API, configuration and the differences from pdftk and poppler are in the <a href="https://github.com/philiplehmann/container/tree/main/apps/office-pdf#readme">office-pdf README</a>.</p>
+    <p class="muted">The full API, configuration and the differences from pdftk, poppler and tesseract are in the <a href="https://github.com/philiplehmann/container/tree/main/apps/office-pdf#readme">office-pdf README</a>.</p>
   </div>
 </section>
 
@@ -198,7 +205,7 @@ curl --data-binary @report.pdf http://localhost:3000/v1/pdf-to-text</pre><button
 <section id="images">
   <div class="wrap">
     <h2>Document images</h2>
-    <p class="muted">office-pdf replaces unoserver, pdftk and poppler-server for most uses; the other images stay available for what it doesn't cover, plus headless Chrome and OCR. All are built for <code>linux/amd64</code> and <code>linux/arm64</code>, run as a non-root user and have a health check. Sizes are the compressed download.</p>
+    <p class="muted">office-pdf replaces unoserver, pdftk, poppler-server and tesseract for most uses; the other images stay available for what it doesn't cover, plus headless Chrome. All are built for <code>linux/amd64</code> and <code>linux/arm64</code>, run as a non-root user and have a health check. Sizes are the compressed download.</p>
     <div class="images" data-images="office-pdf unoserver pdftk poppler-server puppeteer tesseract" data-featured="office-pdf"></div>
   </div>
 </section>

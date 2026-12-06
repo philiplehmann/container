@@ -19,6 +19,10 @@ pub struct Config {
   pub process_retention_ms: u64,
   /// How many finished conversions `/v1/processes` keeps (`PROCESS_MAX_COMPLETED`, 1000).
   pub process_max_completed: usize,
+  /// Directory with the OCR model files (`OCR_MODEL_DIR`, default `/usr/share/office-pdf/models`).
+  pub ocr_model_dir: PathBuf,
+  /// Threads one OCR inference uses (`OCR_THREADS`, default: CPU count).
+  pub ocr_threads: usize,
 }
 
 impl Default for Config {
@@ -32,6 +36,8 @@ impl Default for Config {
       fs_output_root: "/data/out".into(),
       process_retention_ms: 3_600_000,
       process_max_completed: 1000,
+      ocr_model_dir: "/usr/share/office-pdf/models".into(),
+      ocr_threads: std::thread::available_parallelism().map_or(1, usize::from),
     }
   }
 }
@@ -53,6 +59,8 @@ impl Config {
       fs_output_root: get("FS_OUTPUT_ROOT").map_or(defaults.fs_output_root, PathBuf::from),
       process_retention_ms: parse(&get, "PROCESS_RETENTION_MS", defaults.process_retention_ms)?,
       process_max_completed: parse(&get, "PROCESS_MAX_COMPLETED", defaults.process_max_completed)?,
+      ocr_model_dir: get("OCR_MODEL_DIR").map_or(defaults.ocr_model_dir, PathBuf::from),
+      ocr_threads: parse(&get, "OCR_THREADS", defaults.ocr_threads)?.max(1),
     })
   }
 
@@ -99,11 +107,15 @@ mod tests {
       ("PORT", "5000"),
       ("MAX_BODY_BYTES", "1024"),
       ("MAX_CONCURRENT_CONVERSIONS", "0"),
+      ("OCR_MODEL_DIR", "/models"),
+      ("OCR_THREADS", "2"),
     ]))
     .unwrap();
     assert_eq!(c.addr().unwrap().to_string(), "127.0.0.1:5000");
     assert_eq!(c.max_body_bytes, 1024);
     assert_eq!(c.max_concurrent_conversions, 1);
+    assert_eq!(c.ocr_model_dir, PathBuf::from("/models"));
+    assert_eq!(c.ocr_threads, 2);
   }
 
   #[test]

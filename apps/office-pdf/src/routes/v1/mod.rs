@@ -3,10 +3,12 @@
 //!
 //! The endpoints mirror the unoserver image (`/convert`, `/direct`, `/direct-fs`, `/processes`),
 //! the poppler image (`/pdf-to-text`, `/pdf-to-html`) and the pdftk image (`/compress`,
-//! `/encrypt`, `/data/*`, `/form/fill`, …), all always enabled.
+//! `/encrypt`, `/data/*`, `/form/fill`, …) and the tesseract image (`/image-to-text`), all always
+//! enabled.
 
 pub mod convert;
 pub mod direct_fs;
+pub mod ocr;
 pub mod pdf;
 pub mod processes;
 pub mod run;
@@ -41,6 +43,8 @@ pub fn router() -> OpenApiRouter<AppState> {
     .routes(routes!(pdf::merge))
     .routes(routes!(pdf::stamp))
     .routes(routes!(pdf::background))
+    .routes(routes!(ocr::image_to_text))
+    .routes(routes!(ocr::pdf_ocr_to_text))
     .routes(routes!(processes::list, processes::clear))
     .routes(routes!(processes::get, processes::kill))
 }

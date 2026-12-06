@@ -2,10 +2,10 @@
 
 const IMAGES = {
   'office-pdf': {
-    size: 97,
+    size: 119,
     ports: [3000],
     src: 'office-pdf',
-    text: 'Office documents to PDF and images, plus PDF text extraction, forms, encryption, split and merge. Rust, no LibreOffice.',
+    text: 'Office documents to PDF and images, plus PDF text extraction, forms, encryption, split and merge, and OCR. Rust, no LibreOffice.',
   },
   unoserver: {
     size: 713,
