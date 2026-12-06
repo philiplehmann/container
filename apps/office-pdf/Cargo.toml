@@ -33,7 +33,7 @@ image = { version = "0.25", default-features = false, features = ["png", "jpeg",
 # WordCraft: DOCX / DOC / ODT / RTF / HTML / Markdown / TXT.
 wordcraft-engine = { git = "https://github.com/storytold/wordcraft", rev = "dae72f1fc393f5cd5cf2b030a286744f1bd00820" }
 # DeckCraft: PPTX / PPT.
-deckcraft-engine = { git = "https://github.com/storytold/deckcraft", rev = "e7b67fb029abd56fbf4af1d66af8646c84c36318" }
+deckcraft-engine = { git = "https://github.com/storytold/deckcraft", rev = "e4647a53d26f4dc6aaf29d1a46b3f38b7e325ab3" }
 # GridCraft: XLSX / XLS / XLSB / ODS / CSV.
 gridcraft-engine = { git = "https://github.com/storytold/gridcraft", rev = "f77d672f835b07c8429afeaea4adc5b3bb3681be" }
 # craft-libs' PDF reader (vendored hayro): text extraction and page rendering. Same revision as

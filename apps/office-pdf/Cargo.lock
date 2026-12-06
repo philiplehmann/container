@@ -1695,7 +1695,7 @@ dependencies = [
 [[package]]
 name = "deckcraft-anim"
 version = "0.20.0"
-source = "git+https://github.com/storytold/deckcraft?rev=e7b67fb029abd56fbf4af1d66af8646c84c36318#e7b67fb029abd56fbf4af1d66af8646c84c36318"
+source = "git+https://github.com/storytold/deckcraft?rev=e4647a53d26f4dc6aaf29d1a46b3f38b7e325ab3#e4647a53d26f4dc6aaf29d1a46b3f38b7e325ab3"
 dependencies = [
  "deckcraft-geom",
  "deckcraft-model",
@@ -1705,7 +1705,7 @@ dependencies = [
 [[package]]
 name = "deckcraft-color"
 version = "0.20.0"
-source = "git+https://github.com/storytold/deckcraft?rev=e7b67fb029abd56fbf4af1d66af8646c84c36318#e7b67fb029abd56fbf4af1d66af8646c84c36318"
+source = "git+https://github.com/storytold/deckcraft?rev=e4647a53d26f4dc6aaf29d1a46b3f38b7e325ab3#e4647a53d26f4dc6aaf29d1a46b3f38b7e325ab3"
 dependencies = [
  "craft-drawingml 0.1.0 (git+https://github.com/storytold/craft-libs?rev=82ae5969349f2f70175011e01983eea32e4ae905)",
 ]
@@ -1713,9 +1713,10 @@ dependencies = [
 [[package]]
 name = "deckcraft-engine"
 version = "0.20.0"
-source = "git+https://github.com/storytold/deckcraft?rev=e7b67fb029abd56fbf4af1d66af8646c84c36318#e7b67fb029abd56fbf4af1d66af8646c84c36318"
+source = "git+https://github.com/storytold/deckcraft?rev=e4647a53d26f4dc6aaf29d1a46b3f38b7e325ab3#e4647a53d26f4dc6aaf29d1a46b3f38b7e325ab3"
 dependencies = [
  "chrono",
+ "craft-metafile 0.1.0 (git+https://github.com/storytold/craft-libs?rev=82ae5969349f2f70175011e01983eea32e4ae905)",
  "craft-mime 0.1.0 (git+https://github.com/storytold/craft-libs?rev=82ae5969349f2f70175011e01983eea32e4ae905)",
  "deckcraft-color",
  "deckcraft-fonts",
@@ -1740,7 +1741,7 @@ dependencies = [
 [[package]]
 name = "deckcraft-fonts"
 version = "0.20.0"
-source = "git+https://github.com/storytold/deckcraft?rev=e7b67fb029abd56fbf4af1d66af8646c84c36318#e7b67fb029abd56fbf4af1d66af8646c84c36318"
+source = "git+https://github.com/storytold/deckcraft?rev=e4647a53d26f4dc6aaf29d1a46b3f38b7e325ab3#e4647a53d26f4dc6aaf29d1a46b3f38b7e325ab3"
 dependencies = [
  "craft",
  "epaint_default_fonts",
@@ -1754,7 +1755,7 @@ dependencies = [
 [[package]]
 name = "deckcraft-format"
 version = "0.20.0"
-source = "git+https://github.com/storytold/deckcraft?rev=e7b67fb029abd56fbf4af1d66af8646c84c36318#e7b67fb029abd56fbf4af1d66af8646c84c36318"
+source = "git+https://github.com/storytold/deckcraft?rev=e4647a53d26f4dc6aaf29d1a46b3f38b7e325ab3#e4647a53d26f4dc6aaf29d1a46b3f38b7e325ab3"
 dependencies = [
  "craft-deckcraft-format",
  "craft-rtf 0.1.0 (git+https://github.com/storytold/craft-libs?rev=82ae5969349f2f70175011e01983eea32e4ae905)",
@@ -1764,7 +1765,7 @@ dependencies = [
 [[package]]
 name = "deckcraft-geom"
 version = "0.20.0"
-source = "git+https://github.com/storytold/deckcraft?rev=e7b67fb029abd56fbf4af1d66af8646c84c36318#e7b67fb029abd56fbf4af1d66af8646c84c36318"
+source = "git+https://github.com/storytold/deckcraft?rev=e4647a53d26f4dc6aaf29d1a46b3f38b7e325ab3#e4647a53d26f4dc6aaf29d1a46b3f38b7e325ab3"
 dependencies = [
  "craft-drawingml 0.1.0 (git+https://github.com/storytold/craft-libs?rev=82ae5969349f2f70175011e01983eea32e4ae905)",
  "kurbo",
@@ -1774,7 +1775,7 @@ dependencies = [
 [[package]]
 name = "deckcraft-media"
 version = "0.20.0"
-source = "git+https://github.com/storytold/deckcraft?rev=e7b67fb029abd56fbf4af1d66af8646c84c36318#e7b67fb029abd56fbf4af1d66af8646c84c36318"
+source = "git+https://github.com/storytold/deckcraft?rev=e4647a53d26f4dc6aaf29d1a46b3f38b7e325ab3#e4647a53d26f4dc6aaf29d1a46b3f38b7e325ab3"
 dependencies = [
  "craft-audio",
  "craft-media",
@@ -1788,7 +1789,7 @@ dependencies = [
 [[package]]
 name = "deckcraft-model"
 version = "0.20.0"
-source = "git+https://github.com/storytold/deckcraft?rev=e7b67fb029abd56fbf4af1d66af8646c84c36318#e7b67fb029abd56fbf4af1d66af8646c84c36318"
+source = "git+https://github.com/storytold/deckcraft?rev=e4647a53d26f4dc6aaf29d1a46b3f38b7e325ab3#e4647a53d26f4dc6aaf29d1a46b3f38b7e325ab3"
 dependencies = [
  "craft-drawingml 0.1.0 (git+https://github.com/storytold/craft-libs?rev=82ae5969349f2f70175011e01983eea32e4ae905)",
  "deckcraft-color",
@@ -1802,7 +1803,7 @@ dependencies = [
 [[package]]
 name = "deckcraft-pdf"
 version = "0.20.0"
-source = "git+https://github.com/storytold/deckcraft?rev=e7b67fb029abd56fbf4af1d66af8646c84c36318#e7b67fb029abd56fbf4af1d66af8646c84c36318"
+source = "git+https://github.com/storytold/deckcraft?rev=e4647a53d26f4dc6aaf29d1a46b3f38b7e325ab3#e4647a53d26f4dc6aaf29d1a46b3f38b7e325ab3"
 dependencies = [
  "craft-pdf 0.1.0 (git+https://github.com/storytold/craft-libs?rev=82ae5969349f2f70175011e01983eea32e4ae905)",
  "deckcraft-fonts",
@@ -1819,7 +1820,7 @@ dependencies = [
 [[package]]
 name = "deckcraft-ppt"
 version = "0.20.0"
-source = "git+https://github.com/storytold/deckcraft?rev=e7b67fb029abd56fbf4af1d66af8646c84c36318#e7b67fb029abd56fbf4af1d66af8646c84c36318"
+source = "git+https://github.com/storytold/deckcraft?rev=e4647a53d26f4dc6aaf29d1a46b3f38b7e325ab3#e4647a53d26f4dc6aaf29d1a46b3f38b7e325ab3"
 dependencies = [
  "deckcraft-color",
  "deckcraft-geom",
@@ -1832,7 +1833,7 @@ dependencies = [
 [[package]]
 name = "deckcraft-pptx"
 version = "0.20.0"
-source = "git+https://github.com/storytold/deckcraft?rev=e7b67fb029abd56fbf4af1d66af8646c84c36318#e7b67fb029abd56fbf4af1d66af8646c84c36318"
+source = "git+https://github.com/storytold/deckcraft?rev=e4647a53d26f4dc6aaf29d1a46b3f38b7e325ab3#e4647a53d26f4dc6aaf29d1a46b3f38b7e325ab3"
 dependencies = [
  "craft-cfb 0.1.0 (git+https://github.com/storytold/craft-libs?rev=82ae5969349f2f70175011e01983eea32e4ae905)",
  "craft-drawingml 0.1.0 (git+https://github.com/storytold/craft-libs?rev=82ae5969349f2f70175011e01983eea32e4ae905)",
@@ -1848,7 +1849,7 @@ dependencies = [
 [[package]]
 name = "deckcraft-render"
 version = "0.20.0"
-source = "git+https://github.com/storytold/deckcraft?rev=e7b67fb029abd56fbf4af1d66af8646c84c36318#e7b67fb029abd56fbf4af1d66af8646c84c36318"
+source = "git+https://github.com/storytold/deckcraft?rev=e4647a53d26f4dc6aaf29d1a46b3f38b7e325ab3#e4647a53d26f4dc6aaf29d1a46b3f38b7e325ab3"
 dependencies = [
  "craft-metafile 0.1.0 (git+https://github.com/storytold/craft-libs?rev=82ae5969349f2f70175011e01983eea32e4ae905)",
  "deckcraft-anim",
@@ -1868,7 +1869,7 @@ dependencies = [
 [[package]]
 name = "deckcraft-text"
 version = "0.20.0"
-source = "git+https://github.com/storytold/deckcraft?rev=e7b67fb029abd56fbf4af1d66af8646c84c36318#e7b67fb029abd56fbf4af1d66af8646c84c36318"
+source = "git+https://github.com/storytold/deckcraft?rev=e4647a53d26f4dc6aaf29d1a46b3f38b7e325ab3#e4647a53d26f4dc6aaf29d1a46b3f38b7e325ab3"
 dependencies = [
  "chrono",
  "craft",
