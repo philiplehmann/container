@@ -48,6 +48,14 @@
       "groupName": "craft engines"
     },
     {
+      "description": "office-pdf's OCR: the Docker image pins MNN and the models by checksum",
+      "matchManagers": ["cargo"],
+      "matchDepNames": ["ocr-rs"],
+      "prBodyNotes": [
+        "⚠️ Check that `MNN_SHA256_*` in `apps/office-pdf/Dockerfile` and the model commit and checksums in `apps/office-pdf/scripts/fetch-ocr-models.sh` still match this ocr-rs version (see \"Updating OCR\" in `apps/office-pdf/README.md`)."
+      ]
+    },
+    {
       "matchDatasources": ["github-releases"],
       "matchDepNames": ["nx-cache-server"],
       "extractVersion": "^v(?<version>.*)$"

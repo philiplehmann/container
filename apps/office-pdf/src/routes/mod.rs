@@ -14,7 +14,7 @@ use crate::AppState;
 #[openapi(
     info(
         title = "office-pdf",
-        description = "Converts office documents (text, presentations, spreadsheets) to PDF and images with ArtCraft's WordCraft, DeckCraft and GridCraft, and works on PDFs (text, images, compress, encrypt, forms, split, merge, rotate, stamp), in one Rust server. The endpoints mirror the unoserver, poppler and pdftk images.",
+        description = "Converts office documents (text, presentations, spreadsheets) to PDF and images with ArtCraft's WordCraft, DeckCraft and GridCraft, and works on PDFs (text, images, compress, encrypt, forms, split, merge, rotate, stamp) and reads text from images and scanned PDFs with OCR, in one Rust server. The endpoints mirror the unoserver, poppler, pdftk and tesseract images.",
         license(name = "MIT", identifier = "MIT"),
     ),
     servers((url = "/", description = "This server")),
@@ -23,6 +23,7 @@ use crate::AppState;
     tags(
         (name = "convert", description = "Office documents to PDF or images"),
         (name = "pdf", description = "PDF tools: text, images, compress, encrypt, forms, split, merge, rotate, stamp"),
+        (name = "ocr", description = "Text from images and scanned PDFs (OCR, CPU)"),
         (name = "processes", description = "Running and finished jobs"),
         (name = "health", description = "Container probes (not versioned)"),
         (name = "meta", description = "API description"),

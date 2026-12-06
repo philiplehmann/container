@@ -13,11 +13,15 @@ the binary:
 It also does what the `poppler` and `pdftk` images do — text and HTML extraction, page images,
 compress, encrypt, forms, split, merge, rotate, stamp — with pure-Rust libraries: [lopdf](https://github.com/J-F-Liu/lopdf)
 for editing and craft-libs' vendored [hayro](https://github.com/LaurenzV/hayro) for reading and
-rendering pages.
+rendering pages. And it does what the `tesseract` image does — OCR of images, and of scanned PDFs —
+with [ocr-rs](https://github.com/zibo-chen/ocr-rs): PaddleOCR's PP-OCRv6 models on the
+[MNN](https://github.com/alibaba/MNN) runtime, on the CPU.
 
-There is no LibreOffice, JVM, poppler, Python or Node runtime in the image: one process of
-about 15 MiB of memory when idle (about 60 MiB once presentations have been converted; a slide deck
-needs about 130 MB while it renders), and most requests take milliseconds. One container instead of four (unoserver, poppler, pdftk, and the JVM they need).
+There is no LibreOffice, JVM, poppler, tesseract, Python or Node runtime in the image: one process
+of about 15 MiB of memory when idle (about 60 MiB once presentations have been converted; a slide
+deck needs about 130 MB while it renders), and most requests take milliseconds. One container
+instead of five (unoserver, poppler, pdftk, tesseract, and the JVM they need). The only native
+library linked in is MNN (C++, statically), for OCR; the OCR models load on the first OCR request.
 
 > The ArtCraft engines are alpha software. Layout fidelity is good for typical documents but not on
 > par with LibreOffice yet; use `strict=true` to refuse output with missing glyphs or pictures.
@@ -183,23 +187,59 @@ Differences from the pdftk and poppler images:
 - `pdf-to-text` answers `text/plain` and `pdf-to-html` `text/html` (the poppler image sent
   `plain/text` and `plain/html`).
 
+### OCR
+
+Text from images (the tesseract image's `/image-to-text`) and from scanned PDFs. It runs on the CPU
+with PaddleOCR's PP-OCRv6 small models (about 16 MB, in the image). They read 50 languages: Latin
+script (English, German, French, Italian, …), Chinese and Japanese. The models load on the first OCR
+request (a few hundred milliseconds) and stay loaded: the process grows from about 15 MiB to about
+170 MiB then. A page of text takes about 0.3 s on 4 cores (`OCR_THREADS`).
+
+| endpoint              | body                                   | query                                                                         | answers                                      |
+| --------------------- | -------------------------------------- | ----------------------------------------------------------------------------- | -------------------------------------------- |
+| `/v1/image-to-text`   | the image (PNG, JPEG, WebP, TIFF, GIF) | `format` (text, json), `minConfidence` (0-1, default 0.5)                     | `text/plain`, one line per text row; or JSON |
+| `/v1/pdf-ocr-to-text` | the PDF (`X-Document-Password`)        | `pages` (default all), `dpi` (50-600, default 200), `format`, `minConfidence` | `text/plain`, pages end with `\f`; or JSON   |
+
+The content type of the image is not checked, so the tesseract image's clients
+(`content-type: application/x-www-form-urlencoded`) work with the path changed to
+`/v1/image-to-text`. `pdf-ocr-to-text` renders each page and reads it; it ignores text that is in
+the PDF already, so for born-digital PDFs `/v1/pdf-to-text` is faster and exact.
+
+With `format=json` every line comes with its confidence and box, in pixels of the image (or of the
+page rendered at `dpi`), in reading order:
+
+```json
+{ "lines": [{ "text": "Lorem Ipsum is simply dummy text", "confidence": 0.99, "bbox": { "left": 12, "top": 8, "width": 640, "height": 31 } }] }
+```
+
+`pdf-ocr-to-text` answers `{ "pages": [{ "page": 1, "width": 1654, "height": 2339, "lines": [...] }] }`.
+OCR requests count as conversions (`MAX_CONCURRENT_CONVERSIONS`, `/v1/processes`, `timeoutMs`).
+Without the model files they answer 503.
+
+```bash
+curl --data-binary @scan.png http://localhost:3000/v1/image-to-text
+curl --data-binary @scan.pdf 'http://localhost:3000/v1/pdf-ocr-to-text?pages=1-3&format=json'
+```
+
 ### `GET /health/liveness`, `GET /health/readiness`
 
 Return `ok`.
 
 ## Configuration
 
-| env                          | default     | description                                        |
-| ---------------------------- | ----------- | -------------------------------------------------- |
-| `HOST`                       | `0.0.0.0`   | bind address                                       |
-| `PORT`                       | `3000`      | port                                               |
-| `MAX_BODY_BYTES`             | `104857600` | largest accepted document (also for `/direct-fs`)  |
-| `MAX_CONCURRENT_CONVERSIONS` | CPU count   | conversions at once; further requests wait         |
-| `FS_INPUT_ROOT`              | `/data/in`  | `/v1/direct-fs` input root                         |
-| `FS_OUTPUT_ROOT`             | `/data/out` | `/v1/direct-fs` output root                        |
-| `PROCESS_RETENTION_MS`       | `3600000`   | how long finished conversions stay listed          |
-| `PROCESS_MAX_COMPLETED`      | `1000`      | how many finished conversions stay listed          |
-| `RUST_LOG`                   | `info`      | log filter (`info,tower_http=debug` logs requests) |
+| env                          | default                        | description                                        |
+| ---------------------------- | ------------------------------ | -------------------------------------------------- |
+| `HOST`                       | `0.0.0.0`                      | bind address                                       |
+| `PORT`                       | `3000`                         | port                                               |
+| `MAX_BODY_BYTES`             | `104857600`                    | largest accepted document (also for `/direct-fs`)  |
+| `MAX_CONCURRENT_CONVERSIONS` | CPU count                      | conversions at once; further requests wait         |
+| `FS_INPUT_ROOT`              | `/data/in`                     | `/v1/direct-fs` input root                         |
+| `FS_OUTPUT_ROOT`             | `/data/out`                    | `/v1/direct-fs` output root                        |
+| `PROCESS_RETENTION_MS`       | `3600000`                      | how long finished conversions stay listed          |
+| `PROCESS_MAX_COMPLETED`      | `1000`                         | how many finished conversions stay listed          |
+| `OCR_MODEL_DIR`              | `/usr/share/office-pdf/models` | directory with the OCR model files                 |
+| `OCR_THREADS`                | CPU count                      | threads one OCR inference uses                     |
+| `RUST_LOG`                   | `info`                         | log filter (`info,tower_http=debug` logs requests) |
 
 The server tunes glibc's malloc so memory freed by conversions goes back to the OS (32 MiB mmap
 threshold, 16 MiB trim threshold, and a trim after a second without requests). Setting
@@ -211,7 +251,13 @@ Caladea and Noto; mount or install more fonts (e.g. `fonts-noto-cjk`) for other 
 
 ## Development
 
-The toolchain is pinned in `rust-toolchain.toml` (and `.tool-versions` for mise).
+The toolchain is pinned in `rust-toolchain.toml` (and `.tool-versions` for mise). OCR needs a C++
+compiler and libclang (for ocr-rs' bindgen) to build; outside Docker ocr-rs downloads a prebuilt MNN
+itself. The OCR tests need the models, which are not in git:
+
+```bash
+apps/office-pdf/scripts/fetch-ocr-models.sh   # into apps/office-pdf/models (checksummed)
+```
 
 ```bash
 bun nx install office-pdf      # cargo fetch
@@ -225,8 +271,9 @@ bun nx docker-test office-pdf  # build the image and run e2e/*.spec.ts against i
 bun nx docker-run office-pdf
 ```
 
-The tests port the unoserver, poppler and pdftk suites (with their fixtures and snapshots) twice: in
-Rust against the router (`tests/http.rs`, `tests/pdf.rs`) and in Bun against the container (`e2e/`).
+The tests port the unoserver, poppler, pdftk and tesseract suites (with their fixtures and
+snapshots) twice: in Rust against the router (`tests/http.rs`, `tests/pdf.rs`, `tests/ocr.rs`) and in
+Bun against the container (`e2e/`). Without the models, the OCR recognition tests are skipped.
 
 ## Updating the engines
 
@@ -235,6 +282,14 @@ Rust against the router (`tests/http.rs`, `tests/pdf.rs`) and in Bun against the
 `craft-libs` revision of the pinned WordCraft commit's `Cargo.toml`. DeckCraft pins another revision
 of the same fork; check that it still builds against WordCraft's when updating. The PDF reader
 (`craft-pdf` with hayro) uses the same craft-libs revision, with the `hayro*` and `vello_*` patches.
+
+## Updating OCR
+
+The image builds with the `mnn-system` feature: it links the MNN prebuilt that ocr-rs would download
+itself (`zibo-chen/MNN-Prebuilds`, tag `dev`), pinned by SHA-256 in the Dockerfile
+(`MNN_SHA256_*`). The models are pinned to a commit of `zibo-chen/ocr-rs`, with checksums, in
+`scripts/fetch-ocr-models.sh`. When updating `ocr-rs`, update both, and check its README for the
+MNN version it expects.
 
 ## Roadmap
 

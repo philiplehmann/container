@@ -59,7 +59,7 @@
     <h2>Office documents to PDF in milliseconds, without LibreOffice.</h2>
     <p class="muted">
       <strong>office-pdf</strong> is a single Rust HTTP server that turns Word, PowerPoint and Excel documents into PDF and images,
-      and does the PDF work of poppler and pdftk on top. One 97&nbsp;MB image instead of three, with the same API as the unoserver image.
+      does the PDF work of poppler and pdftk on top, and reads text from images and scanned PDFs with OCR. One 119&nbsp;MB image instead of four, with the same API as the unoserver image.
     </p>
 
     <div class="stats">
@@ -70,8 +70,8 @@
       </div>
       <div class="stat">
         <div class="label">Image download</div>
-        <div class="value">97 MB</div>
-        <div class="cmp">unoserver + pdftk + poppler: 957 MB</div>
+        <div class="value">119 MB</div>
+        <div class="cmp">unoserver + pdftk + poppler + tesseract: 1086 MB</div>
       </div>
       <div class="stat">
         <div class="label">Memory when idle</div>

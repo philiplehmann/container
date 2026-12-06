@@ -5,6 +5,35 @@ FROM rust:1.100.1-slim-trixie@sha256:391b75c3f92c9be38199a8c5b93a4e05394f1b33e28
 
 ARG BUILDKIT_SBOM_SCAN_STAGE=true
 
+# OCR (ocr-rs) compiles a C++ bridge to MNN and generates its bindings with bindgen (libclang).
+RUN --mount=type=cache,target=/var/lib/apt/lists,sharing=locked \
+    --mount=type=cache,target=/var/cache/apt,sharing=locked \
+    rm -f /etc/apt/apt.conf.d/docker-clean && \
+    apt-get update && \
+    apt-get install --yes --no-install-recommends ca-certificates curl g++ clang libclang-dev
+
+# MNN, the inference runtime the OCR models run on (CPU), as a static library. ocr-rs would
+# download the same prebuilt itself from a moving `dev` tag; here it is pinned by checksum.
+ARG MNN_SHA256_X86_64=0692b88f2a4caa4c1a3793bf93c84317e1f999e515102c91ddc278aa18b2a4df
+ARG MNN_SHA256_AARCH64=1ce0b2ed372fbb1db49273d8b835ae5338a0696002f3a6632ec8a14ff52bd50e
+RUN arch="$(uname -m)" && \
+    case "$arch" in \
+      x86_64) sum="$MNN_SHA256_X86_64" ;; \
+      aarch64) sum="$MNN_SHA256_AARCH64" ;; \
+      *) echo "no MNN prebuilt for $arch" >&2; exit 1 ;; \
+    esac && \
+    curl -fsSL --retry 3 -o /tmp/mnn.tar.gz \
+      "https://github.com/zibo-chen/MNN-Prebuilds/releases/download/dev/mnn-dev-linux-$arch.tar.gz" && \
+    echo "$sum  /tmp/mnn.tar.gz" | sha256sum -c - && \
+    mkdir -p /opt/mnn && tar -xzf /tmp/mnn.tar.gz -C /opt/mnn --strip-components=1 && \
+    rm /tmp/mnn.tar.gz /opt/mnn/lib/libMNN.so
+ENV MNN_LIB_DIR=/opt/mnn/lib
+ENV MNN_INCLUDE_DIR=/opt/mnn/include
+
+# The OCR models (PP-OCRv6 small), checksummed by the script.
+COPY apps/office-pdf/scripts/fetch-ocr-models.sh /tmp/fetch-ocr-models.sh
+RUN sh /tmp/fetch-ocr-models.sh /models
+
 WORKDIR /build
 
 # Dependencies first, so source changes don't refetch them. The image's toolchain is used (keep it
@@ -20,7 +49,7 @@ COPY apps/office-pdf/src src
 RUN --mount=type=cache,target=/usr/local/cargo/registry,sharing=locked \
     --mount=type=cache,target=/usr/local/cargo/git,sharing=locked \
     --mount=type=cache,target=/build/target,sharing=locked \
-    cargo build --release --locked --offline --bin office-pdf && \
+    cargo build --release --locked --offline --features mnn-system --bin office-pdf && \
     cp target/release/office-pdf /office-pdf
 
 FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
@@ -29,19 +58,21 @@ ARG OFFICE_PDF_VERSION
 
 LABEL org.opencontainers.image.authors="me@philiplehmann.ch"
 
-# Fonts only: the engines lay out text with the fonts fontconfig finds (loaded at runtime, hence
-# libfontconfig1). Carlito and Caladea are metric compatible with Calibri and Cambria, Liberation
-# with Arial, Times New Roman and Courier New. Add fonts-noto-cjk for Chinese, Japanese and Korean.
+# Fonts: the engines lay out text with the fonts fontconfig finds (loaded at runtime, hence
+# libfontconfig1); libstdc++6 for the OCR runtime (MNN, C++). Carlito and Caladea are metric
+# compatible with Calibri and Cambria, Liberation with Arial, Times New Roman and Courier New. Add
+# fonts-noto-cjk for Chinese, Japanese and Korean.
 RUN --mount=type=cache,target=/var/lib/apt/lists,sharing=locked \
     --mount=type=cache,target=/var/cache/apt,sharing=locked \
     rm -f /etc/apt/apt.conf.d/docker-clean && \
     apt-get update && \
     apt-get upgrade --yes && \
     apt-get install --yes --no-install-recommends \
-                    ca-certificates libfontconfig1 fontconfig \
+                    ca-certificates libfontconfig1 fontconfig libstdc++6 \
                     fonts-liberation2 fonts-dejavu-core fonts-crosextra-carlito fonts-crosextra-caladea fonts-noto-core
 
 COPY --from=build /office-pdf /usr/local/bin/office-pdf
+COPY --from=build /models /usr/share/office-pdf/models
 
 ENV HOST=0.0.0.0
 ENV PORT=3000
@@ -49,6 +80,7 @@ ENV HOME=/tmp
 ENV RUST_LOG=info
 ENV FS_INPUT_ROOT=/data/in
 ENV FS_OUTPUT_ROOT=/data/out
+ENV OCR_MODEL_DIR=/usr/share/office-pdf/models
 
 USER 1000:1000
 

@@ -29,15 +29,15 @@ use crate::routes::error::{ErrorBody, error};
 const PDF: &str = "application/pdf";
 const ZIP: &str = "application/zip";
 
-type Rejected = Box<Response>;
+pub(super) type Rejected = Box<Response>;
 
-fn query<T>(query: Result<Query<T>, QueryRejection>) -> Result<T, Rejected> {
+pub(super) fn query<T>(query: Result<Query<T>, QueryRejection>) -> Result<T, Rejected> {
   query
     .map(|Query(q)| q)
     .map_err(|e| Box::new(error(e.status(), &e.body_text())))
 }
 
-fn pdf_body(body: Result<Bytes, BytesRejection>) -> Result<Bytes, Rejected> {
+pub(super) fn pdf_body(body: Result<Bytes, BytesRejection>) -> Result<Bytes, Rejected> {
   let body = body.map_err(|e| Box::new(error(e.status(), &e.body_text())))?;
   if body.is_empty() {
     return Err(Box::new(error(StatusCode::BAD_REQUEST, "request body is empty")));
@@ -45,7 +45,7 @@ fn pdf_body(body: Result<Bytes, BytesRejection>) -> Result<Bytes, Rejected> {
   Ok(body)
 }
 
-fn password(headers: &HeaderMap) -> Option<String> {
+pub(super) fn password(headers: &HeaderMap) -> Option<String> {
   headers
     .get(PASSWORD_HEADER)
     .and_then(|v| v.to_str().ok())
@@ -88,6 +88,7 @@ macro_rules! unwrap_or_respond {
     }
   };
 }
+pub(super) use unwrap_or_respond;
 
 /// Options every PDF endpoint takes.
 #[derive(Debug, Default, Deserialize, IntoParams)]
@@ -110,7 +111,7 @@ pub struct TextQuery {
   pub timeout_ms: Option<u64>,
 }
 
-fn page_list(range: Option<&str>, bytes: &[u8], password: Option<&str>) -> Result<Vec<u32>, PdfError> {
+pub(super) fn page_list(range: Option<&str>, bytes: &[u8], password: Option<&str>) -> Result<Vec<u32>, PdfError> {
   match range {
     None => Ok(Vec::new()),
     Some(range) => {
