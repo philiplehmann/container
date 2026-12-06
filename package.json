@@ -4,7 +4,7 @@
   "license": "MIT",
   "type": "module",
   "devDependencies": {
-    "@biomejs/biome": "2.6.9",
+    "@biomejs/biome": "2.6.10",
     "@libpdf/core": "0.5.4",
     "@nx/devkit": "24.1.0",
     "@nx/js": "24.1.0",
