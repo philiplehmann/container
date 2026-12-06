@@ -49,7 +49,7 @@ export const versionFromEnv = (dockerFile: string, env: string, parser: (version
   return parser(version);
 };
 
-export const tagToRepository = (tag = '') => {
+const tagToRepository = (tag = '') => {
   const repository = tag.split(':').shift();
   if (!repository) throw new Error('repository not found in tag');
   return repository;
