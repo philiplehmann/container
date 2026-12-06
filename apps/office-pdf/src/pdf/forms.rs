@@ -570,12 +570,7 @@ fn text_appearance(
   d.set("Subtype", Object::Name(b"Form".to_vec()));
   d.set(
     "BBox",
-    Object::Array(vec![
-      0.into(),
-      0.into(),
-      Object::Real(width as f32),
-      Object::Real(height as f32),
-    ]),
+    Object::Array(vec![0.into(), 0.into(), Object::Real(width), Object::Real(height)]),
   );
   d.set("Resources", Object::Dictionary(resources));
   Stream::new(d, content)

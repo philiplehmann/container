@@ -2,7 +2,7 @@
 name = "office-pdf"
 version = "0.1.0"
 edition = "2024"
-rust-version = "1.95"
+rust-version = "1.100.1"
 license = "MIT"
 publish = false
 description = "HTTP server converting office documents to PDF and images with ArtCraft's engines, with poppler and pdftk style PDF tools"
@@ -22,7 +22,7 @@ tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
 serde_json = "1"
 utoipa = { version = "6", features = ["axum_extras", "chrono"] }
 utoipa-axum = "0.3"
-lopdf = "0.47"
+lopdf = "0.48"
 axum-extra = { version = "0.12", default-features = false, features = ["query"] }
 uuid = { version = "1", features = ["v4", "serde"] }
 chrono = { version = "0.4", default-features = false, features = ["std", "clock", "serde"] }

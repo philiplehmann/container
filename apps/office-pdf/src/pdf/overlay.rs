@@ -42,10 +42,7 @@ pub fn overlay(
       let mut d = Dictionary::new();
       d.set("Type", Object::Name(b"XObject".to_vec()));
       d.set("Subtype", Object::Name(b"Form".to_vec()));
-      d.set(
-        "BBox",
-        Object::Array(bbox.iter().map(|v| Object::Real(*v as f32)).collect()),
-      );
+      d.set("BBox", Object::Array(bbox.iter().map(|v| Object::Real(*v)).collect()));
       d.set("Resources", resources);
       let mut stream = Stream::new(d, content);
       let _ = stream.compress();
