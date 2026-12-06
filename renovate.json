@@ -42,6 +42,12 @@
       "enabled": false
     },
     {
+      "description": "Update the office-pdf craft engines together",
+      "matchManagers": ["cargo"],
+      "matchDepNames": ["wordcraft-engine", "deckcraft-engine", "gridcraft-engine"],
+      "groupName": "craft engines"
+    },
+    {
       "matchDatasources": ["github-releases"],
       "matchDepNames": ["nx-cache-server"],
       "extractVersion": "^v(?<version>.*)$"
