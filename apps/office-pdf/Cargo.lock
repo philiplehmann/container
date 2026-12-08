@@ -6350,7 +6350,7 @@ checksum = "1ebf944e87a7c253233ad6766e082e3cd714b5d03812acc24c318f549614536e"
 [[package]]
 name = "wordcraft-doc"
 version = "0.20.2"
-source = "git+https://github.com/storytold/wordcraft?rev=a62068153beb1bc941c775e3356118ce91f025fc#a62068153beb1bc941c775e3356118ce91f025fc"
+source = "git+https://github.com/storytold/wordcraft?rev=fda502c11159b533592411d4ad93d8bf21190a38#fda502c11159b533592411d4ad93d8bf21190a38"
 dependencies = [
  "base64 0.23.1",
  "craft-codepage 0.1.0 (git+https://github.com/storytold/craft-libs?rev=476e89cae7da3095924a405860d376087ea8b6b2)",
@@ -6366,7 +6366,7 @@ dependencies = [
 [[package]]
 name = "wordcraft-docbin"
 version = "0.20.2"
-source = "git+https://github.com/storytold/wordcraft?rev=a62068153beb1bc941c775e3356118ce91f025fc#a62068153beb1bc941c775e3356118ce91f025fc"
+source = "git+https://github.com/storytold/wordcraft?rev=fda502c11159b533592411d4ad93d8bf21190a38#fda502c11159b533592411d4ad93d8bf21190a38"
 dependencies = [
  "craft-doc-binary",
  "craft-wordmodel",
@@ -6378,7 +6378,7 @@ dependencies = [
 [[package]]
 name = "wordcraft-docx"
 version = "0.20.2"
-source = "git+https://github.com/storytold/wordcraft?rev=a62068153beb1bc941c775e3356118ce91f025fc#a62068153beb1bc941c775e3356118ce91f025fc"
+source = "git+https://github.com/storytold/wordcraft?rev=fda502c11159b533592411d4ad93d8bf21190a38#fda502c11159b533592411d4ad93d8bf21190a38"
 dependencies = [
  "craft-docx",
  "craft-wordmodel",
@@ -6392,7 +6392,7 @@ dependencies = [
 [[package]]
 name = "wordcraft-engine"
 version = "0.20.2"
-source = "git+https://github.com/storytold/wordcraft?rev=a62068153beb1bc941c775e3356118ce91f025fc#a62068153beb1bc941c775e3356118ce91f025fc"
+source = "git+https://github.com/storytold/wordcraft?rev=fda502c11159b533592411d4ad93d8bf21190a38#fda502c11159b533592411d4ad93d8bf21190a38"
 dependencies = [
  "chrono",
  "craft-codepage 0.1.0 (git+https://github.com/storytold/craft-libs?rev=476e89cae7da3095924a405860d376087ea8b6b2)",
@@ -6428,7 +6428,7 @@ dependencies = [
 [[package]]
 name = "wordcraft-fonts"
 version = "0.20.2"
-source = "git+https://github.com/storytold/wordcraft?rev=a62068153beb1bc941c775e3356118ce91f025fc#a62068153beb1bc941c775e3356118ce91f025fc"
+source = "git+https://github.com/storytold/wordcraft?rev=fda502c11159b533592411d4ad93d8bf21190a38#fda502c11159b533592411d4ad93d8bf21190a38"
 dependencies = [
  "brotli-decompressor 5.0.3",
  "harfrust 0.15.0",
@@ -6444,7 +6444,7 @@ dependencies = [
 [[package]]
 name = "wordcraft-formats"
 version = "0.20.2"
-source = "git+https://github.com/storytold/wordcraft?rev=a62068153beb1bc941c775e3356118ce91f025fc#a62068153beb1bc941c775e3356118ce91f025fc"
+source = "git+https://github.com/storytold/wordcraft?rev=fda502c11159b533592411d4ad93d8bf21190a38#fda502c11159b533592411d4ad93d8bf21190a38"
 dependencies = [
  "chrono",
  "craft-flow",
@@ -6472,7 +6472,7 @@ dependencies = [
 [[package]]
 name = "wordcraft-geom"
 version = "0.20.2"
-source = "git+https://github.com/storytold/wordcraft?rev=a62068153beb1bc941c775e3356118ce91f025fc#a62068153beb1bc941c775e3356118ce91f025fc"
+source = "git+https://github.com/storytold/wordcraft?rev=fda502c11159b533592411d4ad93d8bf21190a38#fda502c11159b533592411d4ad93d8bf21190a38"
 dependencies = [
  "craft-image-codecs",
  "craft-tiff",
@@ -6483,7 +6483,7 @@ dependencies = [
 [[package]]
 name = "wordcraft-layout"
 version = "0.20.2"
-source = "git+https://github.com/storytold/wordcraft?rev=a62068153beb1bc941c775e3356118ce91f025fc#a62068153beb1bc941c775e3356118ce91f025fc"
+source = "git+https://github.com/storytold/wordcraft?rev=fda502c11159b533592411d4ad93d8bf21190a38#fda502c11159b533592411d4ad93d8bf21190a38"
 dependencies = [
  "craft-metafile 0.1.0 (git+https://github.com/storytold/craft-libs?rev=476e89cae7da3095924a405860d376087ea8b6b2)",
  "craft-proof",
@@ -6504,7 +6504,7 @@ dependencies = [
 [[package]]
 name = "wordcraft-pdf"
 version = "0.20.2"
-source = "git+https://github.com/storytold/wordcraft?rev=a62068153beb1bc941c775e3356118ce91f025fc#a62068153beb1bc941c775e3356118ce91f025fc"
+source = "git+https://github.com/storytold/wordcraft?rev=fda502c11159b533592411d4ad93d8bf21190a38#fda502c11159b533592411d4ad93d8bf21190a38"
 dependencies = [
  "chrono",
  "craft-metafile 0.1.0 (git+https://github.com/storytold/craft-libs?rev=476e89cae7da3095924a405860d376087ea8b6b2)",
@@ -6523,7 +6523,7 @@ dependencies = [
 [[package]]
 name = "wordcraft-render"
 version = "0.20.2"
-source = "git+https://github.com/storytold/wordcraft?rev=a62068153beb1bc941c775e3356118ce91f025fc#a62068153beb1bc941c775e3356118ce91f025fc"
+source = "git+https://github.com/storytold/wordcraft?rev=fda502c11159b533592411d4ad93d8bf21190a38#fda502c11159b533592411d4ad93d8bf21190a38"
 dependencies = [
  "craft-metafile 0.1.0 (git+https://github.com/storytold/craft-libs?rev=476e89cae7da3095924a405860d376087ea8b6b2)",
  "image",
