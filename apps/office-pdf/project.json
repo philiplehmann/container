@@ -60,7 +60,9 @@
       "executor": "@riwi/docker:test",
       "options": {
         "tag": "philiplehmann/office-pdf:test",
-        "file": "apps/office-pdf/Dockerfile"
+        "file": "apps/office-pdf/Dockerfile",
+        "exportStage": "binary",
+        "exportDir": "dist/docker-binary/office-pdf"
       }
     },
     "docker-push": {
@@ -70,7 +72,10 @@
         "tags": ["philiplehmann/office-pdf:auto"],
         "file": "apps/office-pdf/Dockerfile",
         "versionSource": "env",
-        "versionSourceEnv": "OFFICE_PDF_VERSION"
+        "versionSourceEnv": "OFFICE_PDF_VERSION",
+        "buildContexts": {
+          "binary": "dist/docker-binary/office-pdf"
+        }
       }
     },
     "docker-run": {

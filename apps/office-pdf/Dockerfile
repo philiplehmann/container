@@ -1,6 +1,23 @@
 # Build the image with `bun nx docker-build-test office-pdf`.
 #
 # Run the container with `docker run -p 3000:3000 -t philiplehmann/office-pdf`.
+#
+# CI compiles the binary once per architecture on native runners (docker-build-test exports the
+# `binary` stage), and docker-push replaces that stage with the downloaded binaries
+# (`--build-context binary=dir/`, laid out as <dir>/<arch>/office-pdf), so the multi-platform push
+# does not compile Rust under QEMU. Without that context the `build` stage compiles it.
+
+# The OCR models (PP-OCRv6 small), checksummed by the script. Architecture independent, so fetched
+# on the build platform.
+FROM --platform=$BUILDPLATFORM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS models
+RUN --mount=type=cache,target=/var/lib/apt/lists,sharing=locked \
+    --mount=type=cache,target=/var/cache/apt,sharing=locked \
+    rm -f /etc/apt/apt.conf.d/docker-clean && \
+    apt-get update && \
+    apt-get install --yes --no-install-recommends ca-certificates curl
+COPY apps/office-pdf/scripts/fetch-ocr-models.sh /tmp/fetch-ocr-models.sh
+RUN sh /tmp/fetch-ocr-models.sh /models
+
 FROM rust:1.100.1-slim-trixie@sha256:391b75c3f92c9be38199a8c5b93a4e05394f1b33e288aac99f327706f918a578 AS build
 
 ARG BUILDKIT_SBOM_SCAN_STAGE=true
@@ -30,10 +47,6 @@ RUN arch="$(uname -m)" && \
 ENV MNN_LIB_DIR=/opt/mnn/lib
 ENV MNN_INCLUDE_DIR=/opt/mnn/include
 
-# The OCR models (PP-OCRv6 small), checksummed by the script.
-COPY apps/office-pdf/scripts/fetch-ocr-models.sh /tmp/fetch-ocr-models.sh
-RUN sh /tmp/fetch-ocr-models.sh /models
-
 WORKDIR /build
 
 # Dependencies first, so source changes don't refetch them. The image's toolchain is used (keep it
@@ -46,15 +59,22 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry,sharing=locked \
     rm -rf src
 
 COPY apps/office-pdf/src src
+ARG TARGETARCH
 RUN --mount=type=cache,target=/usr/local/cargo/registry,sharing=locked \
     --mount=type=cache,target=/usr/local/cargo/git,sharing=locked \
     --mount=type=cache,target=/build/target,sharing=locked \
     cargo build --release --locked --offline --features mnn-system --bin office-pdf && \
-    cp target/release/office-pdf /office-pdf
+    mkdir -p /out/$TARGETARCH && \
+    cp target/release/office-pdf /out/$TARGETARCH/office-pdf
+
+# Only the binary, at /<arch>/office-pdf; exported by docker-build-test, replaced by docker-push.
+FROM scratch AS binary
+COPY --from=build /out/ /
 
 FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
 
 ARG OFFICE_PDF_VERSION
+ARG TARGETARCH
 
 LABEL org.opencontainers.image.authors="me@philiplehmann.ch"
 
@@ -71,8 +91,9 @@ RUN --mount=type=cache,target=/var/lib/apt/lists,sharing=locked \
                     ca-certificates libfontconfig1 fontconfig libstdc++6 \
                     fonts-liberation2 fonts-dejavu-core fonts-crosextra-carlito fonts-crosextra-caladea fonts-noto-core
 
-COPY --from=build /office-pdf /usr/local/bin/office-pdf
-COPY --from=build /models /usr/share/office-pdf/models
+# --chmod: artifact uploads drop the executable bit.
+COPY --from=binary --chmod=0755 /${TARGETARCH}/office-pdf /usr/local/bin/office-pdf
+COPY --from=models /models /usr/share/office-pdf/models
 
 ENV HOST=0.0.0.0
 ENV PORT=3000

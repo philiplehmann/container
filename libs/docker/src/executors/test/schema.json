@@ -10,6 +10,14 @@
     },
     "file": {
       "type": "string"
+    },
+    "exportStage": {
+      "type": "string",
+      "description": "After building the test image, also export this Dockerfile stage's files to exportDir (e.g. a stage holding the compiled binary, so a later docker:build can reuse it via buildContexts)"
+    },
+    "exportDir": {
+      "type": "string",
+      "description": "Directory, relative to the workspace root, to export exportStage to"
     }
   },
   "required": []
