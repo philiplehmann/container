@@ -53,6 +53,13 @@
     "metadataFile": {
       "type": "string",
       "description": "Write the buildx build result metadata (including containerimage.digest) to this file, relative to the workspace root"
+    },
+    "buildContexts": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Named build contexts (name -> directory relative to the workspace root), each replacing the Dockerfile stage of the same name. A missing directory is skipped, so the stage is built from source instead"
     }
   },
   "required": []

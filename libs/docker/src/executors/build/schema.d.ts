@@ -12,4 +12,5 @@ export interface DockerBuildExecutorSchema {
   provenance?: boolean;
   labels?: Record<string, string>;
   metadataFile?: string;
+  buildContexts?: Record<string, string>;
 }
