@@ -30,6 +30,16 @@ services:
     container_name: unoserver
 ```
 
+## Install with Helm
+
+```bash
+helm repo add philiplehmann https://philiplehmann.github.io/container/charts
+helm repo update
+helm install unoserver philiplehmann/unoserver
+```
+
+Values, probes and examples: [unoserver chart README](../../charts/unoserver/README.md) · all charts: https://philiplehmann.github.io/container/helm/
+
 ## API Endpoints
 
 Default behavior remains unchanged: only `/convert` and `/direct` are available unless `UNOSERVER_FS_ENABLE=true` is explicitly set.

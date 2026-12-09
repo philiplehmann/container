@@ -82,7 +82,9 @@ for (const list of document.querySelectorAll('[data-images]')) {
     hub.href = `https://hub.docker.com/r/philiplehmann/${name}`;
     const src = el('a', null, 'Source');
     src.href = `https://github.com/philiplehmann/container/tree/main/apps/${i.src}`;
-    meta.append(el('span', null, `${i.size} MB`), el('span', null, `port ${i.ports.join(', ')}`), hub, src);
+    const chart = el('a', null, 'Helm chart');
+    chart.href = `https://github.com/philiplehmann/container/blob/main/charts/${name}/README.md`;
+    meta.append(el('span', null, `${i.size} MB`), el('span', null, `port ${i.ports.join(', ')}`), hub, chart, src);
     card.append(
       h,
       el('p', null, i.text),

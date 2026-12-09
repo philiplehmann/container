@@ -159,6 +159,14 @@ serviceAccessTokens:
     prefix: /ci
     accessTokenEnv: CI_ACCESS_TOKEN</pre><button class="copy" type="button">Copy</button></div>
     <p class="muted">Create the <code>nx-cache</code> bucket in MinIO before the first run. All options, including server-side encryption, TLS and TOML configuration, are in the <a href="https://github.com/philiplehmann/nx-cache-server#readme">nx-cache-server README</a>.</p>
+
+    <h3>In Kubernetes with Helm</h3>
+    <div class="code"><pre class="nowrap">helm repo add philiplehmann https://philiplehmann.github.io/container/charts
+helm repo update
+helm install nx-cache philiplehmann/nx-cache-server \
+  --set-json 'config={"buckets":[{"name":"production","bucketName":"my-nx-cache","region":"eu-central-1"}],"serviceAccessTokens":[{"name":"ci","bucket":"production","prefix":"/ci","accessTokenEnv":"CI_ACCESS_TOKEN"}]}' \
+  --set secretEnv.CI_ACCESS_TOKEN=change-me</pre><button class="copy" type="button">Copy</button></div>
+    <p class="muted">The chart renders <code>config</code> into the mounted <code>config.yaml</code> and keeps tokens and S3 keys in a Secret (<code>secretEnv</code> or <code>existingSecret</code>). A values file, IAM roles on EKS and MinIO: <a href="https://github.com/philiplehmann/container/blob/main/charts/nx-cache-server/README.md">nx-cache-server chart README</a> · <a href="../helm/#examples">Helm examples</a>.</p>
   </div>
 </section>
 

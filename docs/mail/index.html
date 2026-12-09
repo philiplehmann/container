@@ -74,6 +74,13 @@ docker run --rm -p 1025:1025 -p 8025:8025 philiplehmann/mailhog       <span clas
     ports:
       - "1080:1080"</pre><button class="copy" type="button">Copy</button></div>
     <p class="muted">The variable names depend on your app or framework. No authentication or TLS is needed.</p>
+
+    <h3>In Kubernetes with Helm</h3>
+    <div class="code"><pre class="nowrap">helm repo add philiplehmann https://philiplehmann.github.io/container/charts
+helm repo update
+helm install mail philiplehmann/maildev   <span class="c"># or mailcatcher, mailhog</span>
+kubectl port-forward svc/mail-maildev 1080   <span class="c"># http://localhost:1080, SMTP in the cluster: mail-maildev:1025</span></pre><button class="copy" type="button">Copy</button></div>
+    <p class="muted">Keep one replica: the mail lives in the pod's memory. Chart READMEs: <a href="https://github.com/philiplehmann/container/blob/main/charts/mailcatcher/README.md">mailcatcher</a> · <a href="https://github.com/philiplehmann/container/blob/main/charts/maildev/README.md">maildev</a> · <a href="https://github.com/philiplehmann/container/blob/main/charts/mailhog/README.md">mailhog</a>.</p>
   </div>
 </section>
 

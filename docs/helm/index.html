@@ -33,7 +33,8 @@
 helm repo update
 helm install office-pdf philiplehmann/office-pdf</pre><button class="copy" type="button">Copy</button></div>
     <div class="actions">
-      <a class="btn primary" href="#charts">All charts</a>
+      <a class="btn primary" href="#install">Install</a>
+      <a class="btn" href="#charts">All charts</a>
       <a class="btn" href="#values">Common values</a>
       <a class="btn" href="../charts/index.yaml">index.yaml</a>
     </div>
@@ -49,20 +50,20 @@ helm install office-pdf philiplehmann/office-pdf</pre><button class="copy" type=
     <table class="kv">
       <thead><tr><th>Chart</th><th>Image</th><th class="num">Ports</th><th>Health check</th><th>Install</th></tr></thead>
       <tbody>
-        <tr id="office-pdf"><td><a href="https://github.com/philiplehmann/container/tree/main/charts/office-pdf"><code>office-pdf</code></a></td><td>Office documents to PDF, PDF tools, OCR (Rust)</td><td class="num">3000</td><td><code>/health/*</code></td><td><code>helm install office-pdf philiplehmann/office-pdf</code></td></tr>
-        <tr id="unoserver"><td><a href="https://github.com/philiplehmann/container/tree/main/charts/unoserver"><code>unoserver</code></a></td><td>Office documents to PDF with LibreOffice</td><td class="num">3000</td><td><code>/health/*</code></td><td><code>helm install unoserver philiplehmann/unoserver</code></td></tr>
-        <tr id="pdftk"><td><a href="https://github.com/philiplehmann/container/tree/main/charts/pdftk"><code>pdftk</code></a></td><td>pdftk REST API</td><td class="num">3000</td><td><code>/health/*</code></td><td><code>helm install pdftk philiplehmann/pdftk</code></td></tr>
-        <tr id="poppler-server"><td><a href="https://github.com/philiplehmann/container/tree/main/charts/poppler-server"><code>poppler-server</code></a></td><td>poppler REST API</td><td class="num">3000</td><td><code>/health/*</code></td><td><code>helm install poppler-server philiplehmann/poppler-server</code></td></tr>
-        <tr id="puppeteer"><td><a href="https://github.com/philiplehmann/container/tree/main/charts/puppeteer"><code>puppeteer</code></a></td><td>Headless Chromium, HTML to PDF</td><td class="num">3000</td><td><code>/health/*</code></td><td><code>helm install puppeteer philiplehmann/puppeteer</code></td></tr>
-        <tr id="tesseract"><td><a href="https://github.com/philiplehmann/container/tree/main/charts/tesseract"><code>tesseract</code></a></td><td>Tesseract OCR</td><td class="num">3000</td><td><code>/health/*</code></td><td><code>helm install tesseract philiplehmann/tesseract</code></td></tr>
-        <tr id="nx-cache-server"><td><a href="https://github.com/philiplehmann/container/tree/main/charts/nx-cache-server"><code>nx-cache-server</code></a></td><td>Nx remote cache on S3</td><td class="num">3000</td><td><code>/health</code></td><td><code>helm install nx-cache philiplehmann/nx-cache-server -f values.yaml</code></td></tr>
-        <tr id="mailcatcher"><td><a href="https://github.com/philiplehmann/container/tree/main/charts/mailcatcher"><code>mailcatcher</code></a></td><td>Dev mail (Ruby)</td><td class="num">1025, 1080</td><td><code>/</code></td><td><code>helm install mail philiplehmann/mailcatcher</code></td></tr>
-        <tr id="maildev"><td><a href="https://github.com/philiplehmann/container/tree/main/charts/maildev"><code>maildev</code></a></td><td>Dev mail (Node)</td><td class="num">1025, 1080</td><td><code>/api/healthz</code></td><td><code>helm install mail philiplehmann/maildev</code></td></tr>
-        <tr id="mailhog"><td><a href="https://github.com/philiplehmann/container/tree/main/charts/mailhog"><code>mailhog</code></a></td><td>Dev mail (Go)</td><td class="num">1025, 8025</td><td><code>/</code></td><td><code>helm install mail philiplehmann/mailhog</code></td></tr>
+        <tr id="office-pdf"><td><a href="https://github.com/philiplehmann/container/blob/main/charts/office-pdf/README.md"><code>office-pdf</code></a></td><td>Office documents to PDF, PDF tools, OCR (Rust)</td><td class="num">3000</td><td><code>/health/*</code></td><td><code>helm install office-pdf philiplehmann/office-pdf</code></td></tr>
+        <tr id="unoserver"><td><a href="https://github.com/philiplehmann/container/blob/main/charts/unoserver/README.md"><code>unoserver</code></a></td><td>Office documents to PDF with LibreOffice</td><td class="num">3000</td><td><code>/health/*</code></td><td><code>helm install unoserver philiplehmann/unoserver</code></td></tr>
+        <tr id="pdftk"><td><a href="https://github.com/philiplehmann/container/blob/main/charts/pdftk/README.md"><code>pdftk</code></a></td><td>pdftk REST API</td><td class="num">3000</td><td><code>/health/*</code></td><td><code>helm install pdftk philiplehmann/pdftk</code></td></tr>
+        <tr id="poppler-server"><td><a href="https://github.com/philiplehmann/container/blob/main/charts/poppler-server/README.md"><code>poppler-server</code></a></td><td>poppler REST API</td><td class="num">3000</td><td><code>/health/*</code></td><td><code>helm install poppler-server philiplehmann/poppler-server</code></td></tr>
+        <tr id="puppeteer"><td><a href="https://github.com/philiplehmann/container/blob/main/charts/puppeteer/README.md"><code>puppeteer</code></a></td><td>Headless Chromium, HTML to PDF</td><td class="num">3000</td><td><code>/health/*</code></td><td><code>helm install puppeteer philiplehmann/puppeteer</code></td></tr>
+        <tr id="tesseract"><td><a href="https://github.com/philiplehmann/container/blob/main/charts/tesseract/README.md"><code>tesseract</code></a></td><td>Tesseract OCR</td><td class="num">3000</td><td><code>/health/*</code></td><td><code>helm install tesseract philiplehmann/tesseract</code></td></tr>
+        <tr id="nx-cache-server"><td><a href="https://github.com/philiplehmann/container/blob/main/charts/nx-cache-server/README.md"><code>nx-cache-server</code></a></td><td>Nx remote cache on S3</td><td class="num">3000</td><td><code>/health</code></td><td><code>helm install nx-cache philiplehmann/nx-cache-server -f values.yaml</code></td></tr>
+        <tr id="mailcatcher"><td><a href="https://github.com/philiplehmann/container/blob/main/charts/mailcatcher/README.md"><code>mailcatcher</code></a></td><td>Dev mail (Ruby)</td><td class="num">1025, 1080</td><td><code>/</code></td><td><code>helm install mail philiplehmann/mailcatcher</code></td></tr>
+        <tr id="maildev"><td><a href="https://github.com/philiplehmann/container/blob/main/charts/maildev/README.md"><code>maildev</code></a></td><td>Dev mail (Node)</td><td class="num">1025, 1080</td><td><code>/api/healthz</code></td><td><code>helm install mail philiplehmann/maildev</code></td></tr>
+        <tr id="mailhog"><td><a href="https://github.com/philiplehmann/container/blob/main/charts/mailhog/README.md"><code>mailhog</code></a></td><td>Dev mail (Go)</td><td class="num">1025, 8025</td><td><code>/</code></td><td><code>helm install mail philiplehmann/mailhog</code></td></tr>
       </tbody>
     </table>
     </div>
-    <p class="muted">After installing, <code>helm test &lt;release&gt;</code> calls the health endpoint through the Service.</p>
+    <p class="muted">Each chart name links to its README with ports, environment variables and all values. After installing, <code>helm test &lt;release&gt;</code> calls the health endpoint through the Service.</p>
   </div>
 </section>
 
@@ -76,6 +77,37 @@ helm install office-pdf philiplehmann/office-pdf</pre><button class="copy" type=
       <li><strong>ServiceAccount</strong> without a mounted token. Optional: <strong>Ingress</strong>, <strong>HorizontalPodAutoscaler</strong>, <strong>PodDisruptionBudget</strong>.</li>
       <li><strong>nx-cache-server</strong> also renders its <code>config.yaml</code> into a ConfigMap and keeps tokens and S3 keys in a Secret; pods restart when either changes.</li>
     </ul>
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap">
+    <h2>Install</h2>
+    <ol>
+      <li>
+        <p>Add the chart repository:</p>
+        <div class="code"><pre>helm repo add philiplehmann https://philiplehmann.github.io/container/charts
+helm repo update
+helm search repo philiplehmann</pre><button class="copy" type="button">Copy</button></div>
+      </li>
+      <li>
+        <p>See what a chart can be configured with, and write the values you change into a file:</p>
+        <div class="code"><pre>helm show readme philiplehmann/office-pdf
+helm show values philiplehmann/office-pdf &gt; values.yaml</pre><button class="copy" type="button">Copy</button></div>
+      </li>
+      <li>
+        <p>Install it into a namespace and check it answers:</p>
+        <div class="code"><pre>helm install office-pdf philiplehmann/office-pdf --namespace documents --create-namespace -f values.yaml
+helm test office-pdf --namespace documents
+kubectl --namespace documents port-forward svc/office-pdf 3000</pre><button class="copy" type="button">Copy</button></div>
+      </li>
+      <li>
+        <p>Upgrade to a new chart or image version later:</p>
+        <div class="code"><pre>helm repo update
+helm upgrade office-pdf philiplehmann/office-pdf --namespace documents -f values.yaml</pre><button class="copy" type="button">Copy</button></div>
+      </li>
+    </ol>
+    <p class="muted">Inside the cluster the service is reachable as <code>&lt;release&gt;.&lt;namespace&gt;.svc:&lt;port&gt;</code> (the release name is used alone when it contains the chart name, otherwise <code>&lt;release&gt;-&lt;chart&gt;</code>). <code>helm install</code> prints the address and a port-forward command.</p>
   </div>
 </section>
 

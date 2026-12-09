@@ -29,6 +29,16 @@ services:
     container_name: pdftk
 ```
 
+## Install with Helm
+
+```bash
+helm repo add philiplehmann https://philiplehmann.github.io/container/charts
+helm repo update
+helm install pdftk philiplehmann/pdftk
+```
+
+Values, probes and examples: [pdftk chart README](../../charts/pdftk/README.md) · all charts: https://philiplehmann.github.io/container/helm/
+
 ## API Endpoints
 
 ### Compress PDF
