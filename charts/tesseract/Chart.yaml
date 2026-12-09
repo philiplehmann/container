@@ -1,0 +1,24 @@
+apiVersion: v2
+name: tesseract
+description: "tesseract: Tesseract OCR behind an HTTP API, images to text (eng, deu, fra)."
+type: application
+# Chart version, bump on every chart change. appVersion is replaced with the image version from
+# apps/tesseract when the chart is packaged (charts/package.ts).
+version: 0.1.0
+appVersion: "5.5.0"
+home: https://philiplehmann.github.io/container/helm/#tesseract
+icon: https://philiplehmann.github.io/container/assets/icon.svg
+sources:
+  - https://github.com/philiplehmann/container/tree/main/apps/tesseract
+  - https://github.com/philiplehmann/container/tree/main/charts/tesseract
+keywords:
+  - ocr
+  - tesseract
+  - text-recognition
+maintainers:
+  - name: philiplehmann
+    url: https://github.com/philiplehmann
+dependencies:
+  - name: container-common
+    version: 0.1.0
+    repository: file://../container-common

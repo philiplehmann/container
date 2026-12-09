@@ -4,6 +4,17 @@ Monorepo containing multiple images for wrapped binaries or custom builds
 
 Overview of the images (office documents & PDF, Nx cache server, dev mail): https://philiplehmann.github.io/container/
 
+## Helm charts
+
+Every image has a Helm chart in [charts/](charts/), published to GitHub Pages as a chart repository: https://philiplehmann.github.io/container/helm/
+
+```bash
+helm repo add philiplehmann https://philiplehmann.github.io/container/charts
+helm install office-pdf philiplehmann/office-pdf
+```
+
+The charts share their templates through the `container-common` library chart. `bun nx run charts:helm-lint` lints them, `bun nx run charts:helm-package` packages them into `dist/charts` with each chart's `appVersion` set to its image version (from `apps/<app>/.env.docker`). Bump a chart's `version` in its `Chart.yaml` when you change the chart.
+
 ## Wrapper Apps
 
 ### poppler wrapper

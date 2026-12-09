@@ -1,0 +1,53 @@
+# poppler-server
+
+poppler-server: REST API for poppler (PDF to text and PDF to HTML).
+
+Image: [`philiplehmann/poppler-server`](https://hub.docker.com/r/philiplehmann/poppler-server) · Source: [apps/poppler](https://github.com/philiplehmann/container/tree/main/apps/poppler) · Docs: https://philiplehmann.github.io/container/office-pdf/
+
+## Install
+
+```bash
+helm repo add philiplehmann https://philiplehmann.github.io/container/charts
+helm repo update
+helm install poppler-server philiplehmann/poppler-server
+helm test poppler-server
+```
+
+## Ports
+
+| Name | Port | Description |
+| --- | --- | --- |
+| `http` | 3000 | HTTP API |
+
+Health checks: `/health/liveness` (startup and liveness), `/health/readiness` (readiness).
+
+## Environment
+
+Set with `env` (name: value); the image defaults are:
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `POPPLER_PROCESS_ENABLED` | `false` | enables the `/processes` endpoints |
+| `POPPLER_PROCESS_RETENTION_MS` | `3600000` | how long finished jobs stay listed |
+| `POPPLER_PROCESS_MAX_COMPLETED` | `1000` | how many finished jobs stay listed |
+
+## Values
+
+| Key | Default | Description |
+| --- | --- | --- |
+| `replicaCount` | `1` | Pods, when autoscaling is off |
+| `image.repository` | `philiplehmann/poppler-server` | Image |
+| `image.tag` | appVersion | Image tag |
+| `image.digest` | `""` | Pin by digest instead of tag |
+| `ports` | see values.yaml | Container ports, all exposed by the Service |
+| `service.type` | `ClusterIP` | Service type |
+| `ingress.enabled` | `false` | Create an Ingress to `ingress.port` |
+| `resources` | requests 50m / 64Mi, limit 512Mi | Container resources |
+| `autoscaling.enabled` | `false` | HorizontalPodAutoscaler |
+| `podDisruptionBudget.enabled` | `false` | PodDisruptionBudget |
+| `env` | `{}` | Environment variables |
+| `extraEnv`, `envFrom` | `[]` | More environment, from ConfigMaps or Secrets |
+| `volumes`, `volumeMounts` | `[]` | Extra volumes |
+| `podSecurityContext`, `securityContext` | non-root uid 1000, no capabilities | Security contexts |
+
+All values with comments: [values.yaml](values.yaml).

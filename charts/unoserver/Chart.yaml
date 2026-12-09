@@ -1,0 +1,26 @@
+apiVersion: v2
+name: unoserver
+description: "unoserver: office documents to PDF and images with LibreOffice, behind an HTTP API."
+type: application
+# Chart version, bump on every chart change. appVersion is replaced with the image version from
+# apps/unoserver when the chart is packaged (charts/package.ts).
+version: 0.1.0
+appVersion: "3.7.0"
+home: https://philiplehmann.github.io/container/helm/#unoserver
+icon: https://philiplehmann.github.io/container/assets/icon.svg
+sources:
+  - https://github.com/philiplehmann/container/tree/main/apps/unoserver
+  - https://github.com/philiplehmann/container/tree/main/charts/unoserver
+keywords:
+  - pdf
+  - libreoffice
+  - unoserver
+  - office
+  - conversion
+maintainers:
+  - name: philiplehmann
+    url: https://github.com/philiplehmann
+dependencies:
+  - name: container-common
+    version: 0.1.0
+    repository: file://../container-common

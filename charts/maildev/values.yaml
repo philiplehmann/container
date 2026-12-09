@@ -1,0 +1,156 @@
+# Default values for maildev.
+# Docs: https://philiplehmann.github.io/container/helm/#maildev
+
+# Keeps the caught mail in memory of a single pod; more replicas would each hold different mail.
+replicaCount: 1
+
+image:
+  registry: docker.io
+  repository: philiplehmann/maildev
+  # -- Defaults to the chart's appVersion.
+  tag: ""
+  # -- Pin by digest (sha256:…); takes precedence over tag.
+  digest: ""
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+commonLabels: {}
+
+serviceAccount:
+  create: true
+  automount: false
+  annotations: {}
+  name: ""
+
+deploymentAnnotations: {}
+podAnnotations: {}
+podLabels: {}
+revisionHistoryLimit: 3
+strategy: {}
+priorityClassName: ""
+terminationGracePeriodSeconds: 30
+
+# The image runs as uid/gid 1000.
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: false
+  capabilities:
+    drop: ["ALL"]
+
+# Container ports; the Service exposes each one.
+ports:
+  # SMTP
+  - name: smtp
+    containerPort: 1025
+    # servicePort: 1025
+    # nodePort: 30000
+  # web interface
+  - name: http
+    containerPort: 1080
+    # servicePort: 1080
+    # nodePort: 30000
+
+service:
+  type: ClusterIP
+  annotations: {}
+  loadBalancerIP: ""
+  externalTrafficPolicy: ""
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  # -- Name of the port in `ports` the Ingress routes to.
+  port: http
+  hosts:
+    - host: maildev.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+  #  - secretName: maildev-tls
+  #    hosts:
+  #      - maildev.example.com
+
+startupProbe:
+  httpGet:
+    path: /api/healthz
+    port: http
+  periodSeconds: 2
+  timeoutSeconds: 5
+  failureThreshold: 30
+
+livenessProbe:
+  httpGet:
+    path: /api/healthz
+    port: http
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+readinessProbe:
+  httpGet:
+    path: /api/healthz
+    port: http
+  periodSeconds: 5
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 64Mi
+  limits:
+    memory: 256Mi
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 80
+  targetMemoryUtilizationPercentage: null
+  behavior: {}
+
+podDisruptionBudget:
+  enabled: false
+  minAvailable: 1
+  maxUnavailable: null
+
+# -- Environment variables (name: value). Values are rendered with tpl. Defaults of the image:
+env: {}
+  # KEY: value
+
+# -- Additional environment variables as EnvVar objects (valueFrom, …).
+extraEnv: []
+
+# -- envFrom sources (ConfigMaps, Secrets).
+envFrom: []
+
+# -- Additional volumes and mounts.
+volumes: []
+volumeMounts: []
+
+command: []
+args: []
+lifecycle: {}
+initContainers: []
+sidecars: []
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+topologySpreadConstraints: []
+
+# Image of the `helm test` pod.
+test:
+  image: busybox:1.37.0

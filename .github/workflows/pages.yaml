@@ -1,11 +1,19 @@
 name: Pages
 
+# Publishes docs/ and the Helm chart repository (charts/ packaged into /charts/index.yaml) to GitHub
+# Pages. Also runs after CI on main, so new image versions (apps/*/.env.docker) reach the charts'
+# appVersion only once their images are pushed.
 on:
   push:
     branches: [main]
     paths:
       - docs/**
+      - charts/**
       - .github/workflows/pages.yaml
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -19,16 +27,42 @@ concurrency:
 
 jobs:
   deploy:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-26.04
-    timeout-minutes: 5
+    timeout-minutes: 10
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: package.json
+
+      - uses: azure/setup-helm@v4
+        with:
+          version: v4.3.3
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Package Helm charts
+        run: bun nx run charts:helm-package --skip-nx-cache
+
+      - name: Assemble site
+        run: |
+          mkdir -p _site
+          cp -R docs/. _site/
+          cp -R dist/charts _site/charts
+
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: docs
+          path: _site
       - id: deployment
         uses: actions/deploy-pages@v5

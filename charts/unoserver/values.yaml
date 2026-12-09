@@ -1,0 +1,156 @@
+# Default values for unoserver.
+# Docs: https://philiplehmann.github.io/container/helm/#unoserver
+
+replicaCount: 1
+
+image:
+  registry: docker.io
+  repository: philiplehmann/unoserver
+  # -- Defaults to the chart's appVersion.
+  tag: ""
+  # -- Pin by digest (sha256:…); takes precedence over tag.
+  digest: ""
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+commonLabels: {}
+
+serviceAccount:
+  create: true
+  automount: false
+  annotations: {}
+  name: ""
+
+deploymentAnnotations: {}
+podAnnotations: {}
+podLabels: {}
+revisionHistoryLimit: 3
+strategy: {}
+priorityClassName: ""
+terminationGracePeriodSeconds: 30
+
+# The image runs as uid/gid 1000.
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: false
+  capabilities:
+    drop: ["ALL"]
+
+# Container ports; the Service exposes each one.
+ports:
+  # HTTP API
+  - name: http
+    containerPort: 3000
+    # servicePort: 3000
+    # nodePort: 30000
+
+service:
+  type: ClusterIP
+  annotations: {}
+  loadBalancerIP: ""
+  externalTrafficPolicy: ""
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  # -- Name of the port in `ports` the Ingress routes to.
+  port: http
+  hosts:
+    - host: unoserver.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+  #  - secretName: unoserver-tls
+  #    hosts:
+  #      - unoserver.example.com
+
+startupProbe:
+  httpGet:
+    path: /health/liveness
+    port: http
+  periodSeconds: 2
+  timeoutSeconds: 5
+  failureThreshold: 60
+
+livenessProbe:
+  httpGet:
+    path: /health/liveness
+    port: http
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+readinessProbe:
+  httpGet:
+    path: /health/readiness
+    port: http
+  periodSeconds: 5
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 512Mi
+  limits:
+    memory: 2Gi
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 80
+  targetMemoryUtilizationPercentage: null
+  behavior: {}
+
+podDisruptionBudget:
+  enabled: false
+  minAvailable: 1
+  maxUnavailable: null
+
+# -- Environment variables (name: value). Values are rendered with tpl. Defaults of the image:
+env: {}
+  # UNOSERVER_DIRECT_ONLY: "false"  # start LibreOffice per file instead of keeping it running
+  # UNOSERVER_FS_ENABLE: "false"  # enables POST /direct-fs
+  # UNOSERVER_FS_INPUT_ROOT: "/data/in"  # /direct-fs input root (mount a volume)
+  # UNOSERVER_FS_OUTPUT_ROOT: "/data/out"  # /direct-fs output root (mount a volume)
+  # UNOSERVER_PROCESS_ENABLED: "false"  # enables the /processes endpoints
+  # UNOSERVER_PROCESS_RETENTION_MS: "3600000"  # how long finished jobs stay listed
+  # UNOSERVER_PROCESS_MAX_COMPLETED: "1000"  # how many finished jobs stay listed
+
+# -- Additional environment variables as EnvVar objects (valueFrom, …).
+extraEnv: []
+
+# -- envFrom sources (ConfigMaps, Secrets).
+envFrom: []
+
+# -- Additional volumes and mounts.
+volumes: []
+volumeMounts: []
+
+command: []
+args: []
+lifecycle: {}
+initContainers: []
+sidecars: []
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+topologySpreadConstraints: []
+
+# Image of the `helm test` pod.
+test:
+  image: busybox:1.37.0

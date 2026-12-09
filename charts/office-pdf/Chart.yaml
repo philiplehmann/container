@@ -1,0 +1,28 @@
+apiVersion: v2
+name: office-pdf
+description: "office-pdf: Word, PowerPoint and Excel to PDF and images, PDF tools and OCR in one Rust HTTP server, without LibreOffice."
+type: application
+# Chart version, bump on every chart change. appVersion is replaced with the image version from
+# apps/office-pdf when the chart is packaged (charts/package.ts).
+version: 0.1.0
+appVersion: "0.2.0"
+home: https://philiplehmann.github.io/container/helm/#office-pdf
+icon: https://philiplehmann.github.io/container/assets/icon.svg
+sources:
+  - https://github.com/philiplehmann/container/tree/main/apps/office-pdf
+  - https://github.com/philiplehmann/container/tree/main/charts/office-pdf
+keywords:
+  - pdf
+  - docx
+  - pptx
+  - xlsx
+  - office
+  - conversion
+  - ocr
+maintainers:
+  - name: philiplehmann
+    url: https://github.com/philiplehmann
+dependencies:
+  - name: container-common
+    version: 0.1.0
+    repository: file://../container-common

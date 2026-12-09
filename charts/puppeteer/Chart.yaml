@@ -1,0 +1,26 @@
+apiVersion: v2
+name: puppeteer
+description: "puppeteer: headless Chromium behind an HTTP API, URLs or HTML to PDF and screenshots."
+type: application
+# Chart version, bump on every chart change. appVersion is replaced with the image version from
+# apps/puppeteer when the chart is packaged (charts/package.ts).
+version: 0.1.0
+appVersion: "26.0.0"
+home: https://philiplehmann.github.io/container/helm/#puppeteer
+icon: https://philiplehmann.github.io/container/assets/icon.svg
+sources:
+  - https://github.com/philiplehmann/container/tree/main/apps/puppeteer
+  - https://github.com/philiplehmann/container/tree/main/charts/puppeteer
+keywords:
+  - pdf
+  - chromium
+  - puppeteer
+  - screenshot
+  - html
+maintainers:
+  - name: philiplehmann
+    url: https://github.com/philiplehmann
+dependencies:
+  - name: container-common
+    version: 0.1.0
+    repository: file://../container-common

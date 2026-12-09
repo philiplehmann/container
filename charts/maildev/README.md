@@ -1,0 +1,46 @@
+# maildev
+
+MailDev: development SMTP server with a web interface, search and attachments.
+
+Image: [`philiplehmann/maildev`](https://hub.docker.com/r/philiplehmann/maildev) · Source: [apps/maildev](https://github.com/philiplehmann/container/tree/main/apps/maildev) · Docs: https://philiplehmann.github.io/container/mail/
+
+## Install
+
+```bash
+helm repo add philiplehmann https://philiplehmann.github.io/container/charts
+helm repo update
+helm install maildev philiplehmann/maildev
+helm test maildev
+```
+
+## Ports
+
+| Name | Port | Description |
+| --- | --- | --- |
+| `smtp` | 1025 | SMTP |
+| `http` | 1080 | web interface |
+
+Health checks: `/api/healthz` (startup and liveness), `/api/healthz` (readiness).
+
+Run one replica: mail is kept in the memory of the pod.
+
+## Values
+
+| Key | Default | Description |
+| --- | --- | --- |
+| `replicaCount` | `1` | Pods, when autoscaling is off |
+| `image.repository` | `philiplehmann/maildev` | Image |
+| `image.tag` | appVersion | Image tag |
+| `image.digest` | `""` | Pin by digest instead of tag |
+| `ports` | see values.yaml | Container ports, all exposed by the Service |
+| `service.type` | `ClusterIP` | Service type |
+| `ingress.enabled` | `false` | Create an Ingress to `ingress.port` |
+| `resources` | requests 10m / 64Mi, limit 256Mi | Container resources |
+| `autoscaling.enabled` | `false` | HorizontalPodAutoscaler |
+| `podDisruptionBudget.enabled` | `false` | PodDisruptionBudget |
+| `env` | `{}` | Environment variables |
+| `extraEnv`, `envFrom` | `[]` | More environment, from ConfigMaps or Secrets |
+| `volumes`, `volumeMounts` | `[]` | Extra volumes |
+| `podSecurityContext`, `securityContext` | non-root uid 1000, no capabilities | Security contexts |
+
+All values with comments: [values.yaml](values.yaml).

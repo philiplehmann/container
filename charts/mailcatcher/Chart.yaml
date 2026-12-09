@@ -1,0 +1,25 @@
+apiVersion: v2
+name: mailcatcher
+description: "MailCatcher: development SMTP server that catches outgoing mail and shows it in a web interface."
+type: application
+# Chart version, bump on every chart change. appVersion is replaced with the image version from
+# apps/mailcatcher when the chart is packaged (charts/package.ts).
+version: 0.1.0
+appVersion: "0.11.0"
+home: https://philiplehmann.github.io/container/helm/#mailcatcher
+icon: https://philiplehmann.github.io/container/assets/icon.svg
+sources:
+  - https://github.com/philiplehmann/container/tree/main/apps/mailcatcher
+  - https://github.com/philiplehmann/container/tree/main/charts/mailcatcher
+keywords:
+  - mail
+  - smtp
+  - development
+  - mailcatcher
+maintainers:
+  - name: philiplehmann
+    url: https://github.com/philiplehmann
+dependencies:
+  - name: container-common
+    version: 0.1.0
+    repository: file://../container-common

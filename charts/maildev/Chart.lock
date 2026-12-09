@@ -1,0 +1,6 @@
+dependencies:
+- name: container-common
+  repository: file://../container-common
+  version: 0.1.0
+digest: sha256:79707f409c423b36f6ea0fab6e51ba96d60c56da6f2f1fb25f6485225ec000cf
+generated: "2026-12-09T06:18:20.415655+01:00"

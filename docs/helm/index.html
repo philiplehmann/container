@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Helm charts – deploy the images to Kubernetes · philiplehmann/container</title>
+<meta name="description" content="Helm charts for every philiplehmann/container image: office-pdf, unoserver, pdftk, poppler-server, puppeteer, tesseract, nx-cache-server, mailcatcher, maildev and mailhog.">
+<link rel="icon" href="../assets/icon.svg">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body id="top">
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="../">philiplehmann/container</a>
+    <a class="link hide-sm" href="../office-pdf/">Office &amp; PDF</a>
+    <a class="link hide-sm" href="../nx-cache-server/">Nx cache</a>
+    <a class="link hide-sm" href="../mail/">Dev mail</a>
+    <a class="link active" href="./">Helm</a>
+    <a class="link" href="https://github.com/philiplehmann/container">GitHub</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Helm charts · Kubernetes</div>
+    <h1>Deploy every image to Kubernetes with Helm.</h1>
+    <p class="lead">
+      One chart per image, served from this site. Each chart runs the image as a non-root user without capabilities, wires the
+      image's health endpoints into startup, liveness and readiness probes, and can add an Ingress, autoscaling and a disruption budget.
+    </p>
+    <div class="code"><pre>helm repo add philiplehmann https://philiplehmann.github.io/container/charts
+helm repo update
+helm install office-pdf philiplehmann/office-pdf</pre><button class="copy" type="button">Copy</button></div>
+    <div class="actions">
+      <a class="btn primary" href="#charts">All charts</a>
+      <a class="btn" href="#values">Common values</a>
+      <a class="btn" href="../charts/index.yaml">index.yaml</a>
+    </div>
+  </div>
+</header>
+
+<main>
+<section id="charts">
+  <div class="wrap">
+    <h2>Charts</h2>
+    <p class="muted">The chart's <code>appVersion</code> is the image version it deploys; override it with <code>--set image.tag=…</code> or pin a digest with <code>image.digest</code>.</p>
+    <div class="table-scroll">
+    <table class="kv">
+      <thead><tr><th>Chart</th><th>Image</th><th class="num">Ports</th><th>Health check</th><th>Install</th></tr></thead>
+      <tbody>
+        <tr id="office-pdf"><td><a href="https://github.com/philiplehmann/container/tree/main/charts/office-pdf"><code>office-pdf</code></a></td><td>Office documents to PDF, PDF tools, OCR (Rust)</td><td class="num">3000</td><td><code>/health/*</code></td><td><code>helm install office-pdf philiplehmann/office-pdf</code></td></tr>
+        <tr id="unoserver"><td><a href="https://github.com/philiplehmann/container/tree/main/charts/unoserver"><code>unoserver</code></a></td><td>Office documents to PDF with LibreOffice</td><td class="num">3000</td><td><code>/health/*</code></td><td><code>helm install unoserver philiplehmann/unoserver</code></td></tr>
+        <tr id="pdftk"><td><a href="https://github.com/philiplehmann/container/tree/main/charts/pdftk"><code>pdftk</code></a></td><td>pdftk REST API</td><td class="num">3000</td><td><code>/health/*</code></td><td><code>helm install pdftk philiplehmann/pdftk</code></td></tr>
+        <tr id="poppler-server"><td><a href="https://github.com/philiplehmann/container/tree/main/charts/poppler-server"><code>poppler-server</code></a></td><td>poppler REST API</td><td class="num">3000</td><td><code>/health/*</code></td><td><code>helm install poppler-server philiplehmann/poppler-server</code></td></tr>
+        <tr id="puppeteer"><td><a href="https://github.com/philiplehmann/container/tree/main/charts/puppeteer"><code>puppeteer</code></a></td><td>Headless Chromium, HTML to PDF</td><td class="num">3000</td><td><code>/health/*</code></td><td><code>helm install puppeteer philiplehmann/puppeteer</code></td></tr>
+        <tr id="tesseract"><td><a href="https://github.com/philiplehmann/container/tree/main/charts/tesseract"><code>tesseract</code></a></td><td>Tesseract OCR</td><td class="num">3000</td><td><code>/health/*</code></td><td><code>helm install tesseract philiplehmann/tesseract</code></td></tr>
+        <tr id="nx-cache-server"><td><a href="https://github.com/philiplehmann/container/tree/main/charts/nx-cache-server"><code>nx-cache-server</code></a></td><td>Nx remote cache on S3</td><td class="num">3000</td><td><code>/health</code></td><td><code>helm install nx-cache philiplehmann/nx-cache-server -f values.yaml</code></td></tr>
+        <tr id="mailcatcher"><td><a href="https://github.com/philiplehmann/container/tree/main/charts/mailcatcher"><code>mailcatcher</code></a></td><td>Dev mail (Ruby)</td><td class="num">1025, 1080</td><td><code>/</code></td><td><code>helm install mail philiplehmann/mailcatcher</code></td></tr>
+        <tr id="maildev"><td><a href="https://github.com/philiplehmann/container/tree/main/charts/maildev"><code>maildev</code></a></td><td>Dev mail (Node)</td><td class="num">1025, 1080</td><td><code>/api/healthz</code></td><td><code>helm install mail philiplehmann/maildev</code></td></tr>
+        <tr id="mailhog"><td><a href="https://github.com/philiplehmann/container/tree/main/charts/mailhog"><code>mailhog</code></a></td><td>Dev mail (Go)</td><td class="num">1025, 8025</td><td><code>/</code></td><td><code>helm install mail philiplehmann/mailhog</code></td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="muted">After installing, <code>helm test &lt;release&gt;</code> calls the health endpoint through the Service.</p>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <h2>What a release creates</h2>
+    <ul>
+      <li><strong>Deployment</strong> with the image, <code>runAsNonRoot</code> as uid 1000, all capabilities dropped, <code>RuntimeDefault</code> seccomp and memory requests and limits sized for the service.</li>
+      <li><strong>Probes</strong>: a startup probe that gives slow starters time (unoserver up to two minutes for LibreOffice), then liveness and readiness on the image's health endpoints.</li>
+      <li><strong>Service</strong> with every port of the image (SMTP and web for the mail images).</li>
+      <li><strong>ServiceAccount</strong> without a mounted token. Optional: <strong>Ingress</strong>, <strong>HorizontalPodAutoscaler</strong>, <strong>PodDisruptionBudget</strong>.</li>
+      <li><strong>nx-cache-server</strong> also renders its <code>config.yaml</code> into a ConfigMap and keeps tokens and S3 keys in a Secret; pods restart when either changes.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="examples">
+  <div class="wrap">
+    <h2>Examples</h2>
+
+    <h3>office-pdf behind an Ingress, autoscaled</h3>
+    <div class="code"><pre class="nowrap">helm install office-pdf philiplehmann/office-pdf \
+  --set ingress.enabled=true \
+  --set ingress.className=nginx \
+  --set ingress.hosts[0].host=pdf.example.com \
+  --set ingress.hosts[0].paths[0].path=/ \
+  --set autoscaling.enabled=true \
+  --set autoscaling.maxReplicas=10 \
+  --set podDisruptionBudget.enabled=true</pre><button class="copy" type="button">Copy</button></div>
+
+    <h3>Nx cache on S3</h3>
+    <div class="code"><pre class="nowrap"><span class="c"># values.yaml</span>
+config:
+  buckets:
+    - name: production
+      bucketName: my-nx-cache
+      region: eu-central-1
+  serviceAccessTokens:
+    - name: ci
+      bucket: production
+      prefix: /ci
+      accessTokenEnv: CI_ACCESS_TOKEN
+existingSecret: nx-cache-tokens
+serviceAccount:
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/nx-cache</pre><button class="copy" type="button">Copy</button></div>
+    <div class="code"><pre class="nowrap">kubectl create secret generic nx-cache-tokens --from-literal=CI_ACCESS_TOKEN=change-me
+helm install nx-cache philiplehmann/nx-cache-server -f values.yaml</pre><button class="copy" type="button">Copy</button></div>
+    <p class="muted">For MinIO or another S3-compatible store set <code>endpointUrl</code>, <code>forcePathStyle: true</code> and <code>accessKeyIdEnv</code>/<code>secretAccessKeyEnv</code> on the bucket and put the keys into the same Secret.</p>
+
+    <h3>Dev mail next to your app</h3>
+    <div class="code"><pre class="nowrap">helm install mail philiplehmann/maildev
+<span class="c"># SMTP: mail-maildev:1025 · web: kubectl port-forward svc/mail-maildev 1080</span></pre><button class="copy" type="button">Copy</button></div>
+
+    <h3>Files in and out with <code>direct-fs</code></h3>
+    <div class="code"><pre class="nowrap"><span class="c"># values.yaml for office-pdf (unoserver: also set env.UNOSERVER_FS_ENABLE: "true")</span>
+volumes:
+  - name: tmp
+    emptyDir: {}
+  - name: documents
+    persistentVolumeClaim:
+      claimName: documents
+volumeMounts:
+  - name: tmp
+    mountPath: /tmp
+  - name: documents
+    mountPath: /data/in
+    subPath: in
+  - name: documents
+    mountPath: /data/out
+    subPath: out</pre><button class="copy" type="button">Copy</button></div>
+  </div>
+</section>
+
+<section id="values">
+  <div class="wrap">
+    <h2>Common values</h2>
+    <p class="muted">Every chart has the same values. The full list with comments is in each chart's <code>values.yaml</code> (<code>helm show values philiplehmann/&lt;chart&gt;</code>).</p>
+    <div class="table-scroll">
+    <table class="kv">
+      <thead><tr><th>Key</th><th>Default</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>replicaCount</code></td><td><code>1</code></td><td>Pods, when autoscaling is off. Keep the mail charts at one: mail lives in the pod's memory.</td></tr>
+        <tr><td><code>image.registry</code>, <code>image.repository</code></td><td><code>docker.io</code>, <code>philiplehmann/&lt;chart&gt;</code></td><td>Image, e.g. for a mirror</td></tr>
+        <tr><td><code>image.tag</code> / <code>image.digest</code></td><td>appVersion / –</td><td>Image version; a digest wins over the tag</td></tr>
+        <tr><td><code>env</code></td><td><code>{}</code></td><td>Environment variables as <code>NAME: value</code> (see each image's README for the options)</td></tr>
+        <tr><td><code>extraEnv</code>, <code>envFrom</code></td><td><code>[]</code></td><td>Environment from Secrets and ConfigMaps</td></tr>
+        <tr><td><code>ports</code></td><td>image ports</td><td>Container ports; <code>servicePort</code> and <code>nodePort</code> per entry</td></tr>
+        <tr><td><code>service.type</code></td><td><code>ClusterIP</code></td><td>Service type</td></tr>
+        <tr><td><code>ingress.*</code></td><td>disabled</td><td><code>enabled</code>, <code>className</code>, <code>hosts</code>, <code>tls</code>, <code>annotations</code>, <code>port</code></td></tr>
+        <tr><td><code>resources</code></td><td>per chart</td><td>Requests and memory limit sized for the service</td></tr>
+        <tr><td><code>autoscaling.*</code></td><td>disabled</td><td>HPA on CPU and/or memory utilisation</td></tr>
+        <tr><td><code>podDisruptionBudget.*</code></td><td>disabled</td><td><code>minAvailable</code> or <code>maxUnavailable</code></td></tr>
+        <tr><td><code>startupProbe</code>, <code>livenessProbe</code>, <code>readinessProbe</code></td><td>health endpoints</td><td>Replace or set to <code>null</code> to remove</td></tr>
+        <tr><td><code>podSecurityContext</code>, <code>securityContext</code></td><td>non-root, no capabilities</td><td>office-pdf, nx-cache-server and mailhog also run with a read-only root filesystem</td></tr>
+        <tr><td><code>volumes</code>, <code>volumeMounts</code></td><td><code>[]</code></td><td>Extra volumes, e.g. fonts or <code>direct-fs</code> directories</td></tr>
+        <tr><td><code>nodeSelector</code>, <code>tolerations</code>, <code>affinity</code>, <code>topologySpreadConstraints</code></td><td>–</td><td>Scheduling</td></tr>
+        <tr><td><code>initContainers</code>, <code>sidecars</code></td><td><code>[]</code></td><td>Extra containers</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    philiplehmann/container · <a href="https://github.com/philiplehmann/container">github.com/philiplehmann/container</a> · <a href="https://hub.docker.com/u/philiplehmann">hub.docker.com/u/philiplehmann</a>
+  </div>
+</footer>
+
+<script src="../assets/site.js"></script>
+</body>
+</html>

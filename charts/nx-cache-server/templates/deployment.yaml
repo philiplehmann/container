@@ -1,0 +1,18 @@
+{{- $envFrom := list }}
+{{- if .Values.secretEnv }}
+{{- $envFrom = append $envFrom (dict "secretRef" (dict "name" (include "container.fullname" .))) }}
+{{- end }}
+{{- if .Values.existingSecret }}
+{{- $envFrom = append $envFrom (dict "secretRef" (dict "name" .Values.existingSecret)) }}
+{{- end }}
+{{- $configMap := .Values.existingConfigMap | default (include "container.fullname" .) }}
+{{- $volumes := list
+  (dict "name" "config" "configMap" (dict "name" $configMap))
+  (dict "name" "tmp" "emptyDir" (dict)) }}
+{{- $volumeMounts := list
+  (dict "name" "config" "mountPath" "/nx-cache-server/config.yaml" "subPath" "config.yaml" "readOnly" true)
+  (dict "name" "tmp" "mountPath" "/tmp") }}
+{{- $checksums := dict
+  "checksum/config" (include "nx-cache-server.config" . | sha256sum)
+  "checksum/secret" (toYaml .Values.secretEnv | sha256sum) }}
+{{- include "container.deployment" (dict "context" . "volumes" $volumes "volumeMounts" $volumeMounts "envFrom" $envFrom "checksums" $checksums) }}

@@ -1,0 +1,22 @@
+{
+  "name": "charts",
+  "$schema": "../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "charts",
+  "tags": [],
+  "targets": {
+    "helm-lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "for chart in charts/*/; do [ -f \"$chart/Chart.yaml\" ] || continue; grep -q '^type: library' \"$chart/Chart.yaml\" && continue; helm dependency build --skip-refresh \"$chart\" && helm lint --strict \"$chart\" || exit 1; done"
+      }
+    },
+    "helm-package": {
+      "executor": "nx:run-commands",
+      "outputs": ["{workspaceRoot}/dist/charts"],
+      "options": {
+        "command": "bun charts/package.ts dist/charts https://philiplehmann.github.io/container/charts"
+      }
+    }
+  }
+}

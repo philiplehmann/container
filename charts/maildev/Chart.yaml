@@ -1,0 +1,25 @@
+apiVersion: v2
+name: maildev
+description: "MailDev: development SMTP server with a web interface, search and attachments."
+type: application
+# Chart version, bump on every chart change. appVersion is replaced with the image version from
+# apps/maildev when the chart is packaged (charts/package.ts).
+version: 0.1.0
+appVersion: "3.0.0"
+home: https://philiplehmann.github.io/container/helm/#maildev
+icon: https://philiplehmann.github.io/container/assets/icon.svg
+sources:
+  - https://github.com/philiplehmann/container/tree/main/apps/maildev
+  - https://github.com/philiplehmann/container/tree/main/charts/maildev
+keywords:
+  - mail
+  - smtp
+  - development
+  - maildev
+maintainers:
+  - name: philiplehmann
+    url: https://github.com/philiplehmann
+dependencies:
+  - name: container-common
+    version: 0.1.0
+    repository: file://../container-common

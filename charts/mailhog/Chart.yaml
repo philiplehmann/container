@@ -1,0 +1,25 @@
+apiVersion: v2
+name: mailhog
+description: "MailHog: development SMTP server with a web interface and an HTTP API for tests."
+type: application
+# Chart version, bump on every chart change. appVersion is replaced with the image version from
+# apps/mailhog when the chart is packaged (charts/package.ts).
+version: 0.1.0
+appVersion: "1.0.1"
+home: https://philiplehmann.github.io/container/helm/#mailhog
+icon: https://philiplehmann.github.io/container/assets/icon.svg
+sources:
+  - https://github.com/philiplehmann/container/tree/main/apps/mailhog
+  - https://github.com/philiplehmann/container/tree/main/charts/mailhog
+keywords:
+  - mail
+  - smtp
+  - development
+  - mailhog
+maintainers:
+  - name: philiplehmann
+    url: https://github.com/philiplehmann
+dependencies:
+  - name: container-common
+    version: 0.1.0
+    repository: file://../container-common

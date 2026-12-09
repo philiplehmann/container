@@ -1,0 +1,26 @@
+nx-cache-server {{ include "container.imageTag" . }} is deployed as {{ include "container.fullname" . }} in namespace {{ .Release.Namespace }}.
+
+In the cluster:
+  Nx remote cache API: {{ include "container.fullname" . }}.{{ .Release.Namespace }}.svc:{{ include "container.portNumber" (list . "http") }}
+{{- if .Values.ingress.enabled }}
+
+Through the Ingress:
+{{- range .Values.ingress.hosts }}
+  http{{ if $.Values.ingress.tls }}s{{ end }}://{{ tpl .host $ }}{{ (first .paths).path }}
+{{- end }}
+{{- end }}
+
+From your machine:
+  kubectl --namespace {{ .Release.Namespace }} port-forward svc/{{ include "container.fullname" . }} {{ include "container.portNumber" (list . "http") }}
+
+Point Nx at the cache, with a token from serviceAccessTokens:
+
+  export NX_SELF_HOSTED_REMOTE_CACHE_SERVER=http://{{ include "container.fullname" . }}.{{ .Release.Namespace }}.svc:{{ include "container.portNumber" (list . "http") }}
+  export NX_SELF_HOSTED_REMOTE_CACHE_ACCESS_TOKEN=<token>
+{{- if and (not .Values.secretEnv) (not .Values.existingSecret) }}
+
+WARNING: neither secretEnv nor existingSecret is set. The tokens referenced by
+config.serviceAccessTokens[].accessTokenEnv must be provided, or the server will not start.
+{{- end }}
+
+Docs: https://philiplehmann.github.io/container/helm/#nx-cache-server

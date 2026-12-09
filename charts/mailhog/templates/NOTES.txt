@@ -1,0 +1,17 @@
+mailhog {{ include "container.imageTag" . }} is deployed as {{ include "container.fullname" . }} in namespace {{ .Release.Namespace }}.
+
+In the cluster:
+  SMTP: {{ include "container.fullname" . }}.{{ .Release.Namespace }}.svc:{{ include "container.portNumber" (list . "smtp") }}
+  web interface and API: {{ include "container.fullname" . }}.{{ .Release.Namespace }}.svc:{{ include "container.portNumber" (list . "http") }}
+{{- if .Values.ingress.enabled }}
+
+Through the Ingress:
+{{- range .Values.ingress.hosts }}
+  http{{ if $.Values.ingress.tls }}s{{ end }}://{{ tpl .host $ }}{{ (first .paths).path }}
+{{- end }}
+{{- end }}
+
+From your machine:
+  kubectl --namespace {{ .Release.Namespace }} port-forward svc/{{ include "container.fullname" . }} {{ include "container.portNumber" (list . "smtp") }} {{ include "container.portNumber" (list . "http") }}
+
+Docs: https://philiplehmann.github.io/container/helm/#mailhog
