@@ -2,7 +2,7 @@
 # MailHog Dockerfile
 #
 
-FROM golang:1.27-trixie@sha256:e17ef984a78b9e4048c33cd891d1d50c1a004fbb1293c34f4edffbce432a5282 AS builder
+FROM golang:1.27-trixie@sha256:ca6998586c00a2d9337f4ba25f3548ca39a5973b3f15e3d8353ed46fbb330fa2 AS builder
 
 ARG MAILHOG_VERSION
 ARG BUILDKIT_SBOM_SCAN_STAGE=true
