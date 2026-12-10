@@ -8,7 +8,7 @@ image:
   registry: docker.io
   repository: philiplehmann/maildev
   # -- Defaults to the chart's appVersion.
-  tag: ""
+  tag: "@sha256:81e25a8bd630dd2bee702650d3758719b331caf924af5bd9d7a552897a24f8d9"
   # -- Pin by digest (sha256:…); takes precedence over tag.
   digest: ""
   pullPolicy: IfNotPresent
@@ -153,4 +153,4 @@ topologySpreadConstraints: []
 
 # Image of the `helm test` pod.
 test:
-  image: busybox:1.37.0
+  image: busybox:1.37.0@sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec

@@ -7,7 +7,7 @@ image:
   registry: docker.io
   repository: philiplehmann/nx-cache-server
   # -- Defaults to the chart's appVersion.
-  tag: ""
+  tag: "@sha256:53b09f2cf200b6e16424f668ce891cec607c343f5fd69ad871ef9cf396739337"
   # -- Pin by digest (sha256:…); takes precedence over tag.
   digest: ""
   pullPolicy: IfNotPresent
@@ -148,7 +148,7 @@ topologySpreadConstraints: []
 
 # Image of the `helm test` pod.
 test:
-  image: busybox:1.37.0
+  image: busybox:1.37.0@sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec
 
 # -- config.yaml of the server, mounted at /nx-cache-server/config.yaml. `port` is always set to the
 # container port. Reference secrets with *Env keys (accessTokenEnv, accessKeyIdEnv, …) and put the

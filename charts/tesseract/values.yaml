@@ -7,7 +7,7 @@ image:
   registry: docker.io
   repository: philiplehmann/tesseract
   # -- Defaults to the chart's appVersion.
-  tag: ""
+  tag: "@sha256:5c4cb469a45230d4841c50d115b96fc77f047600b697b8fefc60162a90995f77"
   # -- Pin by digest (sha256:…); takes precedence over tag.
   digest: ""
   pullPolicy: IfNotPresent
@@ -149,4 +149,4 @@ topologySpreadConstraints: []
 
 # Image of the `helm test` pod.
 test:
-  image: busybox:1.37.0
+  image: busybox:1.37.0@sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec
