@@ -7,7 +7,7 @@ image:
   registry: docker.io
   repository: philiplehmann/poppler-server
   # -- Defaults to the chart's appVersion.
-  tag: ""
+  tag: "@sha256:85ec8d28c098eef8a6993872d4a64ffa26325eae1714388f6a7e237ec8ae3ec6"
   # -- Pin by digest (sha256:…); takes precedence over tag.
   digest: ""
   pullPolicy: IfNotPresent
@@ -149,4 +149,4 @@ topologySpreadConstraints: []
 
 # Image of the `helm test` pod.
 test:
-  image: busybox:1.37.0
+  image: busybox:1.37.0@sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec

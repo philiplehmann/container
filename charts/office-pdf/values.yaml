@@ -7,7 +7,7 @@ image:
   registry: docker.io
   repository: philiplehmann/office-pdf
   # -- Defaults to the chart's appVersion.
-  tag: ""
+  tag: "@sha256:8d67df75386fb4db14102ec766d141e58447765aa1219d43d3a89c48ae175252"
   # -- Pin by digest (sha256:…); takes precedence over tag.
   digest: ""
   pullPolicy: IfNotPresent
@@ -158,4 +158,4 @@ topologySpreadConstraints: []
 
 # Image of the `helm test` pod.
 test:
-  image: busybox:1.37.0
+  image: busybox:1.37.0@sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec
