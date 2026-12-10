@@ -35,6 +35,7 @@ helm install office-pdf philiplehmann/office-pdf</pre><button class="copy" type=
     <div class="actions">
       <a class="btn primary" href="#install">Install</a>
       <a class="btn" href="#charts">All charts</a>
+      <a class="btn" href="#versions">Versions</a>
       <a class="btn" href="#values">Common values</a>
       <a class="btn" href="../charts/index.yaml">index.yaml</a>
     </div>
@@ -107,7 +108,24 @@ kubectl --namespace documents port-forward svc/office-pdf 3000</pre><button clas
 helm upgrade office-pdf philiplehmann/office-pdf --namespace documents -f values.yaml</pre><button class="copy" type="button">Copy</button></div>
       </li>
     </ol>
+    <h3>From the OCI registry</h3>
+    <p>The same charts are on GitHub's container registry, no <code>helm repo add</code> needed:</p>
+    <div class="code"><pre>helm install office-pdf oci://ghcr.io/philiplehmann/charts/office-pdf
+helm show values oci://ghcr.io/philiplehmann/charts/office-pdf</pre><button class="copy" type="button">Copy</button></div>
     <p class="muted">Inside the cluster the service is reachable as <code>&lt;release&gt;.&lt;namespace&gt;.svc:&lt;port&gt;</code> (the release name is used alone when it contains the chart name, otherwise <code>&lt;release&gt;-&lt;chart&gt;</code>). <code>helm install</code> prints the address and a port-forward command.</p>
+  </div>
+</section>
+
+<section id="versions">
+  <div class="wrap">
+    <h2>Versions and updates</h2>
+    <ul>
+      <li>A chart's <code>appVersion</code> is the image version it deploys. When a new image version is built and pushed, the chart is republished with it.</li>
+      <li>Every change, to the chart or to its image version, is a new patch version of the chart. Unchanged charts keep their version.</li>
+      <li>All published versions stay in the repository and the OCI registry, so <code>--version</code> pins, Argo CD and Flux keep working: <code>helm search repo philiplehmann/office-pdf --versions</code>.</li>
+    </ul>
+    <div class="code"><pre>helm repo update
+helm upgrade office-pdf philiplehmann/office-pdf --reuse-values</pre><button class="copy" type="button">Copy</button></div>
   </div>
 </section>
 

@@ -13,6 +13,18 @@ helm install unoserver philiplehmann/unoserver
 helm test unoserver
 ```
 
+Or from the OCI registry, without adding a repository:
+
+```bash
+helm install unoserver oci://ghcr.io/philiplehmann/charts/unoserver
+```
+
+## Versions
+
+`appVersion` is the image version the chart deploys. A new patch version of the chart is published
+whenever the chart or its image version changes, and every published version stays available
+(`helm search repo philiplehmann/unoserver --versions`), so `--version` pins are safe.
+
 ## Ports
 
 | Name | Port | Description |

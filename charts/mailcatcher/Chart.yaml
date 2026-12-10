@@ -2,8 +2,9 @@ apiVersion: v2
 name: mailcatcher
 description: "MailCatcher: development SMTP server that catches outgoing mail and shows it in a web interface."
 type: application
-# Chart version, bump on every chart change. appVersion is replaced with the image version from
-# apps/mailcatcher when the chart is packaged (charts/package.ts).
+# Minimum chart version: charts/package.ts publishes the next patch version whenever the chart or
+# its image version changes. Bump major or minor here by hand. appVersion is replaced with the image
+# version from apps/mailcatcher when the chart is packaged.
 version: 0.1.0
 appVersion: "0.11.0"
 home: https://philiplehmann.github.io/container/helm/#mailcatcher

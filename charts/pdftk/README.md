@@ -13,6 +13,18 @@ helm install pdftk philiplehmann/pdftk
 helm test pdftk
 ```
 
+Or from the OCI registry, without adding a repository:
+
+```bash
+helm install pdftk oci://ghcr.io/philiplehmann/charts/pdftk
+```
+
+## Versions
+
+`appVersion` is the image version the chart deploys. A new patch version of the chart is published
+whenever the chart or its image version changes, and every published version stays available
+(`helm search repo philiplehmann/pdftk --versions`), so `--version` pins are safe.
+
 ## Ports
 
 | Name | Port | Description |

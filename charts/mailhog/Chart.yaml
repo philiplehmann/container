@@ -2,8 +2,9 @@ apiVersion: v2
 name: mailhog
 description: "MailHog: development SMTP server with a web interface and an HTTP API for tests."
 type: application
-# Chart version, bump on every chart change. appVersion is replaced with the image version from
-# apps/mailhog when the chart is packaged (charts/package.ts).
+# Minimum chart version: charts/package.ts publishes the next patch version whenever the chart or
+# its image version changes. Bump major or minor here by hand. appVersion is replaced with the image
+# version from apps/mailhog when the chart is packaged.
 version: 0.1.0
 appVersion: "1.0.1"
 home: https://philiplehmann.github.io/container/helm/#mailhog

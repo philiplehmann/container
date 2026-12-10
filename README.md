@@ -13,7 +13,15 @@ helm repo add philiplehmann https://philiplehmann.github.io/container/charts
 helm install office-pdf philiplehmann/office-pdf
 ```
 
-The charts share their templates through the `container-common` library chart. `bun nx run charts:helm-lint` lints them, `bun nx run charts:helm-package` packages them into `dist/charts` with each chart's `appVersion` set to its image version (from `apps/<app>/.env.docker`). Bump a chart's `version` in its `Chart.yaml` when you change the chart.
+The same charts are pushed to `oci://ghcr.io/philiplehmann/charts/<chart>` (`helm install office-pdf oci://ghcr.io/philiplehmann/charts/office-pdf`).
+
+The charts share their templates through the `container-common` library chart. `bun nx run charts:helm-lint` lints them. `bun nx run charts:helm-package` downloads the published repository and packages the charts into `dist/charts`:
+
+- `appVersion` is each chart's image version (from `apps/<app>/.env.docker`), so Renovate bumps reach the charts.
+- A chart whose content or image version differs from its latest published version gets the next patch version; unchanged charts are not republished. The `version` in `Chart.yaml` is the minimum, bump major or minor there by hand.
+- Every published version is kept in the index. New versions are listed in `dist/charts-new.txt` and pushed with `bun nx run charts:helm-push`.
+
+The Pages workflow runs this after CI on `main` has pushed the images, then pushes the new versions to ghcr.io and deploys the site.
 
 ## Wrapper Apps
 
