@@ -29,6 +29,18 @@ services:
     container_name: nx-cache-server
 ```
 
+## Install with Helm
+
+```bash
+helm repo add philiplehmann https://philiplehmann.github.io/container/charts
+helm repo update
+helm install nx-cache philiplehmann/nx-cache-server -f values.yaml
+```
+
+Write `config` and the token Secret into `values.yaml` as shown in the chart README.
+
+Values, probes and examples: [nx-cache-server chart README](../../charts/nx-cache-server/README.md) · all charts: https://philiplehmann.github.io/container/helm/
+
 ## Usage
 
 1. Start the server (see Quick Start).

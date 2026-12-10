@@ -16,6 +16,7 @@
     <a class="link active" href="./">Office &amp; PDF</a>
     <a class="link hide-sm" href="../nx-cache-server/">Nx cache</a>
     <a class="link hide-sm" href="../mail/">Dev mail</a>
+    <a class="link hide-sm" href="../helm/">Helm</a>
     <a class="link" href="https://github.com/philiplehmann/container">GitHub</a>
   </div>
 </nav>
@@ -123,6 +124,12 @@ curl --data-binary @report.pdf http://localhost:3000/v1/pdf-to-text
 curl --data-binary @scan.png http://localhost:3000/v1/image-to-text</pre><button class="copy" type="button">Copy</button></div>
       </li>
     </ol>
+
+    <h3>In Kubernetes with Helm</h3>
+    <div class="code"><pre class="nowrap">helm repo add philiplehmann https://philiplehmann.github.io/container/charts
+helm repo update
+helm install office-pdf philiplehmann/office-pdf</pre><button class="copy" type="button">Copy</button></div>
+    <p class="muted">The unoserver, pdftk, poppler-server, puppeteer and tesseract images have charts of the same name. Values, probes and examples: <a href="https://github.com/philiplehmann/container/blob/main/charts/office-pdf/README.md">office-pdf chart README</a> · <a href="../helm/">all Helm charts</a>.</p>
 
     <h3>Moving from the unoserver, poppler, pdftk and tesseract images</h3>
     <div class="table-scroll">

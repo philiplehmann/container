@@ -16,6 +16,7 @@
     <a class="link hide-sm" href="office-pdf/">Office &amp; PDF</a>
     <a class="link hide-sm" href="nx-cache-server/">Nx cache</a>
     <a class="link hide-sm" href="mail/">Dev mail</a>
+    <a class="link hide-sm" href="helm/">Helm</a>
     <a class="link" href="https://github.com/philiplehmann/container">GitHub</a>
   </div>
 </nav>
@@ -148,6 +149,22 @@ curl --data-binary @report.docx -o report.pdf http://localhost:3000/v1/convert</
     </div>
     <div class="actions" style="margin-top: 20px">
       <a class="btn" href="mail/">Compare the mail images</a>
+    </div>
+  </div>
+</section>
+
+<section id="helm" class="teaser">
+  <div class="wrap">
+    <div class="eyebrow">Kubernetes · Helm</div>
+    <h2>A Helm chart for every image.</h2>
+    <p class="muted">
+      Install any of the images into Kubernetes from the chart repository on this site, with health probes, non-root security
+      contexts and optional Ingress, autoscaling and disruption budgets.
+    </p>
+    <div class="code"><pre>helm repo add philiplehmann https://philiplehmann.github.io/container/charts
+helm install office-pdf philiplehmann/office-pdf</pre><button class="copy" type="button">Copy</button></div>
+    <div class="actions">
+      <a class="btn primary" href="helm/">Helm charts</a>
     </div>
   </div>
 </section>

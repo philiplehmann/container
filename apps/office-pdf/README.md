@@ -26,6 +26,16 @@ library linked in is MNN (C++, statically), for OCR; the OCR models load on the 
 > The ArtCraft engines are alpha software. Layout fidelity is good for typical documents but not on
 > par with LibreOffice yet; use `strict=true` to refuse output with missing glyphs or pictures.
 
+## Install with Helm
+
+```bash
+helm repo add philiplehmann https://philiplehmann.github.io/container/charts
+helm repo update
+helm install office-pdf philiplehmann/office-pdf
+```
+
+Values, probes and examples: [office-pdf chart README](../../charts/office-pdf/README.md) · all charts: https://philiplehmann.github.io/container/helm/
+
 ## API
 
 The API is versioned by path: everything is under `/v1`. A breaking change gets a new prefix (`/v2`)

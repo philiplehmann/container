@@ -1,0 +1,26 @@
+apiVersion: v2
+name: poppler-server
+description: "poppler-server: REST API for poppler (PDF to text and PDF to HTML)."
+type: application
+# Minimum chart version: charts/package.ts publishes the next patch version whenever the chart or
+# its image version changes. Bump major or minor here by hand. appVersion is replaced with the image
+# version from apps/poppler when the chart is packaged.
+version: 0.1.0
+appVersion: "25.03.0"
+home: https://philiplehmann.github.io/container/helm/#poppler-server
+icon: https://philiplehmann.github.io/container/assets/icon.svg
+sources:
+  - https://github.com/philiplehmann/container/tree/main/apps/poppler
+  - https://github.com/philiplehmann/container/tree/main/charts/poppler-server
+keywords:
+  - pdf
+  - poppler
+  - pdftotext
+  - pdftohtml
+maintainers:
+  - name: philiplehmann
+    url: https://github.com/philiplehmann
+dependencies:
+  - name: container-common
+    version: 0.1.0
+    repository: file://../container-common

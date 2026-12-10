@@ -1,0 +1,11 @@
+apiVersion: v2
+name: container-common
+description: Shared templates for the philiplehmann/container charts (Deployment, Service, Ingress, HPA, PDB, ServiceAccount).
+type: library
+version: 0.1.0
+home: https://philiplehmann.github.io/container/helm/
+sources:
+  - https://github.com/philiplehmann/container
+maintainers:
+  - name: philiplehmann
+    url: https://github.com/philiplehmann

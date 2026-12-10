@@ -31,6 +31,16 @@ services:
     container_name: mailcatcher-server
 ```
 
+## Install with Helm
+
+```bash
+helm repo add philiplehmann https://philiplehmann.github.io/container/charts
+helm repo update
+helm install mail philiplehmann/mailcatcher
+```
+
+Values, probes and examples: [mailcatcher chart README](../../charts/mailcatcher/README.md) · all charts: https://philiplehmann.github.io/container/helm/
+
 ## Configuration
 
 ### Ports

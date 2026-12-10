@@ -1,0 +1,12 @@
+{{- if not .Values.existingConfigMap }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "container.fullname" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "container.labels" . | nindent 4 }}
+data:
+  config.yaml: |
+    {{- include "nx-cache-server.config" . | nindent 4 }}
+{{- end }}

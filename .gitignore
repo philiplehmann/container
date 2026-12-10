@@ -55,3 +55,6 @@ chromium-data
 
 # rust
 target
+
+# Helm: vendored chart dependencies (helm dependency build)
+charts/*/charts/

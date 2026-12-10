@@ -1,0 +1,28 @@
+{
+  "name": "charts",
+  "$schema": "../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "charts",
+  "tags": [],
+  "targets": {
+    "helm-lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "for chart in charts/*/; do [ -f \"$chart/Chart.yaml\" ] || continue; grep -q '^type: library' \"$chart/Chart.yaml\" && continue; helm dependency build --skip-refresh \"$chart\" && helm lint --strict \"$chart\" || exit 1; done"
+      }
+    },
+    "helm-package": {
+      "executor": "nx:run-commands",
+      "outputs": ["{workspaceRoot}/dist/charts", "{workspaceRoot}/dist/charts-new.txt"],
+      "options": {
+        "command": "bun charts/package.ts --out dist/charts --repo-url https://philiplehmann.github.io/container/charts"
+      }
+    },
+    "helm-push": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "if [ ! -s dist/charts-new.txt ]; then echo \"no new chart versions\"; exit 0; fi; while read -r chart; do helm push \"$chart\" \"${HELM_OCI_REPOSITORY:-oci://ghcr.io/philiplehmann/charts}\" || exit 1; done < dist/charts-new.txt"
+      }
+    }
+  }
+}
