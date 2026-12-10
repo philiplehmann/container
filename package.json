@@ -20,7 +20,7 @@
     "dotenv": "18.0.10",
     "esbuild": "0.28.2",
     "knip": "6.55.0",
-    "nodemailer": "10.6.5",
+    "nodemailer": "10.6.6",
     "nx": "24.1.1",
     "playwright": "1.65.2",
     "testcontainers": "12.2.2",
