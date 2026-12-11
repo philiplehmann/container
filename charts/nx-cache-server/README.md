@@ -35,12 +35,16 @@ Health checks: `/health` (startup and liveness), `/health` (readiness).
 
 ## Environment
 
-Set with `env` (name: value); the image defaults are:
+Everything is set in the configuration file; region and S3 timeout are per bucket (`region`,
+`timeout` in seconds, default `30`). Besides the variables the config names (`…Env`), the server reads:
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `AWS_REGION` | `auto-discovery` | AWS region, unless the bucket sets `region` |
-| `S3_TIMEOUT` | `30` | S3 operation timeout in seconds |
+| `DEBUG` | `false` | Debug logging (or `debug: true` in the config) |
+| `SSL_CERT_FILE` | - | CA bundle for the S3 endpoint, unless a bucket sets `tlsCaFile` |
+| `NX_CACHE_SERVER_INSECURE_TLS` | - | Skip TLS verification for S3, unless a bucket sets `insecureTls` |
+
+Set them with `env` (name: value).
 
 ## Configuration file
 
@@ -49,6 +53,10 @@ The chart renders `config` into a ConfigMap mounted at `/nx-cache-server/config.
 (`accessTokenEnv`, `accessKeyIdEnv`, `secretAccessKeyEnv`) and provide the values with `secretEnv`
 or `existingSecret`.
 
+Every bucket needs `endpointUrl` and a static access key, also on AWS. The server does not use the
+AWS credential chain, so IAM roles for service accounts (IRSA), EKS Pod Identity or instance
+profiles do not work: create an access key for the bucket and put it into the Secret.
+
 ```yaml
 # values.yaml
 config:
@@ -56,16 +64,27 @@ config:
     - name: production
       bucketName: my-nx-cache
       region: eu-central-1
+      endpointUrl: https://s3.eu-central-1.amazonaws.com
+      accessKeyIdEnv: AWS_ACCESS_KEY_ID
+      secretAccessKeyEnv: AWS_SECRET_ACCESS_KEY
+      timeout: 30
   serviceAccessTokens:
     - name: ci
       bucket: production
       prefix: /ci
       accessTokenEnv: CI_ACCESS_TOKEN
-existingSecret: nx-cache-tokens # kubectl create secret generic nx-cache-tokens --from-literal=CI_ACCESS_TOKEN=…
+existingSecret: nx-cache-secrets
 ```
 
-On EKS, use IAM roles for service accounts instead of keys:
-`serviceAccount.annotations."eks.amazonaws.com/role-arn"`.
+```bash
+kubectl create secret generic nx-cache-secrets \
+  --from-literal=CI_ACCESS_TOKEN=… \
+  --from-literal=AWS_ACCESS_KEY_ID=… \
+  --from-literal=AWS_SECRET_ACCESS_KEY=…
+```
+
+For MinIO, Garage and other S3-compatible storage, set `endpointUrl` to their URL and
+`forcePathStyle: true`.
 
 ## Values
 

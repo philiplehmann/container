@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>nx-cache-server – self-hosted Nx remote cache on S3 · philiplehmann/container</title>
-<meta name="description" content="nx-cache-server is a self-hosted Nx remote cache: a 33 MB Docker image that stores task results in your own S3 or S3-compatible bucket, with bearer tokens scoped by bucket and prefix.">
+<meta name="description" content="nx-cache-server is a self-hosted Nx remote cache: a 14 MB Docker image that stores task results in your own S3 or S3-compatible bucket, with bearer tokens scoped by bucket and prefix.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f5bea'/%3E%3Cpath d='M10 7h9l5 5v13H10z' fill='none' stroke='white' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M19 7v5h5' fill='none' stroke='white' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../assets/site.css">
 </head>
@@ -31,6 +31,7 @@
     </p>
     <div class="actions">
       <a class="btn primary" href="#quick-start">Run it</a>
+      <a class="btn" href="#helm">Install with Helm</a>
       <a class="btn" href="https://github.com/philiplehmann/container/tree/main/apps/nx-cache-server#readme">Server documentation</a>
       <a class="btn" href="https://hub.docker.com/r/philiplehmann/nx-cache-server">Docker Hub</a>
     </div>
@@ -38,8 +39,8 @@
     <div class="stats">
       <div class="stat">
         <div class="label">Image download</div>
-        <div class="value">33 MB</div>
-        <div class="cmp">a single Rust binary on Debian slim</div>
+        <div class="value">14 MB</div>
+        <div class="cmp">a single Rust binary on distroless</div>
       </div>
       <div class="stat">
         <div class="label">Storage</div>
@@ -78,11 +79,19 @@
       </div>
       <div class="card">
         <h3>Server-side encryption</h3>
-        <p>Per bucket SSE-S3, SSE-KMS or SSE-C.</p>
+        <p>Per bucket SSE-S3, SSE-KMS or SSE-C, and a custom CA or skipped verification for self-hosted endpoints. See <a href="#configuration">configuration</a>.</p>
       </div>
       <div class="card">
         <h3>Container-ready</h3>
         <p><code>linux/amd64</code> and <code>linux/arm64</code>, runs as a non-root user, health check on <code>GET /health</code>.</p>
+      </div>
+      <div class="card">
+        <h3>Nx API compliant</h3>
+        <p>Implements the Nx <a href="https://nx.dev/recipes/running-tasks/self-hosted-caching#build-your-own-caching-server">custom remote cache OpenAPI specification</a>. Bearer tokens are compared in constant time.</p>
+      </div>
+      <div class="card">
+        <h3>Light and private</h3>
+        <p>Written in Rust on Axum, streams artifacts straight to S3 and uses less than 4 MB of RAM in regular operation. No telemetry.</p>
       </div>
     </div>
   </div>
@@ -100,26 +109,34 @@ buckets:
   - name: production
     bucketName: my-nx-cache
     region: eu-central-1
+    endpointUrl: https://s3.eu-central-1.amazonaws.com
+    accessKeyIdEnv: AWS_ACCESS_KEY_ID
+    secretAccessKeyEnv: AWS_SECRET_ACCESS_KEY
 
 serviceAccessTokens:
   - name: ci
     bucket: production
     prefix: /ci
     accessTokenEnv: CI_ACCESS_TOKEN</pre><button class="copy" type="button">Copy</button></div>
-        <p class="muted">AWS credentials come from the usual sources (environment, config files, IAM role) unless the bucket sets <code>accessKeyId</code>/<code>accessKeyIdEnv</code> and <code>secretAccessKey</code>/<code>secretAccessKeyEnv</code>.</p>
+        <p class="muted">Every bucket needs an <code>endpointUrl</code> and an access key: <code>accessKeyId</code>/<code>accessKeyIdEnv</code> and <code>secretAccessKey</code>/<code>secretAccessKeyEnv</code>. For MinIO, Garage and other S3-compatible storage, point <code>endpointUrl</code> at it and set <code>forcePathStyle: true</code>.</p>
       </li>
       <li>
         <p>Start the container with the file mounted at <code>/nx-cache-server/config.yaml</code>:</p>
         <div class="code"><pre>docker run --rm -p 3000:3000 \
   -v ./config.yaml:/nx-cache-server/config.yaml:ro \
   -e CI_ACCESS_TOKEN=change-me \
+  -e AWS_ACCESS_KEY_ID=… -e AWS_SECRET_ACCESS_KEY=… \
   philiplehmann/nx-cache-server</pre><button class="copy" type="button">Copy</button></div>
+      </li>
+      <li>
+        <p>Check it is up; it answers <code>OK</code>:</p>
+        <div class="code"><pre>curl http://localhost:3000/health</pre><button class="copy" type="button">Copy</button></div>
       </li>
       <li>
         <p>Point Nx at it, in CI or locally:</p>
         <div class="code"><pre>export NX_SELF_HOSTED_REMOTE_CACHE_SERVER=http://localhost:3000
 export NX_SELF_HOSTED_REMOTE_CACHE_ACCESS_TOKEN=change-me</pre><button class="copy" type="button">Copy</button></div>
-        <p class="muted">See the Nx guide on <a href="https://nx.dev/recipes/running-tasks/self-hosted-caching">self-hosted caching</a> for the client side.</p>
+        <p class="muted">Behind HTTPS with a self-signed certificate, development setups can add <code>NODE_TLS_REJECT_UNAUTHORIZED=0</code> on the Nx side. See the Nx guide on <a href="https://nx.dev/recipes/running-tasks/self-hosted-caching">self-hosted caching</a> for the client side.</p>
       </li>
     </ol>
 
@@ -166,15 +183,138 @@ serviceAccessTokens:
     bucket: garage
     prefix: /ci
     accessTokenEnv: CI_ACCESS_TOKEN</pre><button class="copy" type="button">Copy</button></div>
-    <p class="muted">Garage creates the access key and the <code>nx-cache</code> bucket on first start. Take <code>garage.toml</code> and the complete setup from the <a href="https://github.com/philiplehmann/container/tree/main/apps/nx-cache-server/examples">examples</a>; generate your own keys (<code>GK</code> + 24 hex characters, 64 hex characters secret). All options, including server-side encryption, TLS and TOML configuration, are in the <a href="https://github.com/philiplehmann/container/tree/main/apps/nx-cache-server#readme">nx-cache-server README</a>.</p>
+    <p class="muted">Garage creates the access key and the <code>nx-cache</code> bucket on first start. Take <code>garage.toml</code> and the complete setup from the <a href="https://github.com/philiplehmann/container/tree/main/apps/nx-cache-server/examples">examples</a>; generate your own keys (<code>GK</code> + 24 hex characters, 64 hex characters secret). TLS, encryption and TOML: see <a href="#configuration">configuration</a>.</p>
+  </div>
+</section>
 
-    <h3>In Kubernetes with Helm</h3>
-    <div class="code"><pre class="nowrap">helm repo add philiplehmann https://philiplehmann.github.io/container/charts
-helm repo update
-helm install nx-cache philiplehmann/nx-cache-server \
-  --set-json 'config={"buckets":[{"name":"production","bucketName":"my-nx-cache","region":"eu-central-1"}],"serviceAccessTokens":[{"name":"ci","bucket":"production","prefix":"/ci","accessTokenEnv":"CI_ACCESS_TOKEN"}]}' \
-  --set secretEnv.CI_ACCESS_TOKEN=change-me</pre><button class="copy" type="button">Copy</button></div>
-    <p class="muted">The chart renders <code>config</code> into the mounted <code>config.yaml</code> and keeps tokens and S3 keys in a Secret (<code>secretEnv</code> or <code>existingSecret</code>). A values file, IAM roles on EKS and MinIO: <a href="https://github.com/philiplehmann/container/blob/main/charts/nx-cache-server/README.md">nx-cache-server chart README</a> · <a href="../helm/#examples">Helm examples</a>.</p>
+<section id="helm">
+  <div class="wrap">
+    <h2>Install with Helm</h2>
+    <p>The <a href="../helm/#nx-cache-server"><code>nx-cache-server</code> chart</a> renders <code>config</code> into a ConfigMap mounted at <code>/nx-cache-server/config.yaml</code> and takes the tokens and S3 keys from a Secret, so the ConfigMap holds no secrets.</p>
+    <ol>
+      <li>
+        <p>Add the chart repository:</p>
+        <div class="code"><pre>helm repo add philiplehmann https://philiplehmann.github.io/container/charts
+helm repo update</pre><button class="copy" type="button">Copy</button></div>
+      </li>
+      <li>
+        <p>Create the Secret with the token and the S3 key:</p>
+        <div class="code"><pre class="nowrap">kubectl create namespace nx-cache
+kubectl --namespace nx-cache create secret generic nx-cache-secrets \
+  --from-literal=CI_ACCESS_TOKEN=change-me \
+  --from-literal=AWS_ACCESS_KEY_ID=… \
+  --from-literal=AWS_SECRET_ACCESS_KEY=…</pre><button class="copy" type="button">Copy</button></div>
+      </li>
+      <li>
+        <p>Write a <code>values.yaml</code> that references the Secret's keys by name:</p>
+        <div class="code"><pre class="nowrap">config:
+  buckets:
+    - name: production
+      bucketName: my-nx-cache
+      region: eu-central-1
+      endpointUrl: https://s3.eu-central-1.amazonaws.com
+      accessKeyIdEnv: AWS_ACCESS_KEY_ID
+      secretAccessKeyEnv: AWS_SECRET_ACCESS_KEY
+  serviceAccessTokens:
+    - name: ci
+      bucket: production
+      prefix: /ci
+      accessTokenEnv: CI_ACCESS_TOKEN
+existingSecret: nx-cache-secrets</pre><button class="copy" type="button">Copy</button></div>
+        <p class="muted">Or let the chart create the Secret: <code>--set secretEnv.CI_ACCESS_TOKEN=…</code> instead of <code>existingSecret</code>.</p>
+      </li>
+      <li>
+        <p>Install, test and reach it:</p>
+        <div class="code"><pre class="nowrap">helm install nx-cache-server philiplehmann/nx-cache-server \
+  --namespace nx-cache -f values.yaml
+helm test nx-cache-server --namespace nx-cache
+kubectl --namespace nx-cache port-forward svc/nx-cache-server 3000</pre><button class="copy" type="button">Copy</button></div>
+        <p class="muted">In the cluster, Nx reaches it at <code>http://nx-cache-server.nx-cache.svc:3000</code>. Upgrade later with <code>helm repo update</code> and <code>helm upgrade nx-cache-server philiplehmann/nx-cache-server --namespace nx-cache -f values.yaml</code>.</p>
+      </li>
+    </ol>
+    <p>The chart is also on GitHub's container registry, no <code>helm repo add</code> needed:</p>
+    <div class="code"><pre>helm install nx-cache-server oci://ghcr.io/philiplehmann/charts/nx-cache-server \
+  --namespace nx-cache -f values.yaml</pre><button class="copy" type="button">Copy</button></div>
+    <p class="muted">All values, probes and versions: <a href="../helm/#nx-cache-server">Helm charts page</a> · <a href="../helm/#install">installing, upgrading and OCI</a> · <a href="https://github.com/philiplehmann/container/blob/main/charts/nx-cache-server/README.md">nx-cache-server chart README</a>.</p>
+  </div>
+</section>
+
+<section id="configuration">
+  <div class="wrap">
+    <h2>Configuration</h2>
+    <p>The server reads one YAML or TOML file (<code>--config</code>, or <code>CONFIG_FILE</code>; the image uses <code>/nx-cache-server/config.yaml</code>). Every secret has an <code>…Env</code> variant that names the environment variable to read it from.</p>
+
+    <h3>TOML</h3>
+    <p>The same settings in snake_case keys (<code>bucket_name</code>, <code>access_token_env</code>, <code>service_access_tokens</code>, …):</p>
+    <div class="code"><pre class="nowrap">port = 3000
+
+[[buckets]]
+name = "production"
+bucket_name = "my-nx-cache"
+region = "eu-central-1"
+endpoint_url = "https://s3.eu-central-1.amazonaws.com"
+access_key_id_env = "AWS_ACCESS_KEY_ID"
+secret_access_key_env = "AWS_SECRET_ACCESS_KEY"
+
+[[service_access_tokens]]
+name = "ci"
+bucket = "production"
+prefix = "/ci"
+access_token_env = "CI_ACCESS_TOKEN"</pre><button class="copy" type="button">Copy</button></div>
+
+    <h3>TLS to the S3 endpoint</h3>
+    <div class="table-scroll">
+    <table class="kv">
+      <thead><tr><th>Setting</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>SSL_CERT_FILE</code></td><td>Absolute path to a PEM CA bundle trusted for S3, e.g. a self-hosted MinIO with a private CA.</td></tr>
+        <tr><td><code>NX_CACHE_SERVER_INSECURE_TLS</code></td><td><code>1</code>/<code>true</code>/<code>yes</code>/<code>y</code> skips certificate verification, <code>0</code>/<code>false</code>/<code>no</code>/<code>n</code> enforces it. Development only.</td></tr>
+        <tr><td><code>tlsCaFile</code>, <code>tlsCaFileEnv</code>, <code>insecureTls</code>, <code>insecureTlsEnv</code></td><td>The same per bucket; a bucket's own setting wins over the environment variables.</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>Server-side encryption</h3>
+    <ul>
+      <li><code>sseS3</code>: AES256, keys managed by the storage.</li>
+      <li><code>sseKms</code>: KMS key; needs <code>kmsKeyId</code> or <code>kmsKeyIdEnv</code>, optional <code>kmsContext</code>/<code>kmsContextEnv</code> (a map or a JSON object string).</li>
+      <li><code>sseC</code>: your own key; needs <code>customerKeyBase64</code> or <code>customerKeyBase64Env</code> (32 bytes, base64). Requires HTTPS, and reads need the same key. Keep the key in a secret, never in the config file.</li>
+    </ul>
+    <div class="code"><pre class="nowrap">buckets:
+  - name: production
+    bucketName: my-nx-cache
+    region: eu-central-1
+    endpointUrl: https://s3.eu-central-1.amazonaws.com
+    accessKeyIdEnv: AWS_ACCESS_KEY_ID
+    secretAccessKeyEnv: AWS_SECRET_ACCESS_KEY
+    sse:
+      type: sseKms
+      kmsKeyId: arn:aws:kms:eu-central-1:123456789012:key/abcd-efgh
+      kmsContext:
+        project: nx-cache</pre><button class="copy" type="button">Copy</button></div>
+    <p class="muted">In TOML: <code>sse = { type = "sse_kms", kms_key_id = "…" }</code>; the types are <code>sse_s3</code>, <code>sse_kms</code> and <code>sse_c</code>.</p>
+    <p>Storage backends covered by the integration tests:</p>
+    <div class="table-scroll">
+    <table class="kv">
+      <thead><tr><th>Backend</th><th>SSE-S3</th><th>SSE-KMS</th><th>SSE-C</th></tr></thead>
+      <tbody>
+        <tr><td>MinIO</td><td>✅</td><td>✅</td><td>✅</td></tr>
+        <tr><td>SeaweedFS</td><td>✅</td><td>❌</td><td>✅</td></tr>
+        <tr><td>Garage</td><td>✅</td><td>❌</td><td>❌</td></tr>
+        <tr><td>RustFS</td><td>❌</td><td>not tested</td><td>✅</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="muted">RustFS SSE-KMS is untested because the test container has no KMS key configured. SSE-KMS generally depends on how the backend is set up.</p>
+
+    <h3>Example files</h3>
+    <ul>
+      <li><a href="https://github.com/philiplehmann/container/tree/main/apps/nx-cache-server/examples/config.minimal.yaml"><code>config.minimal.yaml</code></a>: the smallest setup.</li>
+      <li><a href="https://github.com/philiplehmann/container/tree/main/apps/nx-cache-server/examples/config.example.yaml"><code>config.example.yaml</code></a> and <a href="https://github.com/philiplehmann/container/tree/main/apps/nx-cache-server/examples/config.example.toml"><code>config.example.toml</code></a>: every option.</li>
+      <li><a href="https://github.com/philiplehmann/container/tree/main/apps/nx-cache-server/examples/docker-compose.yaml"><code>docker-compose.yaml</code></a>: with a single-node Garage.</li>
+      <li><a href="https://github.com/philiplehmann/container/tree/main/apps/nx-cache-server/examples/kustomize.yaml"><code>kustomize.yaml</code></a>: plain Kubernetes manifests.</li>
+    </ul>
+    <p class="muted">Everything else is in the <a href="https://github.com/philiplehmann/container/tree/main/apps/nx-cache-server#readme">nx-cache-server README</a>.</p>
   </div>
 </section>
 

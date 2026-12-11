@@ -93,8 +93,9 @@ buckets:
   - name: default
     bucketName: my-nx-cache
     region: us-east-1
-    # endpointUrl: http://minio:9000   # for S3-compatible storage
-    # forcePathStyle: true
+    # Required, also for AWS S3
+    endpointUrl: https://s3.us-east-1.amazonaws.com
+    # forcePathStyle: true   # for MinIO, Garage and most S3-compatible storage
     accessKeyIdEnv: AWS_ACCESS_KEY_ID
     secretAccessKeyEnv: AWS_SECRET_ACCESS_KEY
 
@@ -121,6 +122,7 @@ port = 3000
 name = "default"
 bucket_name = "my-nx-cache"
 region = "us-east-1"
+endpoint_url = "https://s3.us-east-1.amazonaws.com"
 access_key_id_env = "AWS_ACCESS_KEY_ID"
 secret_access_key_env = "AWS_SECRET_ACCESS_KEY"
 

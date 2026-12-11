@@ -120,10 +120,12 @@ podDisruptionBudget:
   minAvailable: 1
   maxUnavailable: null
 
-# -- Environment variables (name: value). Values are rendered with tpl. Defaults of the image:
+# -- Environment variables (name: value). Values are rendered with tpl. Region and S3 timeout are
+# set per bucket in `config` (region, timeout). The server also reads:
 env: {}
-  # AWS_REGION: "auto-discovery"  # AWS region, unless the bucket sets region
-  # S3_TIMEOUT: "30"  # S3 operation timeout in seconds
+  # DEBUG: "true"  # debug logging
+  # SSL_CERT_FILE: /etc/ssl/custom/ca.pem  # CA bundle for the S3 endpoint
+  # NX_CACHE_SERVER_INSECURE_TLS: "true"  # skip TLS verification for S3 (development only)
 
 # -- Additional environment variables as EnvVar objects (valueFrom, …).
 extraEnv: []
@@ -152,16 +154,18 @@ test:
 
 # -- config.yaml of the server, mounted at /nx-cache-server/config.yaml. `port` is always set to the
 # container port. Reference secrets with *Env keys (accessTokenEnv, accessKeyIdEnv, …) and put the
-# values in secretEnv or existingSecret. All options: https://github.com/philiplehmann/container/tree/main/apps/nx-cache-server#readme
+# values in secretEnv or existingSecret. Every bucket needs endpointUrl and a static access key,
+# also on AWS (no IAM roles / IRSA). All options: https://github.com/philiplehmann/container/tree/main/apps/nx-cache-server#readme
 config:
   buckets:
     - name: production
       bucketName: my-nx-cache
       region: eu-central-1
-      # endpointUrl: http://minio:9000
-      # forcePathStyle: true
-      # accessKeyIdEnv: S3_ACCESS_KEY_ID
-      # secretAccessKeyEnv: S3_SECRET_ACCESS_KEY
+      endpointUrl: https://s3.eu-central-1.amazonaws.com
+      # forcePathStyle: true  # for MinIO, Garage and most S3-compatible storage
+      accessKeyIdEnv: AWS_ACCESS_KEY_ID
+      secretAccessKeyEnv: AWS_SECRET_ACCESS_KEY
+      # timeout: 30  # S3 operation timeout in seconds
   serviceAccessTokens:
     - name: ci
       bucket: production
@@ -176,5 +180,5 @@ existingConfigMap: ""
 secretEnv: {}
 
 # -- Name of an existing Secret whose keys are passed as environment variables, instead of or in
-# addition to secretEnv. Example keys: CI_ACCESS_TOKEN, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY.
+# addition to secretEnv. Example keys: CI_ACCESS_TOKEN, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY.
 existingSecret: ""

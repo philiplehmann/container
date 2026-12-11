@@ -7,7 +7,11 @@ buckets:
   - name: default
     bucketName: my-nx-cache-bucket
     region: us-west-2
-    forcePathStyle: false  # Set to true for MinIO
+    # Required, also for AWS S3. For MinIO, Garage etc. use their URL and forcePathStyle: true
+    endpointUrl: https://s3.us-west-2.amazonaws.com
+    forcePathStyle: false
+    accessKeyIdEnv: AWS_ACCESS_KEY_ID
+    secretAccessKeyEnv: AWS_SECRET_ACCESS_KEY
 
 serviceAccessTokens:
   - name: default

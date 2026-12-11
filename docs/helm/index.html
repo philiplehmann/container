@@ -150,18 +150,21 @@ config:
     - name: production
       bucketName: my-nx-cache
       region: eu-central-1
+      endpointUrl: https://s3.eu-central-1.amazonaws.com
+      accessKeyIdEnv: AWS_ACCESS_KEY_ID
+      secretAccessKeyEnv: AWS_SECRET_ACCESS_KEY
   serviceAccessTokens:
     - name: ci
       bucket: production
       prefix: /ci
       accessTokenEnv: CI_ACCESS_TOKEN
-existingSecret: nx-cache-tokens
-serviceAccount:
-  annotations:
-    eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/nx-cache</pre><button class="copy" type="button">Copy</button></div>
-    <div class="code"><pre class="nowrap">kubectl create secret generic nx-cache-tokens --from-literal=CI_ACCESS_TOKEN=change-me
-helm install nx-cache philiplehmann/nx-cache-server -f values.yaml</pre><button class="copy" type="button">Copy</button></div>
-    <p class="muted">For MinIO or another S3-compatible store set <code>endpointUrl</code>, <code>forcePathStyle: true</code> and <code>accessKeyIdEnv</code>/<code>secretAccessKeyEnv</code> on the bucket and put the keys into the same Secret.</p>
+existingSecret: nx-cache-secrets</pre><button class="copy" type="button">Copy</button></div>
+    <div class="code"><pre class="nowrap">kubectl create secret generic nx-cache-secrets \
+  --from-literal=CI_ACCESS_TOKEN=change-me \
+  --from-literal=AWS_ACCESS_KEY_ID=… \
+  --from-literal=AWS_SECRET_ACCESS_KEY=…
+helm install nx-cache-server philiplehmann/nx-cache-server -f values.yaml</pre><button class="copy" type="button">Copy</button></div>
+    <p class="muted">Every bucket needs <code>endpointUrl</code> and a static access key, also on AWS: IAM roles for service accounts are not supported. For MinIO, Garage or another S3-compatible store point <code>endpointUrl</code> at it and set <code>forcePathStyle: true</code>. More: <a href="../nx-cache-server/#helm">nx-cache-server install with Helm</a>.</p>
 
     <h3>Dev mail next to your app</h3>
     <div class="code"><pre class="nowrap">helm install mail philiplehmann/maildev

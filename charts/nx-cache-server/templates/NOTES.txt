@@ -19,8 +19,8 @@ Point Nx at the cache, with a token from serviceAccessTokens:
   export NX_SELF_HOSTED_REMOTE_CACHE_ACCESS_TOKEN=<token>
 {{- if and (not .Values.secretEnv) (not .Values.existingSecret) }}
 
-WARNING: neither secretEnv nor existingSecret is set. The tokens referenced by
-config.serviceAccessTokens[].accessTokenEnv must be provided, or the server will not start.
+WARNING: neither secretEnv nor existingSecret is set. The tokens and S3 keys the config references
+(accessTokenEnv, accessKeyIdEnv, secretAccessKeyEnv) must be provided, or the server will not start.
 {{- end }}
 
 Docs: https://philiplehmann.github.io/container/helm/#nx-cache-server
