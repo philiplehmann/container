@@ -3,41 +3,18 @@
 # Run the container with
 # `docker run -p 8080:8080 -e MAXMIND_ACCOUNT_ID=… -e MAXMIND_LICENSE_KEY=… -v atlas-db:/opt/atlas/db philiplehmann/atlas`.
 #
-# CI compiles the binary once per architecture on native runners (docker-build-test exports the
-# `binary` stage), and docker-push replaces that stage with the downloaded binaries
-# (`--build-context binary=dir/`, laid out as <dir>/<arch>/atlas), so the multi-platform
-# push does not compile Rust under QEMU. Without that context the `build` stage compiles it.
+# The binary is not compiled by this build: the `binary` build context (`--build-context
+# binary=dist/binary/atlas`, laid out as <dir>/<arch>/atlas) holds it, compiled by the
+# `binary-<arch>` targets (@riwi/docker:cargo) with cargo in a container of the `builder` stage, on
+# a host of that architecture and cached by Nx. docker-build-test, docker-push and docker-run depend
+# on those targets and pass the context.
 
-FROM rust:1.100.1-slim-trixie@sha256:391b75c3f92c9be38199a8c5b93a4e05394f1b33e288aac99f327706f918a578 AS build
+# Toolchain only, the image the `binary-<arch>` targets run `cargo build` in (same Debian, so the
+# same glibc, as the runtime image). Its version must match `rust` in the root mise.toml (checked by
+# the lint target).
+FROM rust:1.100.1-slim-trixie@sha256:391b75c3f92c9be38199a8c5b93a4e05394f1b33e288aac99f327706f918a578 AS builder
 
-ARG BUILDKIT_SBOM_SCAN_STAGE=true
-
-WORKDIR /build
-
-# Dependencies first, so source changes don't refetch them. The image's toolchain is used; its
-# version must match `rust` in the root mise.toml (checked by the lint target).
-COPY apps/atlas/Cargo.toml apps/atlas/Cargo.lock ./
-RUN --mount=type=cache,target=/usr/local/cargo/registry,sharing=locked \
-    --mount=type=cache,target=/usr/local/cargo/git,sharing=locked \
-    mkdir -p src && echo 'fn main() {}' > src/main.rs && touch src/lib.rs && \
-    cargo fetch --locked && \
-    rm -rf src
-
-COPY apps/atlas/src src
-ARG TARGETARCH
-RUN --mount=type=cache,target=/usr/local/cargo/registry,sharing=locked \
-    --mount=type=cache,target=/usr/local/cargo/git,sharing=locked \
-    --mount=type=cache,target=/build/target,sharing=locked \
-    cargo build --release --locked --offline --bin atlas && \
-    mkdir -p /out/$TARGETARCH && \
-    cp target/release/atlas /out/$TARGETARCH/atlas
-
-# Only the binary, at /<arch>/atlas; exported by docker-build-test, replaced by docker-push.
-FROM scratch AS binary
-COPY --from=build /out/ /
-
-# Distroless has no shell, so the database directory is prepared here. Runs on the build platform
-# and does not depend on the `build` stage, so docker-push with the binary context compiles nothing.
+# Distroless has no shell, so the database directory is prepared here. Runs on the build platform.
 FROM --platform=$BUILDPLATFORM rust:1.100.1-slim-trixie@sha256:391b75c3f92c9be38199a8c5b93a4e05394f1b33e288aac99f327706f918a578 AS db
 RUN mkdir -p /db
 
@@ -49,7 +26,7 @@ ARG TARGETARCH
 
 LABEL org.opencontainers.image.authors="me@philiplehmann.ch"
 
-# --chmod: artifact uploads drop the executable bit.
+# --chmod: independent of the file mode the binary has in the build context.
 COPY --from=binary --chmod=0755 /${TARGETARCH}/atlas /usr/local/bin/atlas
 COPY --from=db --chown=1000:1000 /db /opt/atlas/db
 

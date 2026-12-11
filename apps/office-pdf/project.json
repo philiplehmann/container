@@ -56,33 +56,70 @@
         "exclude": "**/node_modules/**"
       }
     },
+    "binary": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "bun nx run office-pdf:binary-$(uname -m | sed -e s/x86_64/amd64/ -e s/aarch64/arm64/)"
+      }
+    },
+    "binary-amd64": {
+      "executor": "@riwi/docker:cargo",
+      "outputs": ["{workspaceRoot}/dist/binary/office-pdf/amd64"],
+      "options": {
+        "file": "apps/office-pdf/Dockerfile",
+        "tag": "philiplehmann/office-pdf:builder",
+        "arch": "amd64",
+        "bin": ["office-pdf"],
+        "outputPath": "dist/binary/office-pdf",
+        "cargoArgs": ["--features", "mnn-system"]
+      }
+    },
+    "binary-arm64": {
+      "executor": "@riwi/docker:cargo",
+      "outputs": ["{workspaceRoot}/dist/binary/office-pdf/arm64"],
+      "options": {
+        "file": "apps/office-pdf/Dockerfile",
+        "tag": "philiplehmann/office-pdf:builder",
+        "arch": "arm64",
+        "bin": ["office-pdf"],
+        "outputPath": "dist/binary/office-pdf",
+        "cargoArgs": ["--features", "mnn-system"]
+      }
+    },
     "docker-build-test": {
       "executor": "@riwi/docker:test",
+      "dependsOn": ["binary"],
       "options": {
         "tag": "philiplehmann/office-pdf:test",
         "file": "apps/office-pdf/Dockerfile",
-        "exportStage": "binary",
-        "exportDir": "dist/docker-binary/office-pdf"
+        "buildContexts": {
+          "binary": "dist/binary/office-pdf"
+        }
       }
     },
     "docker-push": {
       "executor": "@riwi/docker:build",
+      "dependsOn": ["binary-amd64", "binary-arm64"],
       "options": {
         "platforms": ["amd64", "arm64"],
         "tags": ["philiplehmann/office-pdf:auto"],
         "file": "apps/office-pdf/Dockerfile",
         "versionSource": "cargoToml",
         "buildContexts": {
-          "binary": "dist/docker-binary/office-pdf"
+          "binary": "dist/binary/office-pdf"
         }
       }
     },
     "docker-run": {
       "executor": "@riwi/docker:run",
+      "dependsOn": ["binary"],
       "options": {
         "image": "philiplehmann/office-pdf:run",
         "file": "apps/office-pdf/Dockerfile",
-        "port": ["3000"]
+        "port": ["3000"],
+        "buildContexts": {
+          "binary": "dist/binary/office-pdf"
+        }
       }
     }
   }

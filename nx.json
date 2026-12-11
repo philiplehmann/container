@@ -55,6 +55,10 @@
       "cache": false,
       "inputs": ["default", "{projectRoot}/Dockerfile", "{projectRoot}/.env.docker"]
     },
+    "@riwi/docker:cargo": {
+      "cache": true,
+      "inputs": ["production"]
+    },
     "nx-release-publish": {
       "dependsOn": ["^build"],
       "options": {

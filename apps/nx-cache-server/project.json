@@ -54,33 +54,68 @@
         "exclude": "**/node_modules/**"
       }
     },
+    "binary": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "bun nx run nx-cache-server:binary-$(uname -m | sed -e s/x86_64/amd64/ -e s/aarch64/arm64/)"
+      }
+    },
+    "binary-amd64": {
+      "executor": "@riwi/docker:cargo",
+      "outputs": ["{workspaceRoot}/dist/binary/nx-cache-server/amd64"],
+      "options": {
+        "file": "apps/nx-cache-server/Dockerfile",
+        "tag": "philiplehmann/nx-cache-server:builder",
+        "arch": "amd64",
+        "bin": ["nx-cache-server"],
+        "outputPath": "dist/binary/nx-cache-server"
+      }
+    },
+    "binary-arm64": {
+      "executor": "@riwi/docker:cargo",
+      "outputs": ["{workspaceRoot}/dist/binary/nx-cache-server/arm64"],
+      "options": {
+        "file": "apps/nx-cache-server/Dockerfile",
+        "tag": "philiplehmann/nx-cache-server:builder",
+        "arch": "arm64",
+        "bin": ["nx-cache-server"],
+        "outputPath": "dist/binary/nx-cache-server"
+      }
+    },
     "docker-build-test": {
       "executor": "@riwi/docker:test",
+      "dependsOn": ["binary"],
       "options": {
         "tag": "philiplehmann/nx-cache-server:test",
         "file": "apps/nx-cache-server/Dockerfile",
-        "exportStage": "binary",
-        "exportDir": "dist/docker-binary/nx-cache-server"
+        "buildContexts": {
+          "binary": "dist/binary/nx-cache-server"
+        }
       }
     },
     "docker-push": {
       "executor": "@riwi/docker:build",
+      "dependsOn": ["binary-amd64", "binary-arm64"],
       "options": {
         "platforms": ["amd64", "arm64"],
         "tags": ["philiplehmann/nx-cache-server:auto"],
         "file": "apps/nx-cache-server/Dockerfile",
         "versionSource": "cargoToml",
         "buildContexts": {
-          "binary": "dist/docker-binary/nx-cache-server"
+          "binary": "dist/binary/nx-cache-server"
         }
       }
     },
     "docker-run": {
       "executor": "@riwi/docker:run",
+      "dependsOn": ["binary"],
       "options": {
         "image": "philiplehmann/nx-cache-server:run",
         "file": "apps/nx-cache-server/Dockerfile",
-        "port": ["3000"]
+        "port": ["3000"],
+        "buildContexts": {
+          "binary": "dist/binary/nx-cache-server"
+        }
       }
     }
   }

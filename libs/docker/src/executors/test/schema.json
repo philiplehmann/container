@@ -11,13 +11,12 @@
     "file": {
       "type": "string"
     },
-    "exportStage": {
-      "type": "string",
-      "description": "After building the test image, also export this Dockerfile stage's files to exportDir (e.g. a stage holding the compiled binary, so a later docker:build can reuse it via buildContexts)"
-    },
-    "exportDir": {
-      "type": "string",
-      "description": "Directory, relative to the workspace root, to export exportStage to"
+    "buildContexts": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Named build contexts (name -> directory relative to the workspace root), each replacing the Dockerfile stage or image of the same name, e.g. the binaries compiled by @riwi/docker:cargo. A missing directory is an error"
     }
   },
   "required": []

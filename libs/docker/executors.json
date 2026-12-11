@@ -14,6 +14,11 @@
       "implementation": "./src/executors/test/executor",
       "schema": "./src/executors/test/schema.json",
       "description": "build image for tests"
+    },
+    "cargo": {
+      "implementation": "./src/executors/cargo/executor",
+      "schema": "./src/executors/cargo/schema.json",
+      "description": "compile Rust binaries natively in the Dockerfile's builder stage, for the docker images to copy"
     }
   }
 }

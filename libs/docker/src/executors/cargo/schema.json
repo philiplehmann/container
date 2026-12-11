@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/schema",
+  "version": 2,
+  "title": "DockerCargo executor",
+  "description": "Compile Rust binaries with `cargo build` in a container of the Dockerfile's builder stage, natively for the host architecture, and copy them to <outputPath>/<arch>/<bin>",
+  "type": "object",
+  "properties": {
+    "file": {
+      "type": "string",
+      "description": "Dockerfile holding the builder stage"
+    },
+    "tag": {
+      "type": "string",
+      "description": "Tag of the builder image; -<arch> is appended"
+    },
+    "arch": {
+      "type": "string",
+      "enum": ["amd64", "arm64"],
+      "description": "Architecture to compile for. Must be the host's, other architectures fail (they are expected to come from the Nx cache)"
+    },
+    "bin": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Binaries to build (--bin) and copy"
+    },
+    "outputPath": {
+      "type": "string",
+      "description": "Directory, relative to the workspace root, the binaries are copied to as <outputPath>/<arch>/<bin>"
+    },
+    "builderStage": {
+      "type": "string",
+      "description": "Dockerfile stage with the Rust toolchain and the build dependencies",
+      "default": "builder"
+    },
+    "profile": {
+      "type": "string",
+      "description": "Cargo profile (--profile)",
+      "default": "release"
+    },
+    "cargoArgs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Extra arguments for cargo build, e.g. [\"--features\", \"mnn-system\"]"
+    }
+  },
+  "required": ["file", "tag", "arch", "bin", "outputPath"]
+}

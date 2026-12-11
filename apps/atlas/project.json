@@ -56,33 +56,68 @@
         "exclude": "**/node_modules/**"
       }
     },
+    "binary": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "bun nx run atlas:binary-$(uname -m | sed -e s/x86_64/amd64/ -e s/aarch64/arm64/)"
+      }
+    },
+    "binary-amd64": {
+      "executor": "@riwi/docker:cargo",
+      "outputs": ["{workspaceRoot}/dist/binary/atlas/amd64"],
+      "options": {
+        "file": "apps/atlas/Dockerfile",
+        "tag": "philiplehmann/atlas:builder",
+        "arch": "amd64",
+        "bin": ["atlas"],
+        "outputPath": "dist/binary/atlas"
+      }
+    },
+    "binary-arm64": {
+      "executor": "@riwi/docker:cargo",
+      "outputs": ["{workspaceRoot}/dist/binary/atlas/arm64"],
+      "options": {
+        "file": "apps/atlas/Dockerfile",
+        "tag": "philiplehmann/atlas:builder",
+        "arch": "arm64",
+        "bin": ["atlas"],
+        "outputPath": "dist/binary/atlas"
+      }
+    },
     "docker-build-test": {
       "executor": "@riwi/docker:test",
+      "dependsOn": ["binary"],
       "options": {
         "tag": "philiplehmann/atlas:test",
         "file": "apps/atlas/Dockerfile",
-        "exportStage": "binary",
-        "exportDir": "dist/docker-binary/atlas"
+        "buildContexts": {
+          "binary": "dist/binary/atlas"
+        }
       }
     },
     "docker-push": {
       "executor": "@riwi/docker:build",
+      "dependsOn": ["binary-amd64", "binary-arm64"],
       "options": {
         "platforms": ["amd64", "arm64"],
         "tags": ["philiplehmann/atlas:auto"],
         "file": "apps/atlas/Dockerfile",
         "versionSource": "cargoToml",
         "buildContexts": {
-          "binary": "dist/docker-binary/atlas"
+          "binary": "dist/binary/atlas"
         }
       }
     },
     "docker-run": {
       "executor": "@riwi/docker:run",
+      "dependsOn": ["binary"],
       "options": {
         "image": "philiplehmann/atlas:run",
         "file": "apps/atlas/Dockerfile",
-        "port": ["8080"]
+        "port": ["8080"],
+        "buildContexts": {
+          "binary": "dist/binary/atlas"
+        }
       }
     }
   }

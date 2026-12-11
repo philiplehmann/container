@@ -3,14 +3,16 @@
 # Run the container with
 # `docker run -p 3000:3000 -v $PWD/config.yaml:/nx-cache-server/config.yaml:ro philiplehmann/nx-cache-server`.
 #
-# CI compiles the binary once per architecture on native runners (docker-build-test exports the
-# `binary` stage), and docker-push replaces that stage with the downloaded binaries
-# (`--build-context binary=dir/`, laid out as <dir>/<arch>/nx-cache-server), so the multi-platform
-# push does not compile Rust under QEMU. Without that context the `build` stage compiles it.
+# The binary is not compiled by this build: the `binary` build context (`--build-context
+# binary=dist/binary/nx-cache-server`, laid out as <dir>/<arch>/nx-cache-server) holds it, compiled
+# by the `binary-<arch>` targets (@riwi/docker:cargo) with cargo in a container of the `builder`
+# stage, on a host of that architecture and cached by Nx. docker-build-test, docker-push and
+# docker-run depend on those targets and pass the context.
 
-FROM rust:1.100.1-slim-trixie@sha256:391b75c3f92c9be38199a8c5b93a4e05394f1b33e288aac99f327706f918a578 AS build
-
-ARG BUILDKIT_SBOM_SCAN_STAGE=true
+# Toolchain and build dependencies only, the image the `binary-<arch>` targets run `cargo build` in
+# (same Debian, so the same glibc and OpenSSL, as the runtime image). Its version must match `rust`
+# in the root mise.toml (checked by the lint target).
+FROM rust:1.100.1-slim-trixie@sha256:391b75c3f92c9be38199a8c5b93a4e05394f1b33e288aac99f327706f918a578 AS builder
 
 # The S3 client (minio → reqwest → native-tls) links OpenSSL.
 RUN --mount=type=cache,target=/var/lib/apt/lists,sharing=locked \
@@ -18,30 +20,6 @@ RUN --mount=type=cache,target=/var/lib/apt/lists,sharing=locked \
     rm -f /etc/apt/apt.conf.d/docker-clean && \
     apt-get update && \
     apt-get install --yes --no-install-recommends pkg-config libssl-dev
-
-WORKDIR /build
-
-# Dependencies first, so source changes don't refetch them. The image's toolchain is used; its
-# version must match `rust` in the root mise.toml (checked by the lint target).
-COPY apps/nx-cache-server/Cargo.toml apps/nx-cache-server/Cargo.lock ./
-RUN --mount=type=cache,target=/usr/local/cargo/registry,sharing=locked \
-    --mount=type=cache,target=/usr/local/cargo/git,sharing=locked \
-    mkdir -p src/bin && echo 'fn main() {}' > src/bin/server.rs && touch src/lib.rs && \
-    cargo fetch --locked && \
-    rm -rf src
-
-COPY apps/nx-cache-server/src src
-ARG TARGETARCH
-RUN --mount=type=cache,target=/usr/local/cargo/registry,sharing=locked \
-    --mount=type=cache,target=/usr/local/cargo/git,sharing=locked \
-    --mount=type=cache,target=/build/target,sharing=locked \
-    cargo build --release --locked --offline --bin nx-cache-server && \
-    mkdir -p /out/$TARGETARCH && \
-    cp target/release/nx-cache-server /out/$TARGETARCH/nx-cache-server
-
-# Only the binary, at /<arch>/nx-cache-server; exported by docker-build-test, replaced by docker-push.
-FROM scratch AS binary
-COPY --from=build /out/ /
 
 # Final stage - minimal runtime image
 # distroless/cc ships glibc, libgcc_s, libssl3 and ca-certificates; no shell, dpkg, apt or perl
@@ -53,7 +31,7 @@ LABEL org.opencontainers.image.authors="me@philiplehmann.ch"
 
 WORKDIR /nx-cache-server
 
-# --chmod: artifact uploads drop the executable bit.
+# --chmod: independent of the file mode the binary has in the build context.
 COPY --from=binary --chmod=0755 /${TARGETARCH}/nx-cache-server /usr/local/bin/nx-cache-server
 
 # Configuration is read from /nx-cache-server/config.yaml, including the

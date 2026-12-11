@@ -60,7 +60,7 @@
       "additionalProperties": {
         "type": "string"
       },
-      "description": "Named build contexts (name -> directory relative to the workspace root), each replacing the Dockerfile stage of the same name. A missing directory is skipped, so the stage is built from source instead"
+      "description": "Named build contexts (name -> directory relative to the workspace root), each replacing the Dockerfile stage or image of the same name, e.g. the binaries compiled by @riwi/docker:cargo. A missing directory is an error"
     }
   },
   "required": []

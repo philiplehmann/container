@@ -7,11 +7,14 @@ export async function dockerRun({
   file,
   port,
   platform,
+  buildContexts,
 }: {
   image: string;
   file: string;
   port: string[] | string;
   platform?: 'arm64' | 'amd64';
+  /** `--build-context name=path`, paths already resolved */
+  buildContexts?: Record<string, string>;
 }) {
   if (!platform) {
     platform = currentArch();
@@ -23,6 +26,7 @@ export async function dockerRun({
     file,
     output: 'load',
     platforms: [platform],
+    buildContexts,
   });
   const ports = Array.isArray(port) ? port : [port];
   return new Promise<void>((resolve, reject) => {

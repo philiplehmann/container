@@ -40,3 +40,18 @@ export const currentArch = () => {
 export const isDockerPlatform = (platform: unknown): platform is DockerPlatform => {
   return Object.values<unknown>(archMapping).includes(platform);
 };
+
+/**
+ * Resolve `--build-context` directories against the workspace root. A missing one is an error: the
+ * Dockerfiles copy prebuilt files from these contexts and have no stage to build them instead.
+ */
+export const resolveBuildContexts = (root: string, buildContexts: Record<string, string> = {}) =>
+  Object.fromEntries(
+    Object.entries(buildContexts).map(([name, path]) => {
+      const absolutePath = pathResolve(root, path);
+      if (!existsSync(absolutePath)) {
+        throw new Error(`build context ${name}: ${absolutePath} does not exist`);
+      }
+      return [name, absolutePath];
+    }),
+  );

@@ -21,6 +21,13 @@
       "type": "string",
       "enum": ["arm64", "amd64"],
       "required": false
+    },
+    "buildContexts": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Named build contexts (name -> directory relative to the workspace root), each replacing the Dockerfile stage or image of the same name, e.g. the binaries compiled by @riwi/docker:cargo. A missing directory is an error"
     }
   },
   "required": []

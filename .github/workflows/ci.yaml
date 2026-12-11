@@ -159,6 +159,9 @@ jobs:
         shell: bash
         run: bun install
 
+      # Rust projects: docker-build-test depends on `binary`, which compiles binary-<arch> for this
+      # runner's architecture in the Dockerfile's builder stage (or restores it from the Nx cache)
+      # and caches it for the build job.
       - name: test ${{ matrix.project }}
         run: |
           echo "Running tests for project: ${{ matrix.project }}"
@@ -166,17 +169,6 @@ jobs:
         env:
           NX_SELF_HOSTED_REMOTE_CACHE_SERVER: ${{ secrets.NX_SELF_HOSTED_REMOTE_CACHE_SERVER }}
           NX_SELF_HOSTED_REMOTE_CACHE_ACCESS_TOKEN: ${{ secrets.NX_SELF_HOSTED_REMOTE_CACHE_ACCESS_TOKEN }}
-
-      # Projects whose docker-build-test exports a stage (exportStage/exportDir, e.g. a compiled
-      # binary) hand it to the build job, which then doesn't compile it again under QEMU.
-      - name: Upload docker binary for ${{ matrix.project }}
-        if: github.ref == 'refs/heads/main'
-        uses: actions/upload-artifact@v7
-        with:
-          name: docker-binary-${{ matrix.project }}-${{ matrix.os }}
-          path: dist/docker-binary/${{ matrix.project }}
-          if-no-files-found: ignore
-          retention-days: 1
 
   # Build jobs run in parallel for each affected project
   build:
@@ -218,13 +210,9 @@ jobs:
         shell: bash
         run: bun install
 
-      - name: Download docker binaries for ${{ matrix.project }}
-        uses: actions/download-artifact@v8
-        with:
-          pattern: docker-binary-${{ matrix.project }}-*
-          path: dist/docker-binary/${{ matrix.project }}
-          merge-multiple: true
-
+      # Rust projects: docker-push depends on binary-amd64 and binary-arm64, which the test jobs
+      # compiled on native runners. Both come from the Nx remote cache here; arm64 can't be compiled
+      # on this amd64 runner and fails if it is missing from the cache.
       - name: Build & Push Docker Image for ${{ matrix.project }}
         run: |
           echo "Building and pushing Docker image for project: ${{ matrix.project }}"
