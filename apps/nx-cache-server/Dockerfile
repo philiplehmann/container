@@ -3,7 +3,8 @@
 # Build the docker image with `bun nx docker-build nx-cache-server`.
 # Tip: Modify "docker-build" options in project.json to change docker build args.
 #
-# Run the container with `docker run -p 3000:3000 -t philiplehmann/nx-cache-server`.
+# Run the container with
+# `docker run -p 3000:3000 -v $PWD/config.yaml:/nx-cache-server/config.yaml:ro philiplehmann/nx-cache-server`.
 
 # Builder stage to download the binary
 FROM --platform=$BUILDPLATFORM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS builder
@@ -35,48 +36,24 @@ RUN ARCH_SUFFIX=$(case ${TARGETPLATFORM} in \
     chmod +x /tmp/nx-cache-server
 
 # Final stage - minimal runtime image
-FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
+# distroless/cc ships glibc, libgcc_s, libssl3 and ca-certificates; no shell, dpkg, apt or perl
+FROM gcr.io/distroless/cc-debian13:nonroot@sha256:147226966a55b5d45e282d5c504872f2b0abcc2ef2a3a7eba44f8e175f872bdd
 
 LABEL org.opencontainers.image.authors="me@philiplehmann.ch"
 
 WORKDIR /nx-cache-server
 
-ENV PORT=3000
-
-RUN --mount=type=cache,target=/var/lib/apt/lists,sharing=locked \
-    --mount=type=cache,target=/var/cache/apt,sharing=locked \
-    rm -f /etc/apt/apt.conf.d/docker-clean && \
-    apt-get update && \
-    apt-get install -y --no-install-recommends \
-    ca-certificates \
-    libssl3
-
-RUN useradd -ms /bin/bash -u 1000 nx-cache-server
-
 # Copy binary from builder stage
 COPY --from=builder /tmp/nx-cache-server /usr/local/bin/nx-cache-server
 
-# # Required
-# export S3_BUCKET_NAME="your-s3-bucket-name"
-# export SERVICE_ACCESS_TOKEN="your-bearer-token"
-#
-# # AWS Credentials (optional - auto-discovered from IAM roles, config files, SSO if not provided)
-# export AWS_ACCESS_KEY_ID="your-aws-access-key-id"
-# export AWS_SECRET_ACCESS_KEY="your-aws-secret-access-key"
-# export AWS_SESSION_TOKEN="your-session-token"  # If you are using temporary credentials
-#
-# # AWS Region (optional - auto-discovered from AWS config, EC2/ECS metadata if not provided)
-# export AWS_REGION="us-west-2"
-#
-# # Optional
-# export S3_ENDPOINT_URL="your-s3-endpoint-url"   # For S3-compatible services like MinIO
-# export S3_TIMEOUT="30"                          # S3 operation timeout in seconds (default: 30)
-# export PORT="3000"                              # Server port (default: 3000)
+# Configuration is read from /nx-cache-server/config.yaml, including the
+# listen port (`port`, default 3000). Secrets are referenced by env var name from the config
+# (e.g. `accessKeyIdEnv`, `accessTokenEnv`). See https://philiplehmann.github.io/nx-cache-server/
 
-USER nx-cache-server
-EXPOSE $PORT
+USER 1000:1000
+EXPOSE 3000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-    CMD ["bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/${PORT} && printf 'GET /health HTTP/1.0\\r\\n\\r\\n' >&3 && head -n 1 <&3 | grep -q ' 200 '"]
+    CMD ["/usr/local/bin/nx-cache-server", "--healthcheck", "--config", "config.yaml"]
 
 CMD [ "/usr/local/bin/nx-cache-server", "--config", "config.yaml" ]
