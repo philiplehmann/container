@@ -1,9 +1,10 @@
-import { describe, expect, it } from 'bun:test';
+import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { currentArch } from '@riwi/docker';
-import { useTestContainer } from '@riwi/test/bun';
 import { testRequest } from '@riwi/test/request';
+import { testContainer } from '@riwi/test/server';
+import type { StartedTestContainer } from 'testcontainers';
 
 const containerPort = 8080;
 const image = (arch: string) => `philiplehmann/atlas:test-${arch}`;
@@ -21,24 +22,36 @@ const lookup = async (port: number, path: string) => {
 describe('atlas', () => {
   [currentArch()].forEach((arch) => {
     describe(`arch: ${arch}`, () => {
-      const setup = useTestContainer({
-        image: image(arch),
-        containerPort,
-        healthPath: '/health',
-        env: {
-          MAXMIND_DB_VARIANT: variant,
-          // The test database is old; a long interval keeps the updater from trying to download.
-          DB_UPDATE_INTERVAL_SECONDS: String(100 * 365 * 24 * 60 * 60),
-          SWAGGER_UI_ENABLED: 'true',
-        },
-        hook: (container) =>
-          container.withStartupTimeout(30_000).withBindMounts([
-            {
-              source: resolve(testsData, `${variant}_1`),
-              target: `/opt/atlas/db/${variant}_1`,
-              mode: 'ro',
+      const setup = { port: 0 };
+      let container: StartedTestContainer | undefined;
+
+      beforeAll(
+        async () => {
+          [container, setup.port] = await testContainer({
+            image: image(arch),
+            containerPort,
+            healthPath: '/health',
+            env: {
+              MAXMIND_DB_VARIANT: variant,
+              // The test database is old; a long interval keeps the updater from trying to download.
+              DB_UPDATE_INTERVAL_SECONDS: String(100 * 365 * 24 * 60 * 60),
+              SWAGGER_UI_ENABLED: 'true',
             },
-          ]),
+            hook: (container) =>
+              container.withStartupTimeout(30_000).withBindMounts([
+                {
+                  source: resolve(testsData, `${variant}_1`),
+                  target: `/opt/atlas/db/${variant}_1`,
+                  mode: 'ro',
+                },
+              ]),
+          });
+        },
+        { timeout: 60_000 },
+      );
+
+      afterAll(async () => {
+        await container?.stop();
       });
 
       it('GET /health', async () => {
@@ -50,6 +63,16 @@ describe('atlas', () => {
         });
         expect(response.statusCode).toBe(200);
         expect(text).toBe('Ok');
+      });
+
+      it('atlas healthcheck exits 0 while the server is up', async () => {
+        const result = await container?.exec(['/usr/local/bin/atlas', 'healthcheck']);
+        expect(result?.exitCode).toBe(0);
+      });
+
+      it('atlas healthcheck exits 1 when nothing listens on PORT', async () => {
+        const result = await container?.exec(['/usr/local/bin/atlas', 'healthcheck'], { env: { PORT: '1' } });
+        expect(result?.exitCode).toBe(1);
       });
 
       it('looks up a city', async () => {

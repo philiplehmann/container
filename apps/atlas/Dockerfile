@@ -60,4 +60,8 @@ ENV DB_PATH=/opt/atlas/db
 USER 1000:1000
 EXPOSE 8080
 
+# The first start downloads the database before the server listens.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=5m --retries=3 \
+    CMD ["/usr/local/bin/atlas", "healthcheck"]
+
 ENTRYPOINT ["/usr/local/bin/atlas"]

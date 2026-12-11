@@ -35,8 +35,9 @@ docker run -it --rm \
 ```
 
 The image runs as uid/gid 1000 on distroless (no shell). Databases are stored in `/opt/atlas/db`;
-mount a volume there to avoid downloading a new DB on every restart. There is no Docker
-`HEALTHCHECK`; probe `GET /health` instead. The Helm chart is in
+mount a volume there to avoid downloading a new DB on every restart. The Docker
+`HEALTHCHECK` runs `atlas healthcheck`, which queries `GET /health` on `PORT` (default 8080) and exits
+`0` (healthy) or `1`. The Helm chart is in
 [charts/atlas](../../charts/atlas/README.md).
 
 For more configuration variables, visit [Configuration](#configuration) section.

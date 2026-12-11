@@ -44,6 +44,12 @@ async fn main() -> Result<()> {
 
             Ok(())
         }
+        // `--healthcheck` matches the flag of nx-cache-server
+        Some("healthcheck" | "--healthcheck") => {
+            let port = atlas_rs::health_probe::port_from(|key| std::env::var(key).ok());
+            let healthy = atlas_rs::health_probe::check_health(port).await;
+            std::process::exit(if healthy { 0 } else { 1 });
+        }
         Some("spec") => {
             let api_doc = api_docs::api_doc();
             let json_api_doc = api_doc.to_json().expect("Failed to generate API spec");
