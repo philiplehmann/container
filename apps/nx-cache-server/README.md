@@ -15,7 +15,10 @@ A containerized Node.js service that provides a remote cache endpoint for Nx bui
 ### Run with Docker
 
 ```bash
-docker run --rm -p 3000:3000 --name nx-cache-server philiplehmann/nx-cache-server:latest
+docker run --rm -p 3000:3000 --name nx-cache-server \
+  -v "$PWD/config.yaml:/nx-cache-server/config.yaml:ro" \
+  -e AWS_ACCESS_KEY_ID=... -e AWS_SECRET_ACCESS_KEY=... -e NX_CACHE_TOKEN=... \
+  philiplehmann/nx-cache-server:latest
 ```
 
 ### Run with Docker Compose
@@ -27,6 +30,12 @@ services:
     ports:
       - "3000:3000"
     container_name: nx-cache-server
+    volumes:
+      - ./config.yaml:/nx-cache-server/config.yaml:ro
+    environment:
+      AWS_ACCESS_KEY_ID: ...
+      AWS_SECRET_ACCESS_KEY: ...
+      NX_CACHE_TOKEN: ...
 ```
 
 ## Install with Helm
@@ -56,16 +65,40 @@ Refer to the official documentation for setup details and client configuration:
 | ---- | ------- | ------------------- |
 | 3000 | HTTP    | Remote cache server |
 
+## Configuration
+
+The server is configured with a config file, which the image reads from
+`/nx-cache-server/config.yaml`. The listen port is set there (`port`, default `3000`).
+There is no `PORT` env var. Secrets are not written into the file; each one names the env
+var to read instead:
+
+```yaml
+port: 3000
+
+buckets:
+  - name: default
+    bucketName: my-nx-cache
+    region: us-east-1
+    # endpointUrl: http://minio:9000   # for S3-compatible storage
+    # forcePathStyle: true
+    accessKeyIdEnv: AWS_ACCESS_KEY_ID
+    secretAccessKeyEnv: AWS_SECRET_ACCESS_KEY
+
+serviceAccessTokens:
+  - name: ci
+    bucket: default
+    prefix: /
+    accessTokenEnv: NX_CACHE_TOKEN
+```
+
+Full reference: https://philiplehmann.github.io/nx-cache-server/
+
 ## Environment Variables
 
-| Variable                | Default        | Description                                                   |
-| ----------------------- | -------------- | ------------------------------------------------------------- |
-| `PORT`                  | `3000`         | HTTP service port                                             |
-| `S3_BUCKET_NAME`        | -              | S3 bucket used to store cache artifacts (required)            |
-| `SERVICE_ACCESS_TOKEN`  | -              | Bearer token required to authenticate requests (required)     |
-| `AWS_ACCESS_KEY_ID`     | auto-discovery | AWS access key ID for S3 access                               |
-| `AWS_SECRET_ACCESS_KEY` | auto-discovery | AWS secret access key for S3 access                           |
-| `AWS_SESSION_TOKEN`     | auto-discovery | AWS session token for temporary credentials                   |
-| `AWS_REGION`            | auto-discovery | AWS region for S3 requests                                    |
-| `S3_ENDPOINT_URL`       | -              | Custom endpoint for S3-compatible storage (for example MinIO) |
-| `S3_TIMEOUT`            | `30`           | S3 operation timeout in seconds                               |
+Besides the variables named in the config file:
+
+| Variable                       | Default | Description                                                      |
+| ------------------------------ | ------- | ---------------------------------------------------------------- |
+| `DEBUG`                        | `false` | Enable debug logging                                             |
+| `SSL_CERT_FILE`                | -       | CA bundle for the S3 endpoint (if a bucket sets no `tlsCaFile`)  |
+| `NX_CACHE_SERVER_INSECURE_TLS` | -       | Skip TLS verification for S3 (if a bucket sets no `insecureTls`) |
