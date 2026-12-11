@@ -4,7 +4,7 @@ export interface DockerBuildExecutorSchema {
   platforms: DockerPlatform[];
   tags: string[];
   file: string;
-  versionSource?: 'env' | 'packageJson' | 'custom';
+  versionSource?: 'env' | 'packageJson' | 'cargoToml' | 'custom';
   versionSourceEnv?: string;
   versionSourcePackage?: string;
   versionFormat?: string;

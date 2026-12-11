@@ -22,7 +22,8 @@
     },
     "versionSource": {
       "type": "string",
-      "enum": ["env", "packageJson", "custom"]
+      "enum": ["env", "packageJson", "cargoToml", "custom"],
+      "description": "Where the version for `:auto` tags comes from. cargoToml: `[package] version` of the Cargo.toml next to the Dockerfile"
     },
     "versionSourceEnv": {
       "type": "string"

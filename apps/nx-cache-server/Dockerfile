@@ -47,7 +47,6 @@ COPY --from=build /out/ /
 # distroless/cc ships glibc, libgcc_s, libssl3 and ca-certificates; no shell, dpkg, apt or perl
 FROM gcr.io/distroless/cc-debian13:nonroot@sha256:147226966a55b5d45e282d5c504872f2b0abcc2ef2a3a7eba44f8e175f872bdd
 
-ARG NX_CACHE_SERVER_VERSION
 ARG TARGETARCH
 
 LABEL org.opencontainers.image.authors="me@philiplehmann.ch"

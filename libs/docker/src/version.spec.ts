@@ -78,3 +78,53 @@ describe('versionFromPackageJson', () => {
     ).toThrow('can not find puppeteer-core version');
   });
 });
+
+describe('versionFromCargoToml', () => {
+  const makeApp = (cargoToml?: string) => {
+    const dir = mkdtempSync(join(tmpdir(), 'docker-version-'));
+    tempDirs.push(dir);
+    if (cargoToml !== undefined) writeFileSync(join(dir, 'Cargo.toml'), cargoToml, 'utf8');
+    return join(dir, 'Dockerfile');
+  };
+
+  it('returns [package] version of the Cargo.toml next to the Dockerfile', async () => {
+    const { versionFromCargoToml } = await import('./version');
+    const dockerFile = makeApp(
+      '[package]\nname = "app"\nversion = "2.6.0"\n\n[dependencies]\nserde = { version = "1.0" }\n',
+    );
+
+    expect(versionFromCargoToml(dockerFile)).toBe('2.6.0');
+  });
+
+  it('throws when the Cargo.toml has no package version', async () => {
+    const { versionFromCargoToml } = await import('./version');
+    const dockerFile = makeApp('[package]\nname = "app"\nversion.workspace = true\n');
+
+    expect(() => versionFromCargoToml(dockerFile)).toThrow('can not find [package] version');
+  });
+
+  it('throws when there is no Cargo.toml', async () => {
+    const { versionFromCargoToml } = await import('./version');
+
+    expect(() => versionFromCargoToml(makeApp())).toThrow('can not find');
+  });
+});
+
+describe('envForDockerFile', () => {
+  it('returns no build args without .env.docker', async () => {
+    const { envForDockerFile } = await import('./docker-helper');
+    const dir = mkdtempSync(join(tmpdir(), 'docker-version-'));
+    tempDirs.push(dir);
+
+    expect(envForDockerFile(join(dir, 'Dockerfile'))).toEqual({});
+  });
+
+  it('reads .env.docker next to the Dockerfile', async () => {
+    const { envForDockerFile } = await import('./docker-helper');
+    const dir = mkdtempSync(join(tmpdir(), 'docker-version-'));
+    tempDirs.push(dir);
+    writeFileSync(join(dir, '.env.docker'), 'APP_VERSION=1.2.3\n', 'utf8');
+
+    expect(envForDockerFile(join(dir, 'Dockerfile'))).toEqual({ APP_VERSION: '1.2.3' });
+  });
+});

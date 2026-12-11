@@ -71,8 +71,7 @@
         "platforms": ["amd64", "arm64"],
         "tags": ["philiplehmann/office-pdf:auto"],
         "file": "apps/office-pdf/Dockerfile",
-        "versionSource": "env",
-        "versionSourceEnv": "OFFICE_PDF_VERSION",
+        "versionSource": "cargoToml",
         "buildContexts": {
           "binary": "dist/docker-binary/office-pdf"
         }

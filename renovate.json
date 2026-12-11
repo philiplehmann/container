@@ -56,11 +56,6 @@
       ]
     },
     {
-      "matchDatasources": ["github-releases"],
-      "matchDepNames": ["nx-cache-server"],
-      "extractVersion": "^v(?<version>.*)$"
-    },
-    {
       "description": "Debian packages for the trixie-based oven/bun image",
       "matchManagers": ["custom.regex"],
       "matchDatasources": ["deb"],

@@ -9,6 +9,7 @@ type VersionModuleMocks = {
   createTags: ReturnType<typeof mock>;
   versionFromEnv: ReturnType<typeof mock>;
   versionFromPackageJson: ReturnType<typeof mock>;
+  versionFromCargoToml: ReturnType<typeof mock>;
 };
 
 let mocks: VersionModuleMocks;
@@ -19,6 +20,7 @@ const setupVersionMocks = () => {
     createTags: mock((tags: string[], version: string) => tags.map((t) => t.replace('auto', version))),
     versionFromEnv: mock((_file: string, _envName: string) => 'v1.2.3'),
     versionFromPackageJson: mock((_pkg: string, _opts: { projectGraph: ProjectGraph }) => 'v2.3.4-beta.1'),
+    versionFromCargoToml: mock((_file: string) => '2.6.0'),
   };
 };
 
@@ -83,6 +85,26 @@ describe('autoTagFormat', () => {
         mocks,
       ),
     ).toThrow('versionSourceEnv is required when versionSource is env');
+  });
+
+  it('formats version from cargoToml source next to the Dockerfile', () => {
+    mocks.versionFromCargoToml.mockImplementationOnce(() => '2.6.0-alpha.1');
+
+    const tags = ['repo:auto'];
+    const result = autoTagFormat(
+      {
+        tags,
+        file: 'apps/app/Dockerfile',
+        versionSource: 'cargoToml',
+        projectGraph,
+        root: '/workspace',
+      },
+      mocks,
+    );
+
+    expect(mocks.versionFromCargoToml).toHaveBeenCalledWith('apps/app/Dockerfile');
+    expect(mocks.createTags).toHaveBeenCalledWith(tags, '2.6.0');
+    expect(result).toEqual(['repo:2.6.0']);
   });
 
   it('formats version from packageJson source and drops prerelease suffix', () => {
@@ -217,6 +239,6 @@ describe('autoTagFormat', () => {
         },
         mocks,
       ),
-    ).toThrow('versionSource must be one of: env, packageJson, custom if tag is auto');
+    ).toThrow('versionSource must be one of: env, packageJson, cargoToml, custom if tag is auto');
   });
 });

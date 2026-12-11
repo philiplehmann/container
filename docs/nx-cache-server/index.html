@@ -31,7 +31,7 @@
     </p>
     <div class="actions">
       <a class="btn primary" href="#quick-start">Run it</a>
-      <a class="btn" href="https://github.com/philiplehmann/nx-cache-server#readme">Server documentation</a>
+      <a class="btn" href="https://github.com/philiplehmann/container/tree/main/apps/nx-cache-server#readme">Server documentation</a>
       <a class="btn" href="https://hub.docker.com/r/philiplehmann/nx-cache-server">Docker Hub</a>
     </div>
 
@@ -123,42 +123,50 @@ export NX_SELF_HOSTED_REMOTE_CACHE_ACCESS_TOKEN=change-me</pre><button class="co
       </li>
     </ol>
 
-    <h3>With MinIO in Docker Compose</h3>
+    <h3>With Garage in Docker Compose</h3>
     <div class="code"><pre class="nowrap"><span class="c"># compose.yaml</span>
 services:
-  minio:
-    image: minio/minio
-    command: server /data
+  garage:
+    image: dxflrs/garage:v2.5.0
+    command: ["/garage", "-c", "/etc/garage.toml", "server", "--single-node", "--default-bucket"]
     environment:
-      MINIO_ROOT_USER: minioadmin
-      MINIO_ROOT_PASSWORD: minioadmin
+      GARAGE_DEFAULT_ACCESS_KEY: GK5144641cc4cb5c25a7c58222
+      GARAGE_DEFAULT_SECRET_KEY: fcbdbbe03277e7b314905eba7a8af1f7a83c16387a820dea30df3772a3aba9b4
+      GARAGE_DEFAULT_BUCKET: nx-cache
+    volumes:
+      - ./garage.toml:/etc/garage.toml:ro
+    healthcheck:
+      test: ["CMD", "/garage", "-c", "/etc/garage.toml", "bucket", "info", "nx-cache"]
   nx-cache-server:
     image: philiplehmann/nx-cache-server
+    depends_on:
+      garage:
+        condition: service_healthy
     ports:
       - "3000:3000"
     volumes:
       - ./config.yaml:/nx-cache-server/config.yaml:ro
     environment:
       CI_ACCESS_TOKEN: change-me
-      MINIO_ACCESS_KEY_ID: minioadmin
-      MINIO_SECRET_ACCESS_KEY: minioadmin
+      GARAGE_ACCESS_KEY_ID: GK5144641cc4cb5c25a7c58222
+      GARAGE_SECRET_ACCESS_KEY: fcbdbbe03277e7b314905eba7a8af1f7a83c16387a820dea30df3772a3aba9b4
 
 <span class="c"># config.yaml</span>
 port: 3000
 buckets:
-  - name: minio
+  - name: garage
     bucketName: nx-cache
-    region: us-east-1
-    endpointUrl: http://minio:9000
+    region: garage
+    endpointUrl: http://garage:3900
     forcePathStyle: true
-    accessKeyIdEnv: MINIO_ACCESS_KEY_ID
-    secretAccessKeyEnv: MINIO_SECRET_ACCESS_KEY
+    accessKeyIdEnv: GARAGE_ACCESS_KEY_ID
+    secretAccessKeyEnv: GARAGE_SECRET_ACCESS_KEY
 serviceAccessTokens:
   - name: ci
-    bucket: minio
+    bucket: garage
     prefix: /ci
     accessTokenEnv: CI_ACCESS_TOKEN</pre><button class="copy" type="button">Copy</button></div>
-    <p class="muted">Create the <code>nx-cache</code> bucket in MinIO before the first run. All options, including server-side encryption, TLS and TOML configuration, are in the <a href="https://github.com/philiplehmann/nx-cache-server#readme">nx-cache-server README</a>.</p>
+    <p class="muted">Garage creates the access key and the <code>nx-cache</code> bucket on first start. Take <code>garage.toml</code> and the complete setup from the <a href="https://github.com/philiplehmann/container/tree/main/apps/nx-cache-server/examples">examples</a>; generate your own keys (<code>GK</code> + 24 hex characters, 64 hex characters secret). All options, including server-side encryption, TLS and TOML configuration, are in the <a href="https://github.com/philiplehmann/container/tree/main/apps/nx-cache-server#readme">nx-cache-server README</a>.</p>
 
     <h3>In Kubernetes with Helm</h3>
     <div class="code"><pre class="nowrap">helm repo add philiplehmann https://philiplehmann.github.io/container/charts

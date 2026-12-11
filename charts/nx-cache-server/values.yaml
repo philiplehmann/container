@@ -152,7 +152,7 @@ test:
 
 # -- config.yaml of the server, mounted at /nx-cache-server/config.yaml. `port` is always set to the
 # container port. Reference secrets with *Env keys (accessTokenEnv, accessKeyIdEnv, …) and put the
-# values in secretEnv or existingSecret. All options: https://github.com/philiplehmann/nx-cache-server#readme
+# values in secretEnv or existingSecret. All options: https://github.com/philiplehmann/container/tree/main/apps/nx-cache-server#readme
 config:
   buckets:
     - name: production

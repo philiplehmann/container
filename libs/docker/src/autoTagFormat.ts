@@ -1,11 +1,12 @@
 import type { ProjectGraph } from '@nx/devkit';
-import { createTags, isAutoTags, versionFromEnv, versionFromPackageJson } from './version.ts';
+import { createTags, isAutoTags, versionFromCargoToml, versionFromEnv, versionFromPackageJson } from './version.ts';
 
 type AutoTagDeps = {
   createTags: typeof createTags;
   isAutoTags: typeof isAutoTags;
   versionFromEnv: typeof versionFromEnv;
   versionFromPackageJson: typeof versionFromPackageJson;
+  versionFromCargoToml: typeof versionFromCargoToml;
 };
 
 const defaultDeps: AutoTagDeps = {
@@ -13,6 +14,7 @@ const defaultDeps: AutoTagDeps = {
   isAutoTags,
   versionFromEnv,
   versionFromPackageJson,
+  versionFromCargoToml,
 };
 
 const formatDate = (yearLength: 2 | 4 = 2) => {
@@ -31,7 +33,7 @@ const formatVersion = (version: string) =>
     .shift() ?? '';
 type VersionOptions = {
   file: string;
-  versionSource?: 'env' | 'packageJson' | 'custom';
+  versionSource?: 'env' | 'packageJson' | 'cargoToml' | 'custom';
   versionSourceEnv?: string;
   versionSourcePackage?: string;
   versionFormat?: string;
@@ -53,7 +55,11 @@ export const resolveVersion = (
   }: VersionOptions,
   deps: Omit<AutoTagDeps, 'createTags' | 'isAutoTags'> = defaultDeps,
 ) => {
-  const { versionFromEnv: versionFromEnvImpl, versionFromPackageJson: versionFromPackageJsonImpl } = deps;
+  const {
+    versionFromEnv: versionFromEnvImpl,
+    versionFromPackageJson: versionFromPackageJsonImpl,
+    versionFromCargoToml: versionFromCargoTomlImpl,
+  } = deps;
 
   if (versionSource === 'env') {
     if (!versionSourceEnv) throw new Error('versionSourceEnv is required when versionSource is env');
@@ -62,6 +68,9 @@ export const resolveVersion = (
   if (versionSource === 'packageJson') {
     if (!versionSourcePackage) throw new Error('versionSourcePackage is required when versionSource is packageJson');
     return formatVersion(versionFromPackageJsonImpl(versionSourcePackage, { projectGraph, root }));
+  }
+  if (versionSource === 'cargoToml') {
+    return formatVersion(versionFromCargoTomlImpl(file));
   }
   if (versionSource === 'custom') {
     if (!versionFormat) throw new Error('versionSourcePackage is required when versionSource is packageJson');
@@ -80,7 +89,7 @@ export const resolveVersion = (
       return value !== undefined && value !== null && String(value) !== '' ? String(value) : defaultValue;
     });
   }
-  throw new Error('versionSource must be one of: env, packageJson, custom if tag is auto');
+  throw new Error('versionSource must be one of: env, packageJson, cargoToml, custom if tag is auto');
 };
 
 export const autoTagFormat = (

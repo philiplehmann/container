@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import type { ExecutorContext } from '@nx/devkit';
+import { parse } from 'smol-toml';
 import { envForDockerFile } from './docker-helper.ts';
 
 export const versionFromPackageJson = (
@@ -47,6 +48,19 @@ export const versionFromEnv = (dockerFile: string, env: string, parser: (version
     throw new Error(`can not find ${env} in .env.docker`);
   }
   return parser(version);
+};
+
+// `[package] version` of the Cargo.toml next to the Dockerfile.
+export const versionFromCargoToml = (dockerFile: string) => {
+  const manifest = resolve(dirname(dockerFile), 'Cargo.toml');
+  if (!existsSync(manifest)) {
+    throw new Error(`can not find ${manifest}`);
+  }
+  const { package: pkg } = parse(readFileSync(manifest, 'utf8')) as { package?: { version?: unknown } };
+  if (typeof pkg?.version !== 'string') {
+    throw new Error(`can not find [package] version in ${manifest}`);
+  }
+  return pkg.version;
 };
 
 const tagToRepository = (tag = '') => {

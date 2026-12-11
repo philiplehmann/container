@@ -3,7 +3,8 @@
 //   bun charts/package.ts [--out dist/charts] [--repo-url <url>] [--offline]
 //
 // - appVersion is the version the chart's image is tagged with, read the same way the docker-push
-//   target does (apps/<app>/.env.docker or package.json), so Renovate bumps reach the chart.
+//   target does (apps/<app>/.env.docker, package.json or apps/<app>/Cargo.toml), so Renovate bumps reach
+//   the chart.
 // - The chart version is derived: the published repository (repo-url) is downloaded, and when a
 //   chart's content differs from its latest published version, the patch number is increased.
 //   The version in Chart.yaml is the minimum, so bump major or minor there by hand.
@@ -27,6 +28,7 @@ import {
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { gunzipSync } from 'node:zlib';
+import { parse as parseToml } from 'smol-toml';
 
 const root = resolve(dirname(new URL(import.meta.url).pathname), '..');
 const chartsDir = join(root, 'charts');
@@ -77,7 +79,7 @@ const readEnvFile = (file: string) =>
 
 type DockerPushOptions = {
   tags: string[];
-  versionSource?: 'env' | 'packageJson';
+  versionSource?: 'env' | 'packageJson' | 'cargoToml';
   versionSourceEnv?: string;
   versionSourcePackage?: string;
 };
@@ -101,6 +103,14 @@ const imageVersion = (chart: string) => {
       const value =
         pkg.dependencies?.[options.versionSourcePackage] ?? pkg.devDependencies?.[options.versionSourcePackage];
       if (!value) throw new Error(`${options.versionSourcePackage} missing in package.json`);
+      return formatVersion(value);
+    }
+    if (options.versionSource === 'cargoToml') {
+      const manifest = parseToml(readFileSync(join(root, 'apps', app, 'Cargo.toml'), 'utf8')) as {
+        package?: { version?: unknown };
+      };
+      const value = manifest.package?.version;
+      if (typeof value !== 'string') throw new Error(`[package] version missing in apps/${app}/Cargo.toml`);
       return formatVersion(value);
     }
     throw new Error(`unsupported versionSource for apps/${app}`);

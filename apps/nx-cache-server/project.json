@@ -69,8 +69,7 @@
         "platforms": ["amd64", "arm64"],
         "tags": ["philiplehmann/nx-cache-server:auto"],
         "file": "apps/nx-cache-server/Dockerfile",
-        "versionSource": "env",
-        "versionSourceEnv": "NX_CACHE_SERVER_VERSION",
+        "versionSource": "cargoToml",
         "buildContexts": {
           "binary": "dist/docker-binary/nx-cache-server"
         }

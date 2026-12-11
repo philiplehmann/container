@@ -1,4 +1,5 @@
 import { type SpawnOptions, spawn } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { arch } from 'node:os';
 import { dirname, resolve as pathResolve } from 'node:path';
 import { config } from 'dotenv';
@@ -10,8 +11,13 @@ export function dockerSpawn(args: string[], options?: Omit<SpawnOptions, 'stdio'
   return spawn('docker', args, { ...options, stdio: 'inherit' });
 }
 
+// Build args from the optional .env.docker next to the Dockerfile.
 export function envForDockerFile(file: string) {
-  const { error, parsed } = config({ path: pathResolve(dirname(file), '.env.docker'), processEnv: {} });
+  const path = pathResolve(dirname(file), '.env.docker');
+  if (!existsSync(path)) {
+    return {};
+  }
+  const { error, parsed } = config({ path, processEnv: {} });
   if (error) {
     throw error;
   }

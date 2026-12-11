@@ -6,7 +6,7 @@ type: application
 # its image version changes. Bump major or minor here by hand. appVersion is replaced with the image
 # version from apps/nx-cache-server when the chart is packaged.
 version: 0.1.0
-appVersion: "2.5.6"
+appVersion: "2.6.0"
 home: https://philiplehmann.github.io/container/helm/#nx-cache-server
 icon: https://philiplehmann.github.io/container/assets/icon.svg
 sources:
