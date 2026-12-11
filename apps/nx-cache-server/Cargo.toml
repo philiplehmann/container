@@ -2,6 +2,10 @@
 name = "nx-cache-server"
 version = "0.1.0"
 edition = "2021"
+rust-version = "1.100.1"
+license = "Apache-2.0"
+publish = false
+description = "Self-hosted Nx remote cache server backed by S3 and S3-compatible storage"
 
 # Main binary
 [[bin]]
