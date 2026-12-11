@@ -1,42 +1,36 @@
-version: '3.8'
+# Nx cache server with a single-node Garage (S3-compatible) as storage.
+#
+#   docker compose -f examples/docker-compose.yaml up
+#
+# Garage creates its layout, the access key and the `nx-cache` bucket on first start
+# (`--single-node --default-bucket`). Then point Nx at it:
+#
+#   NX_SELF_HOSTED_REMOTE_CACHE_SERVER=http://localhost:3000
+#   NX_SELF_HOSTED_REMOTE_CACHE_ACCESS_TOKEN=ci-secret-token-change-me
 
 services:
-  # MinIO S3-compatible object storage
-  minio:
-    image: minio/minio:latest
-    container_name: nx-cache-minio
-    ports:
-      - "9000:9000"      # MinIO API
-      - "9001:9001"      # MinIO Console UI
+  # Garage S3-compatible object storage
+  garage:
+    image: dxflrs/garage:v2.5.0
+    container_name: nx-cache-garage
+    command: ["/garage", "-c", "/etc/garage.toml", "server", "--single-node", "--default-bucket"]
     environment:
-      MINIO_ROOT_USER: minioadmin
-      MINIO_ROOT_PASSWORD: minioadmin
-    command: server /data --console-address ":9001"
+      # Key ID: "GK" + 24 hex characters, secret: 64 hex characters.
+      GARAGE_DEFAULT_ACCESS_KEY: ${GARAGE_ACCESS_KEY_ID:-GK5144641cc4cb5c25a7c58222}
+      GARAGE_DEFAULT_SECRET_KEY: ${GARAGE_SECRET_ACCESS_KEY:-fcbdbbe03277e7b314905eba7a8af1f7a83c16387a820dea30df3772a3aba9b4}
+      GARAGE_DEFAULT_BUCKET: nx-cache
+    ports:
+      - "3900:3900" # S3 API
     volumes:
-      - minio-data:/data
+      - ./garage.toml:/etc/garage.toml:ro
+      - garage-meta:/var/lib/garage/meta
+      - garage-data:/var/lib/garage/data
     healthcheck:
-      test: ["CMD", "mc", "ready", "local"]
+      # The image has no shell; the CLI succeeds once the bucket exists.
+      test: ["CMD", "/garage", "-c", "/etc/garage.toml", "bucket", "info", "nx-cache"]
       interval: 5s
       timeout: 5s
-      retries: 5
-    networks:
-      - nx-cache-network
-
-  # Create MinIO bucket on startup
-  minio-setup:
-    image: minio/mc:latest
-    container_name: nx-cache-minio-setup
-    depends_on:
-      minio:
-        condition: service_healthy
-    entrypoint: >
-      /bin/sh -c "
-      mc alias set minio http://minio:9000 minioadmin minioadmin;
-      mc mb minio/nx-cache --ignore-existing;
-      mc anonymous set none minio/nx-cache;
-      echo 'MinIO bucket (nx-cache) created successfully';
-      exit 0;
-      "
+      retries: 10
     networks:
       - nx-cache-network
 
@@ -45,38 +39,28 @@ services:
     image: philiplehmann/nx-cache-server:latest
     container_name: nx-cache-server
     depends_on:
-      minio:
+      garage:
         condition: service_healthy
-      minio-setup:
-        condition: service_completed_successfully
     ports:
       - "3000:3000"
     environment:
+      # Same key as GARAGE_DEFAULT_ACCESS_KEY / GARAGE_DEFAULT_SECRET_KEY above
+      GARAGE_ACCESS_KEY_ID: ${GARAGE_ACCESS_KEY_ID:-GK5144641cc4cb5c25a7c58222}
+      GARAGE_SECRET_ACCESS_KEY: ${GARAGE_SECRET_ACCESS_KEY:-fcbdbbe03277e7b314905eba7a8af1f7a83c16387a820dea30df3772a3aba9b4}
       # Access tokens for different services/teams
       CI_ACCESS_TOKEN: ${CI_ACCESS_TOKEN:-ci-secret-token-change-me}
       DEV_ACCESS_TOKEN: ${DEV_ACCESS_TOKEN:-dev-secret-token-change-me}
       TEAM_ACCESS_TOKEN: ${TEAM_ACCESS_TOKEN:-team-secret-token-change-me}
-      # Optional: SSE-C customer key (base64-encoded 32-byte key, HTTPS required)
-      # MINIO_SSE_C_KEY: ${MINIO_SSE_C_KEY:-}
-      # Optional: base64-encoded MD5 of the raw key
-      # MINIO_SSE_C_KEY_MD5: ${MINIO_SSE_C_KEY_MD5:-}
     volumes:
-      # Mount the Docker-specific configuration
-      - ./config.docker.yaml:/app/config.yaml:ro
-    command: ["--config", "/app/config.yaml"]
-    healthcheck:
-      test: ["CMD", "/app/nx-cache-server", "--healthcheck"]
-      interval: 10s
-      timeout: 5s
-      retries: 3
-      start_period: 10s
+      # The image reads /nx-cache-server/config.yaml and has a built-in healthcheck.
+      - ./config.docker.yaml:/nx-cache-server/config.yaml:ro
     networks:
       - nx-cache-network
     restart: unless-stopped
 
 volumes:
-  minio-data:
-    driver: local
+  garage-meta:
+  garage-data:
 
 networks:
   nx-cache-network:

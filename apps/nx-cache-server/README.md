@@ -140,7 +140,7 @@ nx-cache-server --config config.toml
 - [`config.minimal.yaml`](examples/config.minimal.yaml) - Simplest setup for quick start
 - [`config.example.yaml`](examples/config.example.yaml) - Comprehensive example with all options
 - [`config.example.toml`](examples/config.example.toml) - Comprehensive example with all options (TOML)
-- [`docker-compose.yaml`](examples/docker-compose.yaml) - Docker Compose example with all options
+- [`docker-compose.yaml`](examples/docker-compose.yaml) - Docker Compose with a single-node [Garage](https://garagehq.deuxfleurs.fr/) as storage ([`config.docker.yaml`](examples/config.docker.yaml), [`garage.toml`](examples/garage.toml))
 - [`kustomize.yaml`](examples/kustomize.yaml) - Kubernetes example with all options
 
 ### Environment Variables
