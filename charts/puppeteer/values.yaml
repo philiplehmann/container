@@ -7,7 +7,7 @@ image:
   registry: docker.io
   repository: philiplehmann/puppeteer
   # -- Defaults to the chart's appVersion.
-  tag: "@sha256:5140c2fb7b399b3ff7317f14aaef69b84b3428a641befcd593d1cf677542c1ba"
+  tag: "@sha256:556baa1830f55364aa9b566821d93b33eb95c21cd4e7b0429a61a6e4b5530102"
   # -- Pin by digest (sha256:…); takes precedence over tag.
   digest: ""
   pullPolicy: IfNotPresent
