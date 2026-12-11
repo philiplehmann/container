@@ -1,7 +1,7 @@
 /target
 *.mmdb
-db
-
-# Keep everything in tests-data
-!tests-data/**
+/db
 openapi-spec.json
+
+# Keep the MaxMind test databases
+!tests-data/**

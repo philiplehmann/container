@@ -2,8 +2,10 @@
 name = "atlas-rs"
 version = "0.0.6"
 edition = "2024"
-
-# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+rust-version = "1.100.1"
+license = "Apache-2.0"
+publish = false
+description = "GeoIP HTTP server using MaxMind databases with automatic database updates"
 
 [lib]
 name = "atlas_rs"
@@ -25,7 +27,7 @@ serde_json = "1.0"
 tar = { version = "0.4", default-features = false }
 tokio = { version = "1", features = ["full"] }
 utoipa = "6"
-utoipa-swagger-ui = { version = "10", features = ["actix-web"] }
+utoipa-swagger-ui = { version = "10", features = ["actix-web", "vendored"] }
 
 [dev-dependencies]
 tempfile = "3"

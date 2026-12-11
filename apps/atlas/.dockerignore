@@ -1,6 +1,0 @@
-/target
-*.mmdb
-db
-
-# Keep everything in tests-data
-!tests-data/**

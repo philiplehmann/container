@@ -80,6 +80,17 @@ Office documents (text, presentations, spreadsheets) to PDF and images with ArtC
 bun nx docker-run office-pdf
 ```
 
+### atlas (Rust)
+
+GeoIP HTTP server using MaxMind databases with automatic database updates. Fork of [alisinabh/atlas](https://github.com/alisinabh/atlas), imported with its history.
+
+- [doc](https://github.com/philiplehmann/container/blob/main/apps/atlas/README.md)
+- [docker](https://hub.docker.com/r/philiplehmann/atlas)
+
+```bash
+bun nx docker-run atlas
+```
+
 ## Mailboxes Apps
 
 ### MailCatcher (Ruby)

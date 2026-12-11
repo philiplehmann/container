@@ -1,8 +1,7 @@
 # Atlas
 
-<img height="160" align="right" src="https://github.com/alisinabh/atlas/raw/main/assets/atlas-logo.png" alt="Atlas">
-
-[![Atlas CI](https://github.com/alisinabh/atlas-rs/actions/workflows/ci.yml/badge.svg)](https://github.com/alisinabh/atlas-rs)
+Fork of [alisinabh/atlas](https://github.com/alisinabh/atlas), imported with its history. Image:
+[`philiplehmann/atlas`](https://hub.docker.com/r/philiplehmann/atlas) (amd64, arm64).
 
 Atlas is a geoip HTTP service built in Rust, designed to simplify IP GeoLocation by automatically
 managing MaxMind databases. It ensures that users have up-to-date IP data without the hassle of
@@ -24,39 +23,40 @@ To run Atlas, you can choose one of the methods below.
 
 ### Using Docker (Recommended)
 
-We automatically build docker images of Atlas and push them to [docker hub](https://hub.docker.com/r/alisinabh/atlas).
-
-You can easily run our docker image which automatically downloads the latest MaxMind DB like this.
+The image downloads the latest MaxMind DB on startup if `DB_PATH` holds none:
 
 ```
 docker run -it --rm \
   -e "MAXMIND_ACCOUNT_ID={account id here}" \
   -e "MAXMIND_LICENSE_KEY={license_key_here}" \
+  -v atlas-db:/opt/atlas/db \
   -p 8080:8080 \
-  alisinabh/atlas
+  philiplehmann/atlas
 ```
 
-Same image can be used for deploying Atlas to Kubernetes or other orchestration platforms. By default, the databases will be saved at
-`/opt/atlas/db` directory. It is recommended to mount this path to a persistant storage medium to avoid downloading a new DB on every restart.
+The image runs as uid/gid 1000 on distroless (no shell). Databases are stored in `/opt/atlas/db`;
+mount a volume there to avoid downloading a new DB on every restart. There is no Docker
+`HEALTHCHECK`; probe `GET /health` instead. The Helm chart is in
+[charts/atlas](../../charts/atlas/README.md).
 
 For more configuration variables, visit [Configuration](#configuration) section.
 
-### Compiling from source
+### Development
 
-Firstly, make sure you have rustc and cargo installed. Then after cloning the repository you can
-simply run the following command to build a release binary to use in your service.
+From the workspace root:
 
 ```
-cargo build --release
+bun nx build atlas          # cargo build --release
+bun nx test atlas           # cargo tests (uses the MaxMind test databases in tests-data)
+bun nx lint atlas           # rustfmt --check + clippy, Rust version check
+bun nx serve atlas          # cargo run, databases in apps/atlas/db
+bun nx docker-test atlas    # builds the image and runs e2e/*.spec.ts against it
+bun nx docker-run atlas     # builds and runs the image on port 8080
 ```
-
-You can find the release binaries at `target/release/atlas`. Then you can run atlas by running
-`./target/release/atlas` in your terminal. Make sure that the `DB_PATH` directory already exists
-otherwise atlas crashes on startup.
 
 ## API Documentation
 
-Atlas generates OpenApi 3.0 specifications for its APIs. We host our main branch docs at https://atlas-rs.fly.dev/swagger-ui/.
+Atlas generates OpenApi 3.0 specifications for its APIs. `atlas spec` writes it to `openapi-spec.json`.
 
 You can also enable the `/swagger-ui` endpoint locally or in your deployments by setting `SWAGGER_UI_ENABLED` to `true`.
 
@@ -78,12 +78,6 @@ that atlas looks into.
 - `PORT`: Port number to serve Atlas API on. Default is `8080`.
 - `SWAGGER_UI_ENABLED`: If set to `true` swagger UI will be served on `http://{HOST}:{PORT}/swagger-ui` endpoint. Default is `false`.
 
-## Contribution
-
-Contributions to Atlas are very welcome! Before undertaking any substantial work, please consider
-opening an issue to discuss ideas and planned approaches so we can ensure we keep progress moving
-in the same direction. Always remember to be respectful of others.
-
 ## License
 
-[Apache License 2.0](/LICENSE)
+[Apache License 2.0](LICENSE)
