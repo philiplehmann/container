@@ -36,15 +36,14 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Use Bun.js
-        uses: oven-sh/setup-bun@v2
+      # node and bun from mise.toml; Rust is not needed here.
+      - name: Use node and bun
+        uses: jdx/mise-action@v5
+        env:
+          MISE_ENABLE_TOOLS: node,bun
         with:
-          bun-version-file: package.json
-
-      - name: Use Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version-file: package.json
+          install_args: node bun
+          cache_key_prefix: mise-v0-node-bun
 
       - name: Install dependencies
         run: bun install
@@ -105,15 +104,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Use Bun.js
-        uses: oven-sh/setup-bun@v2
+      # node, bun and Rust (with clippy and rustfmt) from mise.toml. Installing Rust up front matters:
+      # the Rust projects lint in parallel, and a toolchain cargo has to auto-install there gets
+      # installed by several of them at once, which leaves it without clippy.
+      - name: Use node, bun and Rust
+        uses: jdx/mise-action@v5
         with:
-          bun-version-file: package.json
-
-      - name: Use Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version-file: package.json
+          cache_key_prefix: mise-v0-all
 
       - name: install dependencies
         shell: bash
@@ -144,15 +141,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Use Bun.js
-        uses: oven-sh/setup-bun@v2
+      # node and bun from mise.toml; Rust is not needed here.
+      - name: Use node and bun
+        uses: jdx/mise-action@v5
+        env:
+          MISE_ENABLE_TOOLS: node,bun
         with:
-          bun-version-file: package.json
-
-      - name: Use Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version-file: package.json
+          install_args: node bun
+          cache_key_prefix: mise-v0-node-bun
 
       - name: Docker Setup
         uses: ./.github/actions/setup-docker
@@ -203,15 +199,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Use Bun.js
-        uses: oven-sh/setup-bun@v2
+      # node and bun from mise.toml; Rust is not needed here.
+      - name: Use node and bun
+        uses: jdx/mise-action@v5
+        env:
+          MISE_ENABLE_TOOLS: node,bun
         with:
-          bun-version-file: package.json
-
-      - name: Use Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version-file: package.json
+          install_args: node bun
+          cache_key_prefix: mise-v0-node-bun
 
       - name: Docker Setup
         uses: ./.github/actions/setup-docker

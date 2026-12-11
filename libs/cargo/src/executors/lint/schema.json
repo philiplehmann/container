@@ -93,6 +93,11 @@
       "type": "boolean",
       "description": "Run `cargo fmt --check` before clippy.",
       "default": true
+    },
+    "checkRustVersion": {
+      "type": "boolean",
+      "description": "Fail when the project's Cargo.toml rust-version, rust-toolchain(.toml), Dockerfile `FROM rust:` images or the active rustc differ from `rust` in the workspace's mise.toml (or .tool-versions).",
+      "default": true
     }
   },
   "required": []

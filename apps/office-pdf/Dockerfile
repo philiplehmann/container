@@ -49,8 +49,8 @@ ENV MNN_INCLUDE_DIR=/opt/mnn/include
 
 WORKDIR /build
 
-# Dependencies first, so source changes don't refetch them. The image's toolchain is used (keep it
-# in step with rust-toolchain.toml, which is not copied so rustup doesn't install components).
+# Dependencies first, so source changes don't refetch them. The image's toolchain is used; its
+# version must match `rust` in the root mise.toml (checked by the lint target).
 COPY apps/office-pdf/Cargo.toml apps/office-pdf/Cargo.lock ./
 RUN --mount=type=cache,target=/usr/local/cargo/registry,sharing=locked \
     --mount=type=cache,target=/usr/local/cargo/git,sharing=locked \

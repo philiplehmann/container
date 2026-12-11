@@ -17,6 +17,15 @@ All executors accept `toolchain`, `manifestPath` (default `{projectRoot}/Cargo.t
 (`build`, `test`, `lint`, `run`) also take `release`, `profile`, `features`, `allFeatures` and
 `noDefaultFeatures`.
 
+## Rust version check
+
+`lint` first checks that the project uses the Rust version of the workspace: `rust` in `[tools]`
+of the root `mise.toml` (a version string, `{ version = "…" }` or the first entry of a list), or else
+in `.tool-versions`. Compared are `rust-version` in `Cargo.toml`, the channel of a
+`rust-toolchain(.toml)`, every `FROM rust:<version>` image in the project's `Dockerfile` and the
+`rustc` that is actually active. It fails listing every mismatch; turn it off with
+`"checkRustVersion": false`. Without a `rust` entry nothing is checked.
+
 ```json
 {
   "lint": { "executor": "@riwi/cargo:lint" },

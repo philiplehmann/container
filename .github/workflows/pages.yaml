@@ -38,13 +38,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: oven-sh/setup-bun@v2
+      # node and bun from mise.toml; Rust is not needed here.
+      - name: Use node and bun
+        uses: jdx/mise-action@v5
+        env:
+          MISE_ENABLE_TOOLS: node,bun
         with:
-          bun-version-file: package.json
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: package.json
+          install_args: node bun
+          cache_key_prefix: mise-v0-node-bun
 
       - uses: azure/setup-helm@v4
         with:

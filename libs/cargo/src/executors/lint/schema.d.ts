@@ -5,4 +5,5 @@ export interface CargoLintExecutorSchema extends CargoCompileOptions {
   allTargets?: boolean;
   denyWarnings?: boolean;
   checkFormat?: boolean;
+  checkRustVersion?: boolean;
 }

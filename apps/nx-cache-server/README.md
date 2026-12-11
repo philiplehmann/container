@@ -277,7 +277,8 @@ More: https://philiplehmann.github.io/container/nx-cache-server/
 
 ## Development
 
-The server is an Nx project of this workspace; the Rust toolchain is pinned in `rust-toolchain.toml`.
+The server is an Nx project of this workspace; the Rust toolchain is `rust` in the root `mise.toml`
+(installed by [mise](https://mise.jdx.dev/)).
 
 ```bash
 bun nx build nx-cache-server          # cargo build --release

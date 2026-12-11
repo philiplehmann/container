@@ -1,0 +1,6 @@
+# Tool versions for development and CI (jdx/mise-action). The Rust version is also checked
+# against Cargo.toml rust-version and the Dockerfiles' rust:<version> images by @riwi/cargo:lint.
+[tools]
+node = "26.15.0"
+bun = "1.4.5"
+rust = { version = "1.100.1", components = "clippy,rustfmt" }

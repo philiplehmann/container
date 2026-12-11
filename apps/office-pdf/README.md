@@ -261,7 +261,7 @@ Caladea and Noto; mount or install more fonts (e.g. `fonts-noto-cjk`) for other 
 
 ## Development
 
-The toolchain is pinned in `rust-toolchain.toml` (and `.tool-versions` for mise). OCR needs a C++
+The toolchain is `rust` in the root `mise.toml` (installed by mise). OCR needs a C++
 compiler and libclang (for ocr-rs' bindgen) to build; outside Docker ocr-rs downloads a prebuilt MNN
 itself. The OCR tests need the models, which are not in git:
 

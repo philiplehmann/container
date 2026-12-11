@@ -9,6 +9,14 @@
       "matchStrings": [
         "#\\s*renovate:\\s*datasource=(?<datasource>\\S+)\\s+depName=(?<depName>\\S+)(?:\\s+packageName=(?<packageName>\\S+))?(?:\\s+versioning=(?<versioning>\\S+))?\\s*\\n[A-Z0-9_]+=(?<currentValue>\\S+)"
       ]
+    },
+    {
+      "customType": "regex",
+      "description": "rust-version of the Rust apps, kept equal to `rust` in mise.toml (checked by @riwi/cargo:lint)",
+      "managerFilePatterns": ["/(^|/)Cargo\\.toml$/"],
+      "matchStrings": ["\\nrust-version\\s*=\\s*\"(?<currentValue>[^\"]+)\""],
+      "depNameTemplate": "rust",
+      "datasourceTemplate": "rust-version"
     }
   ],
   "customDatasources": {
@@ -64,6 +72,11 @@
         "https://deb.debian.org/debian?suite=trixie-updates&components=main&binaryArch=amd64",
         "https://security.debian.org/debian-security?suite=trixie-security&components=main&binaryArch=amd64"
       ]
+    },
+    {
+      "description": "One PR for the Rust version: mise.toml, the rust:<version> build images and Cargo.toml rust-version must stay equal (checked by @riwi/cargo:lint)",
+      "matchDepNames": ["rust"],
+      "groupName": "Rust"
     }
   ]
 }
