@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>philiplehmann/container – Docker images for office documents &amp; PDF, Nx caching and mail testing</title>
-<meta name="description" content="Open-source Docker images: office-pdf converts Word, PowerPoint and Excel to PDF in milliseconds without LibreOffice, nx-cache-server is a self-hosted Nx remote cache on S3, plus development mail catchers.">
+<title>philiplehmann/container – Docker images for office documents &amp; PDF, Nx caching, GeoIP and mail testing</title>
+<meta name="description" content="Open-source Docker images: office-pdf converts Word, PowerPoint and Excel to PDF in milliseconds without LibreOffice, nx-cache-server is a self-hosted Nx remote cache on S3, atlas a self-hosted GeoIP server, plus development mail catchers.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f5bea'/%3E%3Cpath d='M10 7h9l5 5v13H10z' fill='none' stroke='white' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M19 7v5h5' fill='none' stroke='white' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/site.css">
 </head>
@@ -15,6 +15,7 @@
     <a class="brand" href="./">philiplehmann/container</a>
     <a class="link hide-sm" href="office-pdf/">Office &amp; PDF</a>
     <a class="link hide-sm" href="nx-cache-server/">Nx cache</a>
+    <a class="link hide-sm" href="atlas/">GeoIP</a>
     <a class="link hide-sm" href="mail/">Dev mail</a>
     <a class="link hide-sm" href="helm/">Helm</a>
     <a class="link" href="https://github.com/philiplehmann/container">GitHub</a>
@@ -24,7 +25,7 @@
 <header class="hero">
   <div class="wrap">
     <div class="eyebrow">Docker images · Open source</div>
-    <h1>Container images for documents, Nx caching and mail testing.</h1>
+    <h1>Container images for documents, Nx caching, GeoIP and mail testing.</h1>
     <p class="lead">
       Small, focused images built from one repository. Each one is published to Docker Hub as
       <code>philiplehmann/&lt;name&gt;</code> for <code>linux/amd64</code> and <code>linux/arm64</code>, runs as a non-root user and has a health check.
@@ -42,6 +43,12 @@
         <p>A self-hosted Nx remote cache that stores build artifacts in your own S3 or S3-compatible bucket.</p>
         <span class="count">1 image · nx-cache-server</span>
         <span class="more">Nx cache →</span>
+      </a>
+      <a class="card group-card" href="atlas/">
+        <h3>GeoIP</h3>
+        <p>IP geolocation from MaxMind databases that atlas downloads and keeps up to date by itself.</p>
+        <span class="count">1 image · atlas</span>
+        <span class="more">GeoIP →</span>
       </a>
       <a class="card group-card" href="mail/">
         <h3>Dev mail</h3>
@@ -133,6 +140,45 @@ curl --data-binary @report.docx -o report.pdf http://localhost:3000/v1/convert</
     <div class="actions">
       <a class="btn primary" href="nx-cache-server/">Set up the cache</a>
       <a class="btn" href="https://hub.docker.com/r/philiplehmann/nx-cache-server">Docker Hub</a>
+    </div>
+  </div>
+</section>
+
+<section id="atlas" class="teaser">
+  <div class="wrap">
+    <div class="eyebrow">GeoIP · atlas</div>
+    <h2>IP geolocation on your own server, always up to date.</h2>
+    <p class="muted">
+      <strong>atlas</strong> downloads the MaxMind GeoLite2 or GeoIP2 database you choose, swaps in updates without a restart and
+      answers city, country, ASN and ISP lookups for up to 50 addresses per request, without sending them to a third-party API.
+    </p>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="label">Image download</div>
+        <div class="value">16 MB</div>
+        <div class="cmp">a single Rust binary on distroless</div>
+      </div>
+      <div class="stat">
+        <div class="label">Data</div>
+        <div class="value">MaxMind</div>
+        <div class="cmp">GeoLite2 (free) or GeoIP2 databases</div>
+      </div>
+      <div class="stat">
+        <div class="label">Updates</div>
+        <div class="value">Automatic</div>
+        <div class="cmp">new databases are swapped in without a restart</div>
+      </div>
+    </div>
+
+    <div class="code"><pre>docker run --rm -p 8080:8080 \
+  -e MAXMIND_ACCOUNT_ID=… -e MAXMIND_LICENSE_KEY=… \
+  -v atlas-db:/opt/atlas/db philiplehmann/atlas
+curl http://localhost:8080/geoip/lookup/city/1.1.1.1</pre><button class="copy" type="button">Copy</button></div>
+
+    <div class="actions">
+      <a class="btn primary" href="atlas/">Set up atlas</a>
+      <a class="btn" href="https://hub.docker.com/r/philiplehmann/atlas">Docker Hub</a>
     </div>
   </div>
 </section>
