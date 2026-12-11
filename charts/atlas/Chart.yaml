@@ -1,0 +1,26 @@
+apiVersion: v2
+name: atlas
+description: "Atlas: GeoIP HTTP server using MaxMind databases with automatic database updates."
+type: application
+# Minimum chart version: charts/package.ts publishes the next patch version whenever the chart or
+# its image version changes. Bump major or minor here by hand. appVersion is replaced with the image
+# version from apps/atlas when the chart is packaged.
+version: 0.1.0
+appVersion: "0.0.6"
+home: https://philiplehmann.github.io/container/helm/#atlas
+icon: https://philiplehmann.github.io/container/assets/icon.svg
+sources:
+  - https://github.com/philiplehmann/container/tree/main/apps/atlas
+  - https://github.com/philiplehmann/container/tree/main/charts/atlas
+keywords:
+  - geoip
+  - maxmind
+  - geolocation
+  - atlas
+maintainers:
+  - name: philiplehmann
+    url: https://github.com/philiplehmann
+dependencies:
+  - name: container-common
+    version: 0.1.0
+    repository: file://../container-common

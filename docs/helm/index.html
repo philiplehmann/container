@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Helm charts – deploy the images to Kubernetes · philiplehmann/container</title>
-<meta name="description" content="Helm charts for every philiplehmann/container image: office-pdf, unoserver, pdftk, poppler-server, puppeteer, tesseract, nx-cache-server, mailcatcher, maildev and mailhog.">
+<meta name="description" content="Helm charts for every philiplehmann/container image: office-pdf, unoserver, pdftk, poppler-server, puppeteer, tesseract, nx-cache-server, atlas, mailcatcher, maildev and mailhog.">
 <link rel="icon" href="../assets/icon.svg">
 <link rel="stylesheet" href="../assets/site.css">
 </head>
@@ -58,6 +58,7 @@ helm install office-pdf philiplehmann/office-pdf</pre><button class="copy" type=
         <tr id="puppeteer"><td><a href="https://github.com/philiplehmann/container/blob/main/charts/puppeteer/README.md"><code>puppeteer</code></a></td><td>Headless Chromium, HTML to PDF</td><td class="num">3000</td><td><code>/health/*</code></td><td><code>helm install puppeteer philiplehmann/puppeteer</code></td></tr>
         <tr id="tesseract"><td><a href="https://github.com/philiplehmann/container/blob/main/charts/tesseract/README.md"><code>tesseract</code></a></td><td>Tesseract OCR</td><td class="num">3000</td><td><code>/health/*</code></td><td><code>helm install tesseract philiplehmann/tesseract</code></td></tr>
         <tr id="nx-cache-server"><td><a href="https://github.com/philiplehmann/container/blob/main/charts/nx-cache-server/README.md"><code>nx-cache-server</code></a></td><td>Nx remote cache on S3</td><td class="num">3000</td><td><code>/health</code></td><td><code>helm install nx-cache philiplehmann/nx-cache-server -f values.yaml</code></td></tr>
+        <tr id="atlas"><td><a href="https://github.com/philiplehmann/container/blob/main/charts/atlas/README.md"><code>atlas</code></a></td><td>GeoIP lookups with MaxMind databases (Rust)</td><td class="num">8080</td><td><code>/health</code></td><td><code>helm install atlas philiplehmann/atlas --set existingSecret=atlas-maxmind</code></td></tr>
         <tr id="mailcatcher"><td><a href="https://github.com/philiplehmann/container/blob/main/charts/mailcatcher/README.md"><code>mailcatcher</code></a></td><td>Dev mail (Ruby)</td><td class="num">1025, 1080</td><td><code>/</code></td><td><code>helm install mail philiplehmann/mailcatcher</code></td></tr>
         <tr id="maildev"><td><a href="https://github.com/philiplehmann/container/blob/main/charts/maildev/README.md"><code>maildev</code></a></td><td>Dev mail (Node)</td><td class="num">1025, 1080</td><td><code>/api/healthz</code></td><td><code>helm install mail philiplehmann/maildev</code></td></tr>
         <tr id="mailhog"><td><a href="https://github.com/philiplehmann/container/blob/main/charts/mailhog/README.md"><code>mailhog</code></a></td><td>Dev mail (Go)</td><td class="num">1025, 8025</td><td><code>/</code></td><td><code>helm install mail philiplehmann/mailhog</code></td></tr>

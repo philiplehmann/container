@@ -1,0 +1,15 @@
+{{- $envFrom := list }}
+{{- if .Values.secretEnv }}
+{{- $envFrom = append $envFrom (dict "secretRef" (dict "name" (include "container.fullname" .))) }}
+{{- end }}
+{{- if .Values.existingSecret }}
+{{- $envFrom = append $envFrom (dict "secretRef" (dict "name" .Values.existingSecret)) }}
+{{- end }}
+{{- $db := dict "emptyDir" (dict) }}
+{{- if .Values.persistence.enabled }}
+{{- $db = dict "persistentVolumeClaim" (dict "claimName" (.Values.persistence.existingClaim | default (include "container.fullname" .))) }}
+{{- end }}
+{{- $volumes := list (merge (dict "name" "db") $db) }}
+{{- $volumeMounts := list (dict "name" "db" "mountPath" "/opt/atlas/db") }}
+{{- $checksums := dict "checksum/secret" (toYaml .Values.secretEnv | sha256sum) }}
+{{- include "container.deployment" (dict "context" . "volumes" $volumes "volumeMounts" $volumeMounts "envFrom" $envFrom "checksums" $checksums) }}
