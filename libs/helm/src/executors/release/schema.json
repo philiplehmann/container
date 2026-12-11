@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/schema",
+  "version": 2,
+  "title": "HelmRelease executor",
+  "description": "Lint and package a chart at the version of its app's image (1, 1.2, 1.2.3 and 1.2.3-<build>), and with --push push each version as an OCI tag",
+  "type": "object",
+  "properties": {
+    "app": {
+      "type": "string",
+      "description": "Project whose image the chart deploys; its versionTarget options give the image version (appVersion)"
+    },
+    "versionTarget": {
+      "type": "string",
+      "default": "docker-push",
+      "description": "Target of the app with the @riwi/docker version options (file, versionSource, …)"
+    },
+    "chart": {
+      "type": "string",
+      "description": "Chart directory relative to the workspace root, defaults to the project root"
+    },
+    "build": {
+      "type": ["string", "integer"],
+      "description": "Build number of the -<build> version, defaults to GITHUB_RUN_NUMBER (0 when packaging only)"
+    },
+    "push": {
+      "type": "boolean",
+      "default": false,
+      "description": "Push the packaged versions to repository (needs helm registry login and a build number)"
+    },
+    "repository": {
+      "type": "string",
+      "description": "OCI repository to push to, defaults to HELM_OCI_REPOSITORY or oci://ghcr.io/philiplehmann/charts"
+    },
+    "outputPath": {
+      "type": "string",
+      "default": "dist/charts-release",
+      "description": "Directory, relative to the workspace root, the charts are packaged to as <outputPath>/<chart>/<chart>-<version>.tgz"
+    }
+  },
+  "required": ["app"]
+}

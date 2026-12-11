@@ -21,9 +21,11 @@ helm install pdftk oci://ghcr.io/philiplehmann/charts/pdftk
 
 ## Versions
 
-`appVersion` is the image version the chart deploys. A new patch version of the chart is published
-whenever the chart or its image version changes, and every published version stays available
-(`helm search repo philiplehmann/pdftk --versions`), so `--version` pins are safe.
+`appVersion` is the image version the chart deploys, and the chart version follows it: every image
+build publishes the chart as `1.2.3-<build>` (immutable) and moves `1.2.3` to it; the OCI registry
+also has the tags `1` and `1.2`. A chart change without a new image version publishes a new build.
+Every `-<build>` version stays available (`helm search repo philiplehmann/pdftk --versions --devel`),
+so pin one of those for reproducible installs.
 
 ## Ports
 

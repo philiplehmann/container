@@ -123,9 +123,9 @@ helm show values oci://ghcr.io/philiplehmann/charts/office-pdf</pre><button clas
   <div class="wrap">
     <h2>Versions and updates</h2>
     <ul>
-      <li>A chart's <code>appVersion</code> is the image version it deploys. When a new image version is built and pushed, the chart is republished with it.</li>
-      <li>Every change, to the chart or to its image version, is a new patch version of the chart. Unchanged charts keep their version.</li>
-      <li>All published versions stay in the repository and the OCI registry, so <code>--version</code> pins, Argo CD and Flux keep working: <code>helm search repo philiplehmann/office-pdf --versions</code>.</li>
+      <li>A chart's version follows the image it deploys, like the image's Docker tags. Every time an image is built and pushed, its chart is published with it: image 1.2.3 from build 42 gives the chart versions <code>1.2.3-42</code> (immutable), <code>1.2.3</code> (the latest build of 1.2.3) and, in the OCI registry, <code>1.2</code> and <code>1</code>. <code>appVersion</code> is the image version.</li>
+      <li>A change to the chart alone is published as a new build of the current image version.</li>
+      <li>All <code>-&lt;build&gt;</code> versions stay in the repository and the OCI registry, so pin one of those for reproducible installs with Argo CD or Flux. Helm treats them as pre-releases, list them with <code>helm search repo philiplehmann/office-pdf --versions --devel</code>.</li>
     </ul>
     <div class="code"><pre>helm repo update
 helm upgrade office-pdf philiplehmann/office-pdf --reuse-values</pre><button class="copy" type="button">Copy</button></div>

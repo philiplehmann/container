@@ -15,13 +15,11 @@ helm install office-pdf philiplehmann/office-pdf
 
 The same charts are pushed to `oci://ghcr.io/philiplehmann/charts/<chart>` (`helm install office-pdf oci://ghcr.io/philiplehmann/charts/office-pdf`).
 
-The charts share their templates through the `container-common` library chart. `bun nx run charts:helm-lint` lints them. `bun nx run charts:helm-package` downloads the published repository and packages the charts into `dist/charts`:
+The charts share their templates through the `container-common` library chart. Each chart is an Nx project (`<chart>-chart`, e.g. `atlas-chart`) with a `helm-release` target (`@riwi/helm:release`, `libs/helm`): `bun nx run-many -t helm-release` lints the charts and packages them into `dist/charts-release`.
 
-- `appVersion` is each chart's image version (from `apps/<app>/.env.docker`), so Renovate bumps reach the charts.
-- A chart whose content or image version differs from its latest published version gets the next patch version; unchanged charts are not republished. The `version` in `Chart.yaml` is the minimum, bump major or minor there by hand.
-- Every published version is kept in the index. New versions are listed in `dist/charts-new.txt` and pushed with `bun nx run charts:helm-push`.
-
-The Pages workflow runs this after CI on `main` has pushed the images, then pushes the new versions to ghcr.io and deploys the site.
+- Chart versions follow the image, like its Docker tags: image 1.2.3 and build 42 (`GITHUB_RUN_NUMBER`) give the chart versions `1`, `1.2`, `1.2.3` and `1.2.3-42`; with `--push` each is pushed to `oci://ghcr.io/philiplehmann/charts/<chart>`. `1.2.3-42` is immutable, the others move to the latest build. `appVersion` is the image version, read from the app's `docker-push` options like the image tags, so Renovate bumps reach the charts. The `version` in `Chart.yaml` is a placeholder.
+- A chart project depends on its app and on `container-common-chart`, so it is affected by an image change as well as by a chart change. CI's `charts` job releases the affected charts after the images are pushed.
+- The Pages workflow (`bun nx run charts:helm-repo`, `@riwi/helm:repo`) mirrors the registry into the HTTP repository after CI: every published version is kept, the full-version tags (`1.2.3`, `1.2.3-42`) are added, and a moved `1.2.3` replaces the published one.
 
 ## Wrapper Apps
 

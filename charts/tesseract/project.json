@@ -1,0 +1,15 @@
+{
+  "name": "tesseract-chart",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "tags": [],
+  "implicitDependencies": ["tesseract", "container-common-chart"],
+  "targets": {
+    "helm-release": {
+      "executor": "@riwi/helm:release",
+      "options": {
+        "app": "tesseract"
+      }
+    }
+  }
+}

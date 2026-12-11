@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - charts/**
+      - apps/*/Cargo.toml
+      - libs/helm/**
       - apps/*/.env.docker
       - apps/*/project.json
       - .github/workflows/helm.yaml
@@ -34,6 +36,6 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      # Lints every chart and packages them with the image versions, as the Pages deploy does.
+      # Lints every chart and packages it at its release versions, as CI does after an image build.
       - name: Package Helm charts
-        run: bun nx run charts:helm-package --skip-nx-cache
+        run: bun nx run-many --target helm-release --skip-nx-cache
