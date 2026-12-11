@@ -5,40 +5,79 @@
   "projectType": "application",
   "tags": [],
   "targets": {
+    "install": {
+      "executor": "@riwi/cargo:install",
+      "options": {
+        "locked": true
+      }
+    },
+    "build": {
+      "executor": "@riwi/cargo:build",
+      "options": {
+        "release": true,
+        "locked": true
+      }
+    },
+    "serve": {
+      "executor": "@riwi/cargo:run",
+      "options": {
+        "runArgs": ["--config", "config.yaml"]
+      }
+    },
+    "test": {
+      "executor": "@riwi/cargo:test",
+      "options": {
+        "locked": true
+      }
+    },
     "lint": {
-      "executor": "@riwi/biomejs:lint",
-      "outputs": ["{options.outputFile}"]
+      "executor": "@riwi/cargo:lint",
+      "options": {
+        "locked": true
+      }
     },
     "typecheck": {
-      "executor": "@riwi/tsc:typecheck"
+      "executor": "@riwi/tsc:typecheck",
+      "options": {
+        "tsconfig": "tsconfig.json"
+      }
+    },
+    "format": {
+      "executor": "@riwi/cargo:format"
     },
     "docker-test": {
       "executor": "@riwi/bun:test",
       "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
       "dependsOn": ["docker-build-test"],
-      "options": {}
+      "options": {
+        "include": "e2e/**/*.spec.ts",
+        "exclude": "**/node_modules/**"
+      }
     },
     "docker-build-test": {
       "executor": "@riwi/docker:test",
       "options": {
         "tag": "philiplehmann/nx-cache-server:test",
-        "file": "apps/nx-cache-server/Dockerfile"
+        "file": "apps/nx-cache-server/Dockerfile",
+        "exportStage": "binary",
+        "exportDir": "dist/docker-binary/nx-cache-server"
       }
     },
     "docker-push": {
       "executor": "@riwi/docker:build",
-      "dependsOn": ["build"],
       "options": {
         "platforms": ["amd64", "arm64"],
         "tags": ["philiplehmann/nx-cache-server:auto"],
         "file": "apps/nx-cache-server/Dockerfile",
         "versionSource": "env",
-        "versionSourceEnv": "NX_CACHE_SERVER_VERSION"
+        "versionSourceEnv": "NX_CACHE_SERVER_VERSION",
+        "buildContexts": {
+          "binary": "dist/docker-binary/nx-cache-server"
+        }
       }
     },
     "docker-run": {
       "executor": "@riwi/docker:run",
-      "dependsOn": ["build"],
       "options": {
         "image": "philiplehmann/nx-cache-server:run",
         "file": "apps/nx-cache-server/Dockerfile",
