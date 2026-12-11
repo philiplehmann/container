@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/schema",
+  "version": 2,
+  "title": "HelmRepo executor",
+  "description": "Build a Helm HTTP repository (index.yaml + .tgz) as a mirror of the OCI registry the @riwi/helm:release targets push to, keeping every version published at repoUrl",
+  "type": "object",
+  "properties": {
+    "repoUrl": {
+      "type": "string",
+      "description": "URL the repository is published at; the published index and charts are downloaded from it"
+    },
+    "repository": {
+      "type": "string",
+      "description": "OCI repository to mirror, defaults to HELM_OCI_REPOSITORY or oci://ghcr.io/philiplehmann/charts. GITHUB_TOKEN is used to read it when set"
+    },
+    "outputPath": {
+      "type": "string",
+      "default": "dist/charts",
+      "description": "Directory, relative to the workspace root, the repository is written to"
+    }
+  },
+  "required": ["repoUrl"]
+}

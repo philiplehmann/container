@@ -1,0 +1,15 @@
+{
+  "name": "nx-cache-server-chart",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "tags": [],
+  "implicitDependencies": ["nx-cache-server", "container-common-chart"],
+  "targets": {
+    "helm-release": {
+      "executor": "@riwi/helm:release",
+      "options": {
+        "app": "nx-cache-server"
+      }
+    }
+  }
+}

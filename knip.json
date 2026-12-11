@@ -37,5 +37,5 @@
     "playwright",
     "typescript-7"
   ],
-  "ignoreBinaries": ["pdftotext", "pdftohtml", "tesseract", "unoconvert", "unoserver", "rustc"]
+  "ignoreBinaries": ["pdftotext", "pdftohtml", "tesseract", "unoconvert", "unoserver", "rustc", "helm"]
 }

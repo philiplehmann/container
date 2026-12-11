@@ -1,9 +1,8 @@
 name: Pages
 
-# Publishes docs/ and the Helm chart repository (charts/ packaged into /charts/index.yaml) to GitHub
-# Pages, and pushes new chart versions to oci://ghcr.io/philiplehmann/charts. Also runs after CI on
-# main, so new image versions (apps/*/.env.docker) reach the charts' appVersion only once their
-# images are pushed.
+# Publishes docs/ and the Helm chart repository (/charts/index.yaml) to GitHub Pages. CI pushes the
+# charts to oci://ghcr.io/philiplehmann/charts after their images; this mirrors them into the HTTP
+# repository, so it also runs after CI on main.
 on:
   push:
     branches: [main]
@@ -21,7 +20,7 @@ permissions:
   contents: read
   pages: write
   id-token: write
-  packages: write
+  packages: read
 
 concurrency:
   group: pages
@@ -54,17 +53,12 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      # Downloads the published repository, keeps every published version and packages a new patch
-      # version of each chart whose content or image version changed (listed in dist/charts-new.txt).
-      - name: Package Helm charts
-        run: bun nx run charts:helm-package --skip-nx-cache
-
-      # Before the Pages deploy: if the push fails, the versions are not published and the next run
-      # packages them again.
-      - name: Push new chart versions to ghcr.io/philiplehmann/charts
-        run: |
-          echo "${{ secrets.GITHUB_TOKEN }}" | helm registry login ghcr.io --username "${{ github.actor }}" --password-stdin
-          bun nx run charts:helm-push --skip-nx-cache
+      # Downloads the published repository, keeps every published version and adds the full-version
+      # tags (1.0.0, 1.0.0-<build>) of ghcr.io/philiplehmann/charts/* that are new or have moved.
+      - name: Mirror Helm charts from ghcr.io/philiplehmann/charts
+        run: bun nx run charts:helm-repo --skip-nx-cache
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Assemble site
         run: |

@@ -1,0 +1,14 @@
+{
+  "executors": {
+    "release": {
+      "implementation": "./src/executors/release/executor",
+      "schema": "./src/executors/release/schema.json",
+      "description": "package a chart at its app's image version (1, 1.2, 1.2.3, 1.2.3-<build>) and push it to an OCI registry"
+    },
+    "repo": {
+      "implementation": "./src/executors/repo/executor",
+      "schema": "./src/executors/repo/schema.json",
+      "description": "mirror the charts in an OCI registry into a Helm HTTP repository"
+    }
+  }
+}

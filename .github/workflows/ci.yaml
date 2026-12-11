@@ -30,6 +30,8 @@ jobs:
       has-affected-lint: ${{ steps.get-affected.outputs.has-affected-lint }}
       has-affected-test: ${{ steps.get-affected.outputs.has-affected-test }}
       has-affected-build: ${{ steps.get-affected.outputs.has-affected-build }}
+      chart-projects: ${{ steps.get-affected.outputs.chart-projects }}
+      has-affected-chart: ${{ steps.get-affected.outputs.has-affected-chart }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -68,6 +70,12 @@ jobs:
           # Get affected projects for build targets
           BUILD_PROJECTS=$(bun nx show projects --affected --base=${{ env.NX_BASE }} --head=${{ env.NX_HEAD }} --withTarget=docker-push --json 2>/dev/null || echo "[]")
           echo "Affected projects for build: $BUILD_PROJECTS"
+
+          # Get affected chart projects (charts/<chart>, affected by the chart, container-common and its app)
+          CHART_PROJECTS=$(bun nx show projects --affected --base=${{ env.NX_BASE }} --head=${{ env.NX_HEAD }} --withTarget=helm-release --json 2>/dev/null || echo "[]")
+          echo "Affected projects for chart release: $CHART_PROJECTS"
+          echo "chart-projects=$(echo $CHART_PROJECTS | jq -r 'join(",")')" >> $GITHUB_OUTPUT
+          echo "has-affected-chart=$(echo $CHART_PROJECTS | jq 'length > 0')" >> $GITHUB_OUTPUT
 
           # Check if there are affected projects
           HAS_LINT=$(echo $LINT_PROJECTS | jq 'length > 0')
@@ -236,3 +244,47 @@ jobs:
           subject-name: ${{ steps.image.outputs.name }}
           subject-digest: ${{ steps.image.outputs.digest }}
           push-to-registry: true
+
+  # Releases the affected charts once their images are pushed: an app's chart is affected by the app,
+  # so it is published with every image build, and on its own when only the chart changed. Runs when
+  # lint, test or build were skipped (nothing affected), not when one of them failed.
+  charts:
+    runs-on: ubuntu-26.04
+    if: >-
+      always() && !cancelled() && !contains(needs.*.result, 'failure')
+      && github.ref == 'refs/heads/main' && needs.nx-sha.outputs.has-affected-chart == 'true'
+    permissions:
+      contents: "read"
+      packages: "write"
+    needs:
+      - nx-sha
+      - lint
+      - test
+      - build
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # node and bun from mise.toml; Rust is not needed here.
+      - name: Use node and bun
+        uses: jdx/mise-action@v5
+        env:
+          MISE_ENABLE_TOOLS: node,bun
+        with:
+          install_args: node bun
+          cache_key_prefix: mise-v0-node-bun
+
+      - uses: azure/setup-helm@v4
+        with:
+          version: v4.3.3
+
+      - name: install dependencies
+        shell: bash
+        run: bun install
+
+      # Each chart is pushed as 1, 1.0, 1.0.0 and 1.0.0-<run number> of its image version to
+      # oci://ghcr.io/philiplehmann/charts. The Pages workflow mirrors them afterwards.
+      - name: Release Helm charts ${{ needs.nx-sha.outputs.chart-projects }}
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | helm registry login ghcr.io --username "${{ github.actor }}" --password-stdin
+          bun nx run-many --projects ${{ needs.nx-sha.outputs.chart-projects }} --target helm-release --push --parallel=1

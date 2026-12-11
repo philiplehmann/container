@@ -1,0 +1,15 @@
+{
+  "name": "puppeteer-chart",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "tags": [],
+  "implicitDependencies": ["puppeteer", "container-common-chart"],
+  "targets": {
+    "helm-release": {
+      "executor": "@riwi/helm:release",
+      "options": {
+        "app": "puppeteer"
+      }
+    }
+  }
+}

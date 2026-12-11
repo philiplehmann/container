@@ -2,9 +2,8 @@ apiVersion: v2
 name: atlas
 description: "Atlas: GeoIP HTTP server using MaxMind databases with automatic database updates."
 type: application
-# Minimum chart version: charts/package.ts publishes the next patch version whenever the chart or
-# its image version changes. Bump major or minor here by hand. appVersion is replaced with the image
-# version from apps/atlas when the chart is packaged.
+# Placeholder: the helm-release target (@riwi/helm:release, project.json) publishes the chart at the
+# image version from apps/atlas (1, 1.0, 1.0.0 and 1.0.0-<build>), appVersion is the image version.
 version: 0.1.0
 appVersion: "0.1.0"
 home: https://philiplehmann.github.io/container/helm/#atlas
