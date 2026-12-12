@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Helm charts – deploy the images to Kubernetes · philiplehmann/container</title>
-<meta name="description" content="Helm charts for every philiplehmann/container image: office-pdf, unoserver, pdftk, poppler-server, puppeteer, tesseract, nx-cache-server, atlas, mailcatcher, maildev and mailhog.">
+<meta name="description" content="Helm charts for every philiplehmann/container image: office-pdf, unoserver, pdftk, poppler-server, puppeteer, tesseract, nx-cache-server, mailcatcher, maildev and mailhog.">
 <link rel="icon" href="../assets/icon.svg">
 <link rel="stylesheet" href="../assets/site.css">
 </head>
@@ -15,7 +15,6 @@
     <a class="brand" href="../">philiplehmann/container</a>
     <a class="link hide-sm" href="../office-pdf/">Office &amp; PDF</a>
     <a class="link hide-sm" href="../nx-cache-server/">Nx cache</a>
-    <a class="link hide-sm" href="../atlas/">GeoIP</a>
     <a class="link hide-sm" href="../mail/">Dev mail</a>
     <a class="link active" href="./">Helm</a>
     <a class="link" href="https://github.com/philiplehmann/container">GitHub</a>
@@ -59,7 +58,6 @@ helm install office-pdf philiplehmann/office-pdf</pre><button class="copy" type=
         <tr id="puppeteer"><td><a href="https://github.com/philiplehmann/container/blob/main/charts/puppeteer/README.md"><code>puppeteer</code></a></td><td>Headless Chromium, HTML to PDF</td><td class="num">3000</td><td><code>/health/*</code></td><td><code>helm install puppeteer philiplehmann/puppeteer</code></td></tr>
         <tr id="tesseract"><td><a href="https://github.com/philiplehmann/container/blob/main/charts/tesseract/README.md"><code>tesseract</code></a></td><td>Tesseract OCR</td><td class="num">3000</td><td><code>/health/*</code></td><td><code>helm install tesseract philiplehmann/tesseract</code></td></tr>
         <tr id="nx-cache-server"><td><a href="https://github.com/philiplehmann/container/blob/main/charts/nx-cache-server/README.md"><code>nx-cache-server</code></a></td><td>Nx remote cache on S3</td><td class="num">3000</td><td><code>/health</code></td><td><code>helm install nx-cache philiplehmann/nx-cache-server -f values.yaml</code></td></tr>
-        <tr id="atlas"><td><a href="https://github.com/philiplehmann/container/blob/main/charts/atlas/README.md"><code>atlas</code></a></td><td>GeoIP lookups with MaxMind databases (Rust)</td><td class="num">8080</td><td><code>/health</code></td><td><code>helm install atlas philiplehmann/atlas --set existingSecret=atlas-maxmind</code></td></tr>
         <tr id="mailcatcher"><td><a href="https://github.com/philiplehmann/container/blob/main/charts/mailcatcher/README.md"><code>mailcatcher</code></a></td><td>Dev mail (Ruby)</td><td class="num">1025, 1080</td><td><code>/</code></td><td><code>helm install mail philiplehmann/mailcatcher</code></td></tr>
         <tr id="maildev"><td><a href="https://github.com/philiplehmann/container/blob/main/charts/maildev/README.md"><code>maildev</code></a></td><td>Dev mail (Node)</td><td class="num">1025, 1080</td><td><code>/api/healthz</code></td><td><code>helm install mail philiplehmann/maildev</code></td></tr>
         <tr id="mailhog"><td><a href="https://github.com/philiplehmann/container/blob/main/charts/mailhog/README.md"><code>mailhog</code></a></td><td>Dev mail (Go)</td><td class="num">1025, 8025</td><td><code>/</code></td><td><code>helm install mail philiplehmann/mailhog</code></td></tr>
@@ -79,7 +77,6 @@ helm install office-pdf philiplehmann/office-pdf</pre><button class="copy" type=
       <li><strong>Service</strong> with every port of the image (SMTP and web for the mail images).</li>
       <li><strong>ServiceAccount</strong> without a mounted token. Optional: <strong>Ingress</strong>, <strong>HorizontalPodAutoscaler</strong>, <strong>PodDisruptionBudget</strong>.</li>
       <li><strong>nx-cache-server</strong> also renders its <code>config.yaml</code> into a ConfigMap and keeps tokens and S3 keys in a Secret; pods restart when either changes.</li>
-      <li><strong>atlas</strong> keeps the MaxMind credentials in a Secret and its databases in an <code>emptyDir</code>, or with <code>persistence.enabled</code> in a PersistentVolumeClaim.</li>
     </ul>
   </div>
 </section>
@@ -169,16 +166,6 @@ existingSecret: nx-cache-secrets</pre><button class="copy" type="button">Copy</b
 helm install nx-cache-server philiplehmann/nx-cache-server -f values.yaml</pre><button class="copy" type="button">Copy</button></div>
     <p class="muted">Every bucket needs <code>endpointUrl</code> and a static access key, also on AWS: IAM roles for service accounts are not supported. For MinIO, Garage or another S3-compatible store point <code>endpointUrl</code> at it and set <code>forcePathStyle: true</code>. More: <a href="../nx-cache-server/#helm">nx-cache-server install with Helm</a>.</p>
 
-    <h3>GeoIP with a persistent database</h3>
-    <div class="code"><pre class="nowrap">kubectl create secret generic atlas-maxmind \
-  --from-literal=MAXMIND_ACCOUNT_ID=123456 \
-  --from-literal=MAXMIND_LICENSE_KEY=…
-helm install atlas philiplehmann/atlas \
-  --set existingSecret=atlas-maxmind \
-  --set persistence.enabled=true \
-  --set strategy.type=Recreate</pre><button class="copy" type="button">Copy</button></div>
-    <p class="muted">The volume keeps the database across restarts, so new pods don't download it again. More: <a href="../atlas/#helm">atlas install with Helm</a>.</p>
-
     <h3>Dev mail next to your app</h3>
     <div class="code"><pre class="nowrap">helm install mail philiplehmann/maildev
 <span class="c"># SMTP: mail-maildev:1025 · web: kubectl port-forward svc/mail-maildev 1080</span></pre><button class="copy" type="button">Copy</button></div>
@@ -223,7 +210,7 @@ volumeMounts:
         <tr><td><code>autoscaling.*</code></td><td>disabled</td><td>HPA on CPU and/or memory utilisation</td></tr>
         <tr><td><code>podDisruptionBudget.*</code></td><td>disabled</td><td><code>minAvailable</code> or <code>maxUnavailable</code></td></tr>
         <tr><td><code>startupProbe</code>, <code>livenessProbe</code>, <code>readinessProbe</code></td><td>health endpoints</td><td>Replace or set to <code>null</code> to remove</td></tr>
-        <tr><td><code>podSecurityContext</code>, <code>securityContext</code></td><td>non-root, no capabilities</td><td>office-pdf, nx-cache-server, atlas and mailhog also run with a read-only root filesystem</td></tr>
+        <tr><td><code>podSecurityContext</code>, <code>securityContext</code></td><td>non-root, no capabilities</td><td>office-pdf, nx-cache-server and mailhog also run with a read-only root filesystem</td></tr>
         <tr><td><code>volumes</code>, <code>volumeMounts</code></td><td><code>[]</code></td><td>Extra volumes, e.g. fonts or <code>direct-fs</code> directories</td></tr>
         <tr><td><code>nodeSelector</code>, <code>tolerations</code>, <code>affinity</code>, <code>topologySpreadConstraints</code></td><td>–</td><td>Scheduling</td></tr>
         <tr><td><code>initContainers</code>, <code>sidecars</code></td><td><code>[]</code></td><td>Extra containers</td></tr>

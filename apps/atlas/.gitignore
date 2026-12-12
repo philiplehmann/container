@@ -1,7 +1,0 @@
-/target
-*.mmdb
-/db
-openapi-spec.json
-
-# Keep the MaxMind test databases
-!tests-data/**

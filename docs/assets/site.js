@@ -39,13 +39,6 @@ const IMAGES = {
     env: '-v ./config.yaml:/nx-cache-server/config.yaml:ro -e CI_ACCESS_TOKEN=change-me ',
     text: 'Self-hosted Nx remote cache backed by S3 or S3-compatible storage.',
   },
-  atlas: {
-    size: 16,
-    ports: [8080],
-    src: 'atlas',
-    env: '-e MAXMIND_ACCOUNT_ID=… -e MAXMIND_LICENSE_KEY=… -v atlas-db:/opt/atlas/db ',
-    text: 'GeoIP lookups with MaxMind databases that update themselves.',
-  },
   mailcatcher: {
     size: 86,
     ports: [1025, 1080],
