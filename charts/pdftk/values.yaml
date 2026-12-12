@@ -7,7 +7,7 @@ image:
   registry: docker.io
   repository: philiplehmann/pdftk
   # -- Defaults to the chart's appVersion.
-  tag: "@sha256:7371e951fdb0ba33f30279b3467499a02f6dd0f3ae38b3c28e68ef263a5c1c57"
+  tag: "@sha256:1f48af271ac1746f65278ce9638a7d441f09ef9b851a38c81c4a5858c8cf215a"
   # -- Pin by digest (sha256:…); takes precedence over tag.
   digest: ""
   pullPolicy: IfNotPresent
