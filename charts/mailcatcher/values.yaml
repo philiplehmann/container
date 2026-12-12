@@ -8,7 +8,7 @@ image:
   registry: docker.io
   repository: philiplehmann/mailcatcher
   # -- Defaults to the chart's appVersion.
-  tag: "@sha256:12271368776525ffb6cc4f41528db096b0921bcc4d79245c8cfed2949da3be51"
+  tag: "@sha256:11ed52107e79a516a9c5505262846f68a1c0f004a0ebc46b41da249f269acb29"
   # -- Pin by digest (sha256:…); takes precedence over tag.
   digest: ""
   pullPolicy: IfNotPresent
