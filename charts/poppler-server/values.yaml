@@ -7,7 +7,7 @@ image:
   registry: docker.io
   repository: philiplehmann/poppler-server
   # -- Defaults to the chart's appVersion.
-  tag: "@sha256:85ec8d28c098eef8a6993872d4a64ffa26325eae1714388f6a7e237ec8ae3ec6"
+  tag: "@sha256:996bd30ef715a3fa9bf4412de1e9142df4c560cc0c9bcb1998d21e0954df8f89"
   # -- Pin by digest (sha256:…); takes precedence over tag.
   digest: ""
   pullPolicy: IfNotPresent
