@@ -7,7 +7,7 @@ image:
   registry: docker.io
   repository: philiplehmann/nx-cache-server
   # -- Defaults to the chart's appVersion.
-  tag: "@sha256:53b09f2cf200b6e16424f668ce891cec607c343f5fd69ad871ef9cf396739337"
+  tag: "@sha256:e4771febe184e573f5ab33d8cc1b28fd69f433db322a50ec35b6c2f1f56decf1"
   # -- Pin by digest (sha256:…); takes precedence over tag.
   digest: ""
   pullPolicy: IfNotPresent
