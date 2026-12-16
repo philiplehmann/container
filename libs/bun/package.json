@@ -16,5 +16,8 @@
     "executors.json",
     "src/**/*",
     "README.md"
-  ]
+  ],
+  "peerDependencies": {
+    "@nx/devkit": ">= 21.0.0"
+  }
 }

@@ -6,4 +6,6 @@ export interface BunBuildExecutorSchema {
   format: 'esm' | 'cjs' | 'iife';
   packages: 'bundle' | 'external';
   tsConfig?: string;
+  define?: Record<string, string>;
+  generatePackageJson?: boolean;
 }

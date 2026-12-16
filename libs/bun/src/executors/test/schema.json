@@ -15,6 +15,11 @@
       "description": "glob pattern for test files to exclude",
       "default": "**/e2e/**"
     },
+    "cwd": {
+      "type": "string",
+      "description": "Directory to run `bun test` in, which is where bun reads bunfig.toml (e.g. test preloads) from. Supports {projectRoot} and {workspaceRoot}.",
+      "default": "{projectRoot}"
+    },
     "testNamePattern": {
       "type": "string",
       "description": "Run only tests with a name that matches the given regex."
@@ -93,7 +98,7 @@
     },
     "env": {
       "type": "object",
-      "description": "Environment variables to set for the test process",
+      "description": "Environment variables to set for the test process; they override variables of the same name in the environment",
       "additionalProperties": {
         "type": "string"
       }

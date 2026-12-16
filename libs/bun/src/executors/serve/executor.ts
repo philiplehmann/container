@@ -1,11 +1,11 @@
 import type { Executor } from '@nx/devkit';
-import { promiseSpawn, replacePlaceholders } from '../../../../nx/src/index.ts';
+import { promiseSpawn, resolvePlaceholders } from '../../../../nx/src/index.ts';
 import type { BunServeExecutorSchema } from './schema';
 
 const bunBuildExecutor: Executor<BunServeExecutorSchema> = async ({ entrypoint }, context) => {
-  const replace = replacePlaceholders(context);
+  const resolvePath = resolvePlaceholders(context);
 
-  const args = ['run', '--watch', replace(entrypoint)];
+  const args = ['run', '--watch', resolvePath(entrypoint)];
   try {
     await promiseSpawn('bun', args, {
       cwd: context.root,

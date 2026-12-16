@@ -43,6 +43,18 @@
     "tsConfig": {
       "type": "string",
       "description": "Path to the TypeScript configuration file"
+    },
+    "define": {
+      "type": "object",
+      "description": "Replace global identifiers at build time, like `bun build --define`. Values are JS expressions, so strings need their own quotes: { \"process.env.NODE_ENV\": \"\\\"production\\\"\" }",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "generatePackageJson": {
+      "type": "boolean",
+      "description": "Write a package.json into the output directory (for publishable libraries). Turn off for applications.",
+      "default": true
     }
   },
   "required": []

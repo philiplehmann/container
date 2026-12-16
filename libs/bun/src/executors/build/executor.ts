@@ -1,8 +1,8 @@
 import { existsSync } from 'node:fs';
 import { copyFile, glob, rm } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { relative, resolve } from 'node:path';
 import { type Executor, readJsonFile, writeJsonFile } from '@nx/devkit';
-import { projectRoot as getProjectRoot, promiseSpawn, replacePlaceholders } from '../../../../nx/src/index.ts';
+import { projectRoot as getProjectRoot, promiseSpawn, resolvePlaceholders } from '../../../../nx/src/index.ts';
 import type { BunBuildExecutorSchema } from './schema';
 
 type PackageJsonExports = {
@@ -67,14 +67,16 @@ const patchBuiltPackageJson = (
 };
 
 const bunBuildExecutor: Executor<BunBuildExecutorSchema> = async (
-  { entrypoints, outdir, target, format, packages, assets },
+  { entrypoints, outdir, target, format, packages, assets, define = {}, generatePackageJson = true },
   context,
 ) => {
-  const replace = replacePlaceholders(context);
+  const resolvePath = resolvePlaceholders(context);
+  // Paths relative to the workspace root, wherever nx was started from.
+  const replace = (path: string) => relative(context.root, resolvePath(path));
   const projectRoot = getProjectRoot(context);
-  const globEntrypoints = await Array.fromAsync(glob(entrypoints.map(replace)));
-  const globAssets = await Array.fromAsync(glob((assets ?? []).map(replace)));
-  const outDir = replace(outdir);
+  const globEntrypoints = await Array.fromAsync(glob(entrypoints.map(replace), { cwd: context.root }));
+  const globAssets = await Array.fromAsync(glob((assets ?? []).map(replace), { cwd: context.root }));
+  const outDir = resolvePath(outdir);
 
   await rm(outDir, { recursive: true, force: true });
 
@@ -89,7 +91,8 @@ const bunBuildExecutor: Executor<BunBuildExecutorSchema> = async (
     '--packages',
     packages,
     '--root',
-    resolve(projectRoot),
+    resolve(context.root, projectRoot),
+    ...Object.entries(define).map(([key, value]) => `--define=${key}=${value}`),
     ...globEntrypoints,
   ];
   try {
@@ -115,6 +118,10 @@ const bunBuildExecutor: Executor<BunBuildExecutorSchema> = async (
       console.error(e.message);
     }
     return { success: false };
+  }
+
+  if (!generatePackageJson) {
+    return { success: true };
   }
 
   try {

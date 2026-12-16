@@ -1,7 +1,7 @@
 import { glob } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import type { Executor } from '@nx/devkit';
-import { projectRoot, promiseSpawn } from '../../../../nx/src/index.ts';
+import { promiseSpawn, resolvePlaceholders } from '../../../../nx/src/index.ts';
 import type { NodeTestExecutorSchema } from './schema';
 
 const asyncToArray = async <T>(asyncIterable: AsyncIterable<T>): Promise<T[]> => {
@@ -16,6 +16,7 @@ const bunTestExecutor: Executor<NodeTestExecutorSchema> = async (
   {
     include: includePattern,
     exclude: excludePattern,
+    cwd = '{projectRoot}',
     testNamePattern,
     timeout,
     updateSnapshots,
@@ -38,7 +39,8 @@ const bunTestExecutor: Executor<NodeTestExecutorSchema> = async (
   },
   context,
 ) => {
-  const root = projectRoot(context);
+  const resolvePath = resolvePlaceholders(context);
+  const root = resolvePath('{projectRoot}');
   try {
     const args = ['--bun', 'test'];
 
@@ -94,8 +96,8 @@ const bunTestExecutor: Executor<NodeTestExecutorSchema> = async (
       args.push(`--test-name-pattern=${testNamePattern}`);
     }
 
-    const includeFiles = await asyncToArray(glob(resolve(root ?? context.root, includePattern)));
-    const excludeFiles = await asyncToArray(glob(resolve(root ?? context.root, excludePattern)));
+    const includeFiles = await asyncToArray(glob(resolve(root, includePattern)));
+    const excludeFiles = await asyncToArray(glob(resolve(root, excludePattern)));
     const withoutExcluded = includeFiles.filter((p) => !excludeFiles.includes(p));
 
     if (withoutExcluded.length === 0) {
@@ -107,10 +109,10 @@ const bunTestExecutor: Executor<NodeTestExecutorSchema> = async (
 
     args.push(...withoutExcluded);
 
-    console.log(`Executing tests for project in ${root ?? context.root} with tests: [${withoutExcluded.join(',')}]`);
+    console.log(`Executing tests for project in ${root} with tests: [${withoutExcluded.join(',')}]`);
     await promiseSpawn('bun', args, {
-      env: { ...env, ...process.env },
-      cwd: root,
+      env: { ...process.env, ...env },
+      cwd: resolvePath(cwd),
     });
     return {
       success: true,
