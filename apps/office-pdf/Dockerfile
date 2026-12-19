@@ -10,7 +10,7 @@
 
 # The OCR models (PP-OCRv6 small), checksummed by the script. Architecture independent, so fetched
 # on the build platform.
-FROM --platform=$BUILDPLATFORM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS models
+FROM --platform=$BUILDPLATFORM debian:trixie-slim@sha256:353279db7fe205451ab3aaf24621c31ce51c344b72fc8a1e9e8003dc03833747 AS models
 RUN --mount=type=cache,target=/var/lib/apt/lists,sharing=locked \
     --mount=type=cache,target=/var/cache/apt,sharing=locked \
     rm -f /etc/apt/apt.conf.d/docker-clean && \
@@ -49,7 +49,7 @@ RUN arch="$(uname -m)" && \
 ENV MNN_LIB_DIR=/opt/mnn/lib
 ENV MNN_INCLUDE_DIR=/opt/mnn/include
 
-FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
+FROM debian:trixie-slim@sha256:353279db7fe205451ab3aaf24621c31ce51c344b72fc8a1e9e8003dc03833747
 
 ARG TARGETARCH
 
