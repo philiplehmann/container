@@ -16,5 +16,8 @@
     "executors.json",
     "src/**/*",
     "README.md"
-  ]
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
 }
