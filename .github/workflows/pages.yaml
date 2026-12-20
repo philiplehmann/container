@@ -1,27 +1,19 @@
 name: Pages
 
-# Publishes docs/ and the Helm chart repository (charts/ packaged into /charts/index.yaml) to GitHub
-# Pages, and pushes new chart versions to oci://ghcr.io/philiplehmann/charts. Also runs after CI on
-# main, so new image versions (apps/*/.env.docker) reach the charts' appVersion only once their
-# images are pushed.
+# Publishes docs/ to GitHub Pages. The Helm charts are published to oci://ghcr.io/philiplehmann/charts
+# by the Helm workflow.
 on:
   push:
     branches: [main]
     paths:
       - docs/**
-      - charts/**
       - .github/workflows/pages.yaml
-  workflow_run:
-    workflows: [CI]
-    types: [completed]
-    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
   pages: write
   id-token: write
-  packages: write
 
 concurrency:
   group: pages
@@ -29,7 +21,6 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     environment:
@@ -38,43 +29,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # node and bun from mise.toml; Rust is not needed here.
-      - name: Use node and bun
-        uses: jdx/mise-action@v5
-        env:
-          MISE_ENABLE_TOOLS: node,bun
-        with:
-          install_args: node bun
-          cache_key_prefix: mise-v0-node-bun
-
-      - uses: azure/setup-helm@v4
-        with:
-          version: v4.3.3
-
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
-
-      # Downloads the published repository, keeps every published version and packages a new patch
-      # version of each chart whose content or image version changed (listed in dist/charts-new.txt).
-      - name: Package Helm charts
-        run: bun nx run charts:helm-package --skip-nx-cache
-
-      # Before the Pages deploy: if the push fails, the versions are not published and the next run
-      # packages them again.
-      - name: Push new chart versions to ghcr.io/philiplehmann/charts
-        run: |
-          echo "${{ secrets.GITHUB_TOKEN }}" | helm registry login ghcr.io --username "${{ github.actor }}" --password-stdin
-          bun nx run charts:helm-push --skip-nx-cache
-
-      - name: Assemble site
-        run: |
-          mkdir -p _site
-          cp -R docs/. _site/
-          cp -R dist/charts _site/charts
-
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: _site
+          path: docs
       - id: deployment
         uses: actions/deploy-pages@v5

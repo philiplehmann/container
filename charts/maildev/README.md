@@ -7,23 +7,15 @@ Image: [`philiplehmann/maildev`](https://hub.docker.com/r/philiplehmann/maildev)
 ## Install
 
 ```bash
-helm repo add philiplehmann https://philiplehmann.github.io/container/charts
-helm repo update
-helm install maildev philiplehmann/maildev
-helm test maildev
-```
-
-Or from the OCI registry, without adding a repository:
-
-```bash
 helm install maildev oci://ghcr.io/philiplehmann/charts/maildev
+helm test maildev
 ```
 
 ## Versions
 
 `appVersion` is the image version the chart deploys. A new patch version of the chart is published
 whenever the chart or its image version changes, and every published version stays available
-(`helm search repo philiplehmann/maildev --versions`), so `--version` pins are safe.
+in the OCI registry, so `--version` pins are safe.
 
 ## Ports
 

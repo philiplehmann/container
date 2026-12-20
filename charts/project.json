@@ -15,7 +15,7 @@
       "executor": "nx:run-commands",
       "outputs": ["{workspaceRoot}/dist/charts", "{workspaceRoot}/dist/charts-new.txt"],
       "options": {
-        "command": "bun charts/package.ts --out dist/charts --repo-url https://philiplehmann.github.io/container/charts"
+        "command": "bun charts/package.ts --out dist/charts"
       }
     },
     "helm-push": {

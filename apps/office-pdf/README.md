@@ -29,9 +29,7 @@ library linked in is MNN (C++, statically), for OCR; the OCR models load on the 
 ## Install with Helm
 
 ```bash
-helm repo add philiplehmann https://philiplehmann.github.io/container/charts
-helm repo update
-helm install office-pdf philiplehmann/office-pdf
+helm install office-pdf oci://ghcr.io/philiplehmann/charts/office-pdf
 ```
 
 Values, probes and examples: [office-pdf chart README](../../charts/office-pdf/README.md) · all charts: https://philiplehmann.github.io/container/helm/

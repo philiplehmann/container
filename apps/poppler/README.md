@@ -31,9 +31,7 @@ services:
 ## Install with Helm
 
 ```bash
-helm repo add philiplehmann https://philiplehmann.github.io/container/charts
-helm repo update
-helm install poppler-server philiplehmann/poppler-server
+helm install poppler-server oci://ghcr.io/philiplehmann/charts/poppler-server
 ```
 
 Values, probes and examples: [poppler-server chart README](../../charts/poppler-server/README.md) · all charts: https://philiplehmann.github.io/container/helm/

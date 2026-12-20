@@ -26,18 +26,15 @@
     <div class="eyebrow">Helm charts · Kubernetes</div>
     <h1>Deploy every image to Kubernetes with Helm.</h1>
     <p class="lead">
-      One chart per image, served from this site. Each chart runs the image as a non-root user without capabilities, wires the
+      One chart per image, published to GitHub's container registry. Each chart runs the image as a non-root user without capabilities, wires the
       image's health endpoints into startup, liveness and readiness probes, and can add an Ingress, autoscaling and a disruption budget.
     </p>
-    <div class="code"><pre>helm repo add philiplehmann https://philiplehmann.github.io/container/charts
-helm repo update
-helm install office-pdf philiplehmann/office-pdf</pre><button class="copy" type="button">Copy</button></div>
+    <div class="code"><pre>helm install office-pdf oci://ghcr.io/philiplehmann/charts/office-pdf</pre><button class="copy" type="button">Copy</button></div>
     <div class="actions">
       <a class="btn primary" href="#install">Install</a>
       <a class="btn" href="#charts">All charts</a>
       <a class="btn" href="#versions">Versions</a>
       <a class="btn" href="#values">Common values</a>
-      <a class="btn" href="../charts/index.yaml">index.yaml</a>
     </div>
   </div>
 </header>
@@ -51,16 +48,16 @@ helm install office-pdf philiplehmann/office-pdf</pre><button class="copy" type=
     <table class="kv">
       <thead><tr><th>Chart</th><th>Image</th><th class="num">Ports</th><th>Health check</th><th>Install</th></tr></thead>
       <tbody>
-        <tr id="office-pdf"><td><a href="https://github.com/philiplehmann/container/blob/main/charts/office-pdf/README.md"><code>office-pdf</code></a></td><td>Office documents to PDF, PDF tools, OCR (Rust)</td><td class="num">3000</td><td><code>/health/*</code></td><td><code>helm install office-pdf philiplehmann/office-pdf</code></td></tr>
-        <tr id="unoserver"><td><a href="https://github.com/philiplehmann/container/blob/main/charts/unoserver/README.md"><code>unoserver</code></a></td><td>Office documents to PDF with LibreOffice</td><td class="num">3000</td><td><code>/health/*</code></td><td><code>helm install unoserver philiplehmann/unoserver</code></td></tr>
-        <tr id="pdftk"><td><a href="https://github.com/philiplehmann/container/blob/main/charts/pdftk/README.md"><code>pdftk</code></a></td><td>pdftk REST API</td><td class="num">3000</td><td><code>/health/*</code></td><td><code>helm install pdftk philiplehmann/pdftk</code></td></tr>
-        <tr id="poppler-server"><td><a href="https://github.com/philiplehmann/container/blob/main/charts/poppler-server/README.md"><code>poppler-server</code></a></td><td>poppler REST API</td><td class="num">3000</td><td><code>/health/*</code></td><td><code>helm install poppler-server philiplehmann/poppler-server</code></td></tr>
-        <tr id="puppeteer"><td><a href="https://github.com/philiplehmann/container/blob/main/charts/puppeteer/README.md"><code>puppeteer</code></a></td><td>Headless Chromium, HTML to PDF</td><td class="num">3000</td><td><code>/health/*</code></td><td><code>helm install puppeteer philiplehmann/puppeteer</code></td></tr>
-        <tr id="tesseract"><td><a href="https://github.com/philiplehmann/container/blob/main/charts/tesseract/README.md"><code>tesseract</code></a></td><td>Tesseract OCR</td><td class="num">3000</td><td><code>/health/*</code></td><td><code>helm install tesseract philiplehmann/tesseract</code></td></tr>
-        <tr id="nx-cache-server"><td><a href="https://github.com/philiplehmann/container/blob/main/charts/nx-cache-server/README.md"><code>nx-cache-server</code></a></td><td>Nx remote cache on S3</td><td class="num">3000</td><td><code>/health</code></td><td><code>helm install nx-cache philiplehmann/nx-cache-server -f values.yaml</code></td></tr>
-        <tr id="mailcatcher"><td><a href="https://github.com/philiplehmann/container/blob/main/charts/mailcatcher/README.md"><code>mailcatcher</code></a></td><td>Dev mail (Ruby)</td><td class="num">1025, 1080</td><td><code>/</code></td><td><code>helm install mail philiplehmann/mailcatcher</code></td></tr>
-        <tr id="maildev"><td><a href="https://github.com/philiplehmann/container/blob/main/charts/maildev/README.md"><code>maildev</code></a></td><td>Dev mail (Node)</td><td class="num">1025, 1080</td><td><code>/api/healthz</code></td><td><code>helm install mail philiplehmann/maildev</code></td></tr>
-        <tr id="mailhog"><td><a href="https://github.com/philiplehmann/container/blob/main/charts/mailhog/README.md"><code>mailhog</code></a></td><td>Dev mail (Go)</td><td class="num">1025, 8025</td><td><code>/</code></td><td><code>helm install mail philiplehmann/mailhog</code></td></tr>
+        <tr id="office-pdf"><td><a href="https://github.com/philiplehmann/container/blob/main/charts/office-pdf/README.md"><code>office-pdf</code></a></td><td>Office documents to PDF, PDF tools, OCR (Rust)</td><td class="num">3000</td><td><code>/health/*</code></td><td><code>helm install office-pdf oci://ghcr.io/philiplehmann/charts/office-pdf</code></td></tr>
+        <tr id="unoserver"><td><a href="https://github.com/philiplehmann/container/blob/main/charts/unoserver/README.md"><code>unoserver</code></a></td><td>Office documents to PDF with LibreOffice</td><td class="num">3000</td><td><code>/health/*</code></td><td><code>helm install unoserver oci://ghcr.io/philiplehmann/charts/unoserver</code></td></tr>
+        <tr id="pdftk"><td><a href="https://github.com/philiplehmann/container/blob/main/charts/pdftk/README.md"><code>pdftk</code></a></td><td>pdftk REST API</td><td class="num">3000</td><td><code>/health/*</code></td><td><code>helm install pdftk oci://ghcr.io/philiplehmann/charts/pdftk</code></td></tr>
+        <tr id="poppler-server"><td><a href="https://github.com/philiplehmann/container/blob/main/charts/poppler-server/README.md"><code>poppler-server</code></a></td><td>poppler REST API</td><td class="num">3000</td><td><code>/health/*</code></td><td><code>helm install poppler-server oci://ghcr.io/philiplehmann/charts/poppler-server</code></td></tr>
+        <tr id="puppeteer"><td><a href="https://github.com/philiplehmann/container/blob/main/charts/puppeteer/README.md"><code>puppeteer</code></a></td><td>Headless Chromium, HTML to PDF</td><td class="num">3000</td><td><code>/health/*</code></td><td><code>helm install puppeteer oci://ghcr.io/philiplehmann/charts/puppeteer</code></td></tr>
+        <tr id="tesseract"><td><a href="https://github.com/philiplehmann/container/blob/main/charts/tesseract/README.md"><code>tesseract</code></a></td><td>Tesseract OCR</td><td class="num">3000</td><td><code>/health/*</code></td><td><code>helm install tesseract oci://ghcr.io/philiplehmann/charts/tesseract</code></td></tr>
+        <tr id="nx-cache-server"><td><a href="https://github.com/philiplehmann/container/blob/main/charts/nx-cache-server/README.md"><code>nx-cache-server</code></a></td><td>Nx remote cache on S3</td><td class="num">3000</td><td><code>/health</code></td><td><code>helm install nx-cache oci://ghcr.io/philiplehmann/charts/nx-cache-server -f values.yaml</code></td></tr>
+        <tr id="mailcatcher"><td><a href="https://github.com/philiplehmann/container/blob/main/charts/mailcatcher/README.md"><code>mailcatcher</code></a></td><td>Dev mail (Ruby)</td><td class="num">1025, 1080</td><td><code>/</code></td><td><code>helm install mail oci://ghcr.io/philiplehmann/charts/mailcatcher</code></td></tr>
+        <tr id="maildev"><td><a href="https://github.com/philiplehmann/container/blob/main/charts/maildev/README.md"><code>maildev</code></a></td><td>Dev mail (Node)</td><td class="num">1025, 1080</td><td><code>/api/healthz</code></td><td><code>helm install mail oci://ghcr.io/philiplehmann/charts/maildev</code></td></tr>
+        <tr id="mailhog"><td><a href="https://github.com/philiplehmann/container/blob/main/charts/mailhog/README.md"><code>mailhog</code></a></td><td>Dev mail (Go)</td><td class="num">1025, 8025</td><td><code>/</code></td><td><code>helm install mail oci://ghcr.io/philiplehmann/charts/mailhog</code></td></tr>
       </tbody>
     </table>
     </div>
@@ -86,32 +83,21 @@ helm install office-pdf philiplehmann/office-pdf</pre><button class="copy" type=
     <h2>Install</h2>
     <ol>
       <li>
-        <p>Add the chart repository:</p>
-        <div class="code"><pre>helm repo add philiplehmann https://philiplehmann.github.io/container/charts
-helm repo update
-helm search repo philiplehmann</pre><button class="copy" type="button">Copy</button></div>
-      </li>
-      <li>
         <p>See what a chart can be configured with, and write the values you change into a file:</p>
-        <div class="code"><pre>helm show readme philiplehmann/office-pdf
-helm show values philiplehmann/office-pdf &gt; values.yaml</pre><button class="copy" type="button">Copy</button></div>
+        <div class="code"><pre>helm show readme oci://ghcr.io/philiplehmann/charts/office-pdf
+helm show values oci://ghcr.io/philiplehmann/charts/office-pdf &gt; values.yaml</pre><button class="copy" type="button">Copy</button></div>
       </li>
       <li>
         <p>Install it into a namespace and check it answers:</p>
-        <div class="code"><pre>helm install office-pdf philiplehmann/office-pdf --namespace documents --create-namespace -f values.yaml
+        <div class="code"><pre class="nowrap">helm install office-pdf oci://ghcr.io/philiplehmann/charts/office-pdf --namespace documents --create-namespace -f values.yaml
 helm test office-pdf --namespace documents
 kubectl --namespace documents port-forward svc/office-pdf 3000</pre><button class="copy" type="button">Copy</button></div>
       </li>
       <li>
         <p>Upgrade to a new chart or image version later:</p>
-        <div class="code"><pre>helm repo update
-helm upgrade office-pdf philiplehmann/office-pdf --namespace documents -f values.yaml</pre><button class="copy" type="button">Copy</button></div>
+        <div class="code"><pre class="nowrap">helm upgrade office-pdf oci://ghcr.io/philiplehmann/charts/office-pdf --namespace documents -f values.yaml</pre><button class="copy" type="button">Copy</button></div>
       </li>
     </ol>
-    <h3>From the OCI registry</h3>
-    <p>The same charts are on GitHub's container registry, no <code>helm repo add</code> needed:</p>
-    <div class="code"><pre>helm install office-pdf oci://ghcr.io/philiplehmann/charts/office-pdf
-helm show values oci://ghcr.io/philiplehmann/charts/office-pdf</pre><button class="copy" type="button">Copy</button></div>
     <p class="muted">Inside the cluster the service is reachable as <code>&lt;release&gt;.&lt;namespace&gt;.svc:&lt;port&gt;</code> (the release name is used alone when it contains the chart name, otherwise <code>&lt;release&gt;-&lt;chart&gt;</code>). <code>helm install</code> prints the address and a port-forward command.</p>
   </div>
 </section>
@@ -122,10 +108,9 @@ helm show values oci://ghcr.io/philiplehmann/charts/office-pdf</pre><button clas
     <ul>
       <li>A chart's <code>appVersion</code> is the image version it deploys. When a new image version is built and pushed, the chart is republished with it.</li>
       <li>Every change, to the chart or to its image version, is a new patch version of the chart. Unchanged charts keep their version.</li>
-      <li>All published versions stay in the repository and the OCI registry, so <code>--version</code> pins, Argo CD and Flux keep working: <code>helm search repo philiplehmann/office-pdf --versions</code>.</li>
+      <li>All published versions stay in the OCI registry, so <code>--version</code> pins, Argo CD and Flux keep working.</li>
     </ul>
-    <div class="code"><pre>helm repo update
-helm upgrade office-pdf philiplehmann/office-pdf --reuse-values</pre><button class="copy" type="button">Copy</button></div>
+    <div class="code"><pre>helm upgrade office-pdf oci://ghcr.io/philiplehmann/charts/office-pdf --reuse-values</pre><button class="copy" type="button">Copy</button></div>
   </div>
 </section>
 
@@ -134,7 +119,7 @@ helm upgrade office-pdf philiplehmann/office-pdf --reuse-values</pre><button cla
     <h2>Examples</h2>
 
     <h3>office-pdf behind an Ingress, autoscaled</h3>
-    <div class="code"><pre class="nowrap">helm install office-pdf philiplehmann/office-pdf \
+    <div class="code"><pre class="nowrap">helm install office-pdf oci://ghcr.io/philiplehmann/charts/office-pdf \
   --set ingress.enabled=true \
   --set ingress.className=nginx \
   --set ingress.hosts[0].host=pdf.example.com \
@@ -163,11 +148,11 @@ existingSecret: nx-cache-secrets</pre><button class="copy" type="button">Copy</b
   --from-literal=CI_ACCESS_TOKEN=change-me \
   --from-literal=AWS_ACCESS_KEY_ID=… \
   --from-literal=AWS_SECRET_ACCESS_KEY=…
-helm install nx-cache-server philiplehmann/nx-cache-server -f values.yaml</pre><button class="copy" type="button">Copy</button></div>
+helm install nx-cache-server oci://ghcr.io/philiplehmann/charts/nx-cache-server -f values.yaml</pre><button class="copy" type="button">Copy</button></div>
     <p class="muted">Every bucket needs <code>endpointUrl</code> and a static access key, also on AWS: IAM roles for service accounts are not supported. For MinIO, Garage or another S3-compatible store point <code>endpointUrl</code> at it and set <code>forcePathStyle: true</code>. More: <a href="../nx-cache-server/#helm">nx-cache-server install with Helm</a>.</p>
 
     <h3>Dev mail next to your app</h3>
-    <div class="code"><pre class="nowrap">helm install mail philiplehmann/maildev
+    <div class="code"><pre class="nowrap">helm install mail oci://ghcr.io/philiplehmann/charts/maildev
 <span class="c"># SMTP: mail-maildev:1025 · web: kubectl port-forward svc/mail-maildev 1080</span></pre><button class="copy" type="button">Copy</button></div>
 
     <h3>Files in and out with <code>direct-fs</code></h3>
@@ -193,7 +178,7 @@ volumeMounts:
 <section id="values">
   <div class="wrap">
     <h2>Common values</h2>
-    <p class="muted">Every chart has the same values. The full list with comments is in each chart's <code>values.yaml</code> (<code>helm show values philiplehmann/&lt;chart&gt;</code>).</p>
+    <p class="muted">Every chart has the same values. The full list with comments is in each chart's <code>values.yaml</code> (<code>helm show values oci://ghcr.io/philiplehmann/charts/&lt;chart&gt;</code>).</p>
     <div class="table-scroll">
     <table class="kv">
       <thead><tr><th>Key</th><th>Default</th><th>Description</th></tr></thead>

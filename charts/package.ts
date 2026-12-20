@@ -1,32 +1,25 @@
-// Packages every application chart in charts/ into a Helm repository (index.yaml + .tgz files).
+// Packages every application chart in charts/ whose content changed since its latest version in the
+// OCI registry (oci://ghcr.io/philiplehmann/charts/<chart>).
 //
-//   bun charts/package.ts [--out dist/charts] [--repo-url <url>] [--offline]
+//   bun charts/package.ts [--out dist/charts] [--oci-repository <oci://…>] [--offline]
 //
 // - appVersion is the version the chart's image is tagged with, read the same way the docker-push
 //   target does (apps/<app>/.env.docker, package.json or apps/<app>/Cargo.toml), so Renovate bumps reach
 //   the chart.
-// - The chart version is derived: the published repository (repo-url) is downloaded, and when a
-//   chart's content differs from its latest published version, the patch number is increased.
-//   The version in Chart.yaml is the minimum, so bump major or minor there by hand.
-// - Every published version is kept: old .tgz files are downloaded and the old index is merged.
-// - The files of new versions are listed in <out>/../charts-new.txt for `helm push` (OCI).
+// - The chart version is derived: the latest version in the OCI registry is pulled, and when the
+//   chart's content differs from it, the patch number is increased. The version in Chart.yaml is
+//   the minimum, so bump major or minor there by hand.
+// - Only new versions are written to <out>; they are listed in <out>/../charts-new.txt for
+//   `helm push` (charts:helm-push).
 //
-// --offline skips the download and packages every chart at its Chart.yaml version.
+// --oci-repository defaults to $HELM_OCI_REPOSITORY, then oci://ghcr.io/philiplehmann/charts.
+// --offline skips the registry and packages every chart at its Chart.yaml version.
 
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import {
-  copyFileSync,
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { basename, dirname, join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { parse as parseToml } from 'smol-toml';
 
@@ -39,7 +32,10 @@ const flag = (name: string, fallback: string) => {
   return index >= 0 && args[index + 1] ? args[index + 1] : fallback;
 };
 const outDir = resolve(root, flag('--out', 'dist/charts'));
-const repoUrl = flag('--repo-url', 'https://philiplehmann.github.io/container/charts').replace(/\/$/, '');
+const ociRepository = flag(
+  '--oci-repository',
+  process.env.HELM_OCI_REPOSITORY || 'oci://ghcr.io/philiplehmann/charts',
+).replace(/\/$/, '');
 const offline = args.includes('--offline');
 const newListFile = join(dirname(outDir), 'charts-new.txt');
 
@@ -174,45 +170,32 @@ const fingerprint = (tgzFile: string, chart: string) => {
   return hash.digest('hex');
 };
 
-// --- published repository ------------------------------------------------------------------------
+// --- published versions --------------------------------------------------------------------------
 
-type IndexEntry = { name: string; version: string; urls: string[] };
-type RepoIndex = { entries?: Record<string, IndexEntry[]> };
-
-const fetchOk = async (url: string) => {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`GET ${url}: ${response.status}`);
-  return response;
-};
-
-// Downloads the published index and every chart file into outDir. Returns the index (or undefined
-// when nothing is published yet).
-const downloadPublished = async (): Promise<RepoIndex | undefined> => {
-  const response = await fetch(`${repoUrl}/index.yaml`);
-  if (response.status === 404) {
-    console.info(`no published repository at ${repoUrl}, starting a new one`);
-    return undefined;
+// The latest version of a chart in the OCI registry, pulled into dir; undefined when the chart was
+// never pushed (ghcr.io answers "denied" for a repository that does not exist).
+const pullLatest = (chart: string, dir: string): { version: string; file: string } | undefined => {
+  const ref = `${ociRepository}/${chart}`;
+  console.info('$ helm show chart', ref);
+  const show = spawnSync('helm', ['show', 'chart', ref], { cwd: root, encoding: 'utf8' });
+  if (show.status !== 0) {
+    if (/denied|not found|name unknown/i.test(show.stderr)) {
+      console.info(`${chart}: not in ${ociRepository} yet`);
+      return undefined;
+    }
+    throw new Error(`helm show chart ${ref} failed:\n${show.stderr}`);
   }
-  if (!response.ok) throw new Error(`GET ${repoUrl}/index.yaml: ${response.status}`);
-  const text = await response.text();
-  writeFileSync(join(outDir, '..', 'charts-published-index.yaml'), text);
-  const index = Bun.YAML.parse(text) as RepoIndex;
-
-  const entries = Object.values(index.entries ?? {}).flat();
-  console.info(`downloading ${entries.length} published chart versions`);
-  for (const entry of entries) {
-    const url = new URL(entry.urls[0] as string, `${repoUrl}/`).toString();
-    const file = join(outDir, basename(new URL(url).pathname));
-    if (!existsSync(file)) writeFileSync(file, Buffer.from(await (await fetchOk(url)).arrayBuffer()));
-  }
-  return index;
+  const version = /^version:\s*["']?([^"'\s]+)/m.exec(show.stdout)?.[1];
+  if (!version) throw new Error(`no version in helm show chart ${ref}`);
+  mkdirSync(dir, { recursive: true });
+  run('helm', ['pull', ref, '--version', version, '--destination', dir]);
+  return { version, file: join(dir, `${chart}-${version}.tgz`) };
 };
 
 // --- main ----------------------------------------------------------------------------------------
 
 rmSync(outDir, { recursive: true, force: true });
 mkdirSync(outDir, { recursive: true });
-const published = offline ? undefined : await downloadPublished();
 
 const charts = readdirSync(chartsDir, { withFileTypes: true })
   .filter((entry) => entry.isDirectory() && existsSync(join(chartsDir, entry.name, 'Chart.yaml')))
@@ -221,9 +204,6 @@ const charts = readdirSync(chartsDir, { withFileTypes: true })
 
 const scratch = mkdtempSync(join(tmpdir(), 'charts-'));
 const created: string[] = [];
-// New versions are packaged and indexed apart from the downloaded ones, so the merged index keeps
-// the published entries (and their created dates) as they are.
-const newDir = join(scratch, 'new');
 try {
   for (const chart of charts) {
     const path = join('charts', chart);
@@ -250,35 +230,25 @@ try {
     const candidate = join(candidateDir, `${chart}-${formatSemver(baseVersion)}.tgz`);
     const print = fingerprint(candidate, chart);
 
-    const latest = (published?.entries?.[chart] ?? [])
-      .map((entry) => ({ entry, semver: parseSemver(entry.version) }))
-      .sort((a, b) => compareSemver(b.semver, a.semver))[0];
+    const latest = offline ? undefined : pullLatest(chart, join(scratch, 'published'));
 
     let version = baseVersion;
     if (latest) {
-      const latestFile = join(outDir, basename(new URL(latest.entry.urls[0] as string, `${repoUrl}/`).pathname));
-      if (fingerprint(latestFile, chart) === print && compareSemver(latest.semver, baseVersion) >= 0) {
-        console.info(`${chart}: unchanged, ${latest.entry.version} (appVersion ${appVersion})`);
+      const latestSemver = parseSemver(latest.version);
+      if (fingerprint(latest.file, chart) === print && compareSemver(latestSemver, baseVersion) >= 0) {
+        console.info(`${chart}: unchanged, ${latest.version} (appVersion ${appVersion})`);
         continue;
       }
-      if (compareSemver(latest.semver, baseVersion) >= 0) {
-        version = [latest.semver[0], latest.semver[1], latest.semver[2] + 1];
+      if (compareSemver(latestSemver, baseVersion) >= 0) {
+        version = [latestSemver[0], latestSemver[1], latestSemver[2] + 1];
       }
     }
 
     const versionString = formatSemver(version);
-    const target = join(newDir, `${chart}-${versionString}.tgz`);
-    if (existsSync(join(outDir, basename(target))))
-      throw new Error(`${chart} ${versionString} is already published with other content`);
-    run('helm', ['package', path, '--app-version', appVersion, '--version', versionString, '--destination', newDir]);
+    run('helm', ['package', path, '--app-version', appVersion, '--version', versionString, '--destination', outDir]);
     console.info(`${chart}: new version ${versionString} (appVersion ${appVersion})`);
-    created.push(basename(target));
+    created.push(`${chart}-${versionString}.tgz`);
   }
-
-  mkdirSync(newDir, { recursive: true });
-  const mergeIndex = join(outDir, '..', 'charts-published-index.yaml');
-  run('helm', ['repo', 'index', newDir, '--url', repoUrl, ...(published ? ['--merge', mergeIndex] : [])]);
-  for (const file of readdirSync(newDir)) copyFileSync(join(newDir, file), join(outDir, file));
 } finally {
   rmSync(scratch, { recursive: true, force: true });
 }

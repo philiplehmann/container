@@ -1,5 +1,9 @@
 name: Helm
 
+# Pull requests: lints and packages the charts. main: pushes a new patch version of each chart whose
+# content or image version changed to oci://ghcr.io/philiplehmann/charts. Also runs after CI on main,
+# so new image versions (apps/*/.env.docker) reach the charts' appVersion only once their images are
+# pushed.
 on:
   pull_request:
     paths:
@@ -7,14 +11,32 @@ on:
       - apps/*/.env.docker
       - apps/*/project.json
       - .github/workflows/helm.yaml
+  push:
+    branches: [main]
+    paths:
+      - charts/**
+      - .github/workflows/helm.yaml
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: helm-${{ github.event_name == 'pull_request' && github.ref || 'publish' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
-  lint:
+  helm:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-26.04
     timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@v7
 
@@ -34,6 +56,13 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      # Lints every chart and packages them with the image versions, as the Pages deploy does.
+      # Lints every chart, pulls its latest version from ghcr.io and packages a new patch version of
+      # each chart whose content or image version changed (listed in dist/charts-new.txt).
       - name: Package Helm charts
         run: bun nx run charts:helm-package --skip-nx-cache
+
+      - name: Push new chart versions to ghcr.io/philiplehmann/charts
+        if: github.event_name != 'pull_request'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | helm registry login ghcr.io --username "${{ github.actor }}" --password-stdin
+          bun nx run charts:helm-push --skip-nx-cache

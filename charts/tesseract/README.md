@@ -7,23 +7,15 @@ Image: [`philiplehmann/tesseract`](https://hub.docker.com/r/philiplehmann/tesser
 ## Install
 
 ```bash
-helm repo add philiplehmann https://philiplehmann.github.io/container/charts
-helm repo update
-helm install tesseract philiplehmann/tesseract
-helm test tesseract
-```
-
-Or from the OCI registry, without adding a repository:
-
-```bash
 helm install tesseract oci://ghcr.io/philiplehmann/charts/tesseract
+helm test tesseract
 ```
 
 ## Versions
 
 `appVersion` is the image version the chart deploys. A new patch version of the chart is published
 whenever the chart or its image version changes, and every published version stays available
-(`helm search repo philiplehmann/tesseract --versions`), so `--version` pins are safe.
+in the OCI registry, so `--version` pins are safe.
 
 ## Ports
 

@@ -28,6 +28,12 @@
   },
   "packageRules": [
     {
+      "description": "The charts' own images: image.tag stays empty in values.yaml, the version comes from appVersion, which charts/package.ts sets from the app when the chart is packaged and pushed",
+      "matchManagers": ["helm-values"],
+      "matchPackageNames": ["philiplehmann/**", "docker.io/philiplehmann/**"],
+      "enabled": false
+    },
+    {
       "matchDatasources": ["custom.libreoffice"],
       "extractVersion": "^(?<version>\\d+\\.\\d+\\.\\d+)/$"
     },

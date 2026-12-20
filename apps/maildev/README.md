@@ -54,9 +54,7 @@ nx docker-test maildev
 ## Install with Helm
 
 ```bash
-helm repo add philiplehmann https://philiplehmann.github.io/container/charts
-helm repo update
-helm install mail philiplehmann/maildev
+helm install mail oci://ghcr.io/philiplehmann/charts/maildev
 ```
 
 Values, probes and examples: [maildev chart README](../../charts/maildev/README.md) · all charts: https://philiplehmann.github.io/container/helm/

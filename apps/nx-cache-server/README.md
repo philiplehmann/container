@@ -55,9 +55,7 @@ You should receive an "OK" response. The image also has a built-in Docker `HEALT
 ## Install with Helm
 
 ```bash
-helm repo add philiplehmann https://philiplehmann.github.io/container/charts
-helm repo update
-helm install nx-cache philiplehmann/nx-cache-server -f values.yaml
+helm install nx-cache oci://ghcr.io/philiplehmann/charts/nx-cache-server -f values.yaml
 ```
 
 Write `config` and the token Secret into `values.yaml` as shown in the chart README.

@@ -32,9 +32,7 @@ services:
 ## Install with Helm
 
 ```bash
-helm repo add philiplehmann https://philiplehmann.github.io/container/charts
-helm repo update
-helm install pdftk philiplehmann/pdftk
+helm install pdftk oci://ghcr.io/philiplehmann/charts/pdftk
 ```
 
 Values, probes and examples: [pdftk chart README](../../charts/pdftk/README.md) · all charts: https://philiplehmann.github.io/container/helm/

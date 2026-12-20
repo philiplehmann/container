@@ -50,9 +50,7 @@ nx serve puppeteer
 ## Install with Helm
 
 ```bash
-helm repo add philiplehmann https://philiplehmann.github.io/container/charts
-helm repo update
-helm install puppeteer philiplehmann/puppeteer
+helm install puppeteer oci://ghcr.io/philiplehmann/charts/puppeteer
 ```
 
 Values, probes and examples: [puppeteer chart README](../../charts/puppeteer/README.md) · all charts: https://philiplehmann.github.io/container/helm/

@@ -193,11 +193,6 @@ serviceAccessTokens:
     <p>The <a href="../helm/#nx-cache-server"><code>nx-cache-server</code> chart</a> renders <code>config</code> into a ConfigMap mounted at <code>/nx-cache-server/config.yaml</code> and takes the tokens and S3 keys from a Secret, so the ConfigMap holds no secrets.</p>
     <ol>
       <li>
-        <p>Add the chart repository:</p>
-        <div class="code"><pre>helm repo add philiplehmann https://philiplehmann.github.io/container/charts
-helm repo update</pre><button class="copy" type="button">Copy</button></div>
-      </li>
-      <li>
         <p>Create the Secret with the token and the S3 key:</p>
         <div class="code"><pre class="nowrap">kubectl create namespace nx-cache
 kubectl --namespace nx-cache create secret generic nx-cache-secrets \
@@ -225,17 +220,14 @@ existingSecret: nx-cache-secrets</pre><button class="copy" type="button">Copy</b
       </li>
       <li>
         <p>Install, test and reach it:</p>
-        <div class="code"><pre class="nowrap">helm install nx-cache-server philiplehmann/nx-cache-server \
+        <div class="code"><pre class="nowrap">helm install nx-cache-server oci://ghcr.io/philiplehmann/charts/nx-cache-server \
   --namespace nx-cache -f values.yaml
 helm test nx-cache-server --namespace nx-cache
 kubectl --namespace nx-cache port-forward svc/nx-cache-server 3000</pre><button class="copy" type="button">Copy</button></div>
-        <p class="muted">In the cluster, Nx reaches it at <code>http://nx-cache-server.nx-cache.svc:3000</code>. Upgrade later with <code>helm repo update</code> and <code>helm upgrade nx-cache-server philiplehmann/nx-cache-server --namespace nx-cache -f values.yaml</code>.</p>
+        <p class="muted">In the cluster, Nx reaches it at <code>http://nx-cache-server.nx-cache.svc:3000</code>. Upgrade later with <code>helm upgrade nx-cache-server oci://ghcr.io/philiplehmann/charts/nx-cache-server --namespace nx-cache -f values.yaml</code>.</p>
       </li>
     </ol>
-    <p>The chart is also on GitHub's container registry, no <code>helm repo add</code> needed:</p>
-    <div class="code"><pre>helm install nx-cache-server oci://ghcr.io/philiplehmann/charts/nx-cache-server \
-  --namespace nx-cache -f values.yaml</pre><button class="copy" type="button">Copy</button></div>
-    <p class="muted">All values, probes and versions: <a href="../helm/#nx-cache-server">Helm charts page</a> · <a href="../helm/#install">installing, upgrading and OCI</a> · <a href="https://github.com/philiplehmann/container/blob/main/charts/nx-cache-server/README.md">nx-cache-server chart README</a>.</p>
+    <p class="muted">All values, probes and versions: <a href="../helm/#nx-cache-server">Helm charts page</a> · <a href="../helm/#install">installing and upgrading</a> · <a href="https://github.com/philiplehmann/container/blob/main/charts/nx-cache-server/README.md">nx-cache-server chart README</a>.</p>
   </div>
 </section>
 
