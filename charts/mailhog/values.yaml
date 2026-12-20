@@ -8,7 +8,7 @@ image:
   registry: docker.io
   repository: philiplehmann/mailhog
   # -- Defaults to the chart's appVersion.
-  tag: "@sha256:df03efe9f75684000c17715d5a2edfaae203b6b0d23e8b6181cc7c96b4820eb3"
+  tag: "@sha256:54f68b0a8e37e726bab4516fe8af4e5f508f255f8adb3cf0c2f7ea57febba25f"
   # -- Pin by digest (sha256:…); takes precedence over tag.
   digest: ""
   pullPolicy: IfNotPresent
