@@ -9,8 +9,7 @@ export type RoutesOutput<ParamKey extends string> = (
   prefix?: RoutePathOptions<ParamKey>[],
 ) => Promise<void>;
 export type RoutePathOptions<ParamKey extends string> =
-  | { path: string; name?: undefined }
-  | { path: RegExp; name: ParamKey };
+  { path: string; name?: undefined } | { path: RegExp; name: ParamKey };
 // biome-ignore lint/complexity/noBannedTypes: We need to support both string and RegExp paths.
 export type RoutePathOptionalOptions<ParamKey extends string> = RoutePathOptions<ParamKey> | {};
 export type RoutePrefixOptions<ParamKey extends string> = { prefix?: RoutePathOptions<ParamKey>[] };

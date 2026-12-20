@@ -8,12 +8,20 @@
     }
   },
   "files": {
-    "includes": ["**", "!**/node_modules/**/*", "!**/dist", "!**/coverage", "!**/.nx/cache", "!**/snapshots"]
+    "includes": [
+      "**",
+      "!**/node_modules/**/*",
+      "!**/dist",
+      "!**/coverage",
+      "!**/.nx/cache",
+      "!**/snapshots",
+      "!**/CHANGELOG.md"
+    ]
   },
   "linter": {
     "enabled": true,
     "rules": {
-      "recommended": true,
+      "preset": "recommended",
       "correctness": {
         "noUnusedImports": "error",
         "noUnusedVariables": "error"

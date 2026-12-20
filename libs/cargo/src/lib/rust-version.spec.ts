@@ -50,7 +50,7 @@ describe('workspaceRustVersion', () => {
   });
 
   it('is undefined without a rust entry', () => {
-    const paths = workspace({ 'mise.toml': '[tools]\nbun = "1.4.5"\n', '.tool-versions': 'bun 1.4.5\n' });
+    const paths = workspace({ 'mise.toml': '[tools]\nbun = "1.5.0"\n', '.tool-versions': 'bun 1.5.0\n' });
     expect(workspaceRustVersion(paths.workspaceRoot)).toBeUndefined();
   });
 });
@@ -67,7 +67,7 @@ describe('rustVersionMismatches', () => {
   });
 
   it('checks nothing when the workspace pins no rust', () => {
-    const paths = workspace({ ...consistent, 'mise.toml': '[tools]\nbun = "1.4.5"\n' });
+    const paths = workspace({ ...consistent, 'mise.toml': '[tools]\nbun = "1.5.0"\n' });
     expect(rustVersionMismatches({ ...paths, rustcVersion: '1.99.0' })).toEqual([]);
   });
 
