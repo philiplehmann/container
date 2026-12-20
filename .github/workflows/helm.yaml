@@ -40,18 +40,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # node and bun from mise.toml; Rust is not needed here.
-      - name: Use node and bun
+      # node, bun and helm from mise.toml; Rust is not needed here.
+      - name: Use node, bun and helm
         uses: jdx/mise-action@v5
         env:
-          MISE_ENABLE_TOOLS: node,bun
+          MISE_ENABLE_TOOLS: node,bun,helm
         with:
-          install_args: node bun
-          cache_key_prefix: mise-v0-node-bun
-
-      - uses: azure/setup-helm@v4
-        with:
-          version: v4.3.3
+          install_args: node bun helm
+          cache_key_prefix: mise-v0-node-bun-helm
 
       - name: Install dependencies
         run: bun install --frozen-lockfile

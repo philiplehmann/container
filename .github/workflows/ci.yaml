@@ -109,8 +109,11 @@ jobs:
       # installed by several of them at once, which leaves it without clippy.
       - name: Use node, bun and Rust
         uses: jdx/mise-action@v5
+        env:
+          MISE_ENABLE_TOOLS: node,bun,rust
         with:
-          cache_key_prefix: mise-v0-all
+          install_args: node bun rust
+          cache_key_prefix: mise-v0-node-bun-rust
 
       - name: install dependencies
         shell: bash
