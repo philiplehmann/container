@@ -15,7 +15,7 @@
     "@swc/core": "1.16.32",
     "@swc/helpers": "0.5.24",
     "@types/bun": "1.5.0",
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "@types/nodemailer": "8.0.2",
     "dotenv": "18.0.10",
     "esbuild": "0.28.2",
@@ -34,9 +34,9 @@
   },
   "engines": {
     "bun": "1.5.0",
-    "node": "26.15.0"
+    "node": "26.15.1"
   },
   "overrides": {
-    "@types/node": "26.6.11"
+    "@types/node": "26.6.12"
   }
 }
