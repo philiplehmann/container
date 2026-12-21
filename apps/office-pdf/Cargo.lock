@@ -747,7 +747,7 @@ dependencies = [
  "craft-host 0.1.0 (git+https://github.com/storytold/craft-libs?rev=c7f3ca30aba60683533097983e3a3a18eace6348)",
  "craft-i18n 0.1.0 (git+https://github.com/storytold/craft-libs?rev=c7f3ca30aba60683533097983e3a3a18eace6348)",
  "craft-keymap 0.1.0 (git+https://github.com/storytold/craft-libs?rev=c7f3ca30aba60683533097983e3a3a18eace6348)",
- "craft-text",
+ "craft-text 0.1.0 (git+https://github.com/storytold/craft-libs?rev=c7f3ca30aba60683533097983e3a3a18eace6348)",
  "craft-theme",
  "toml",
 ]
@@ -1395,6 +1395,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "craft-pages"
+version = "0.1.0"
+source = "git+https://github.com/storytold/craft-libs?rev=d525cf04982a102cd219b437c96f4823b831d436#d525cf04982a102cd219b437c96f4823b831d436"
+dependencies = [
+ "craft-text 0.1.0 (git+https://github.com/storytold/craft-libs?rev=d525cf04982a102cd219b437c96f4823b831d436)",
+ "kurbo",
+ "serde",
+]
+
+[[package]]
 name = "craft-pdf"
 version = "0.1.0"
 source = "git+https://github.com/storytold/craft-libs?rev=823197fcff9ec689f6e09abca9d6976f64f06f84#823197fcff9ec689f6e09abca9d6976f64f06f84"
@@ -1522,6 +1532,14 @@ dependencies = [
  "unicode-general-category",
  "unicode-linebreak",
  "unicode-segmentation",
+]
+
+[[package]]
+name = "craft-text"
+version = "0.1.0"
+source = "git+https://github.com/storytold/craft-libs?rev=d525cf04982a102cd219b437c96f4823b831d436#d525cf04982a102cd219b437c96f4823b831d436"
+dependencies = [
+ "serde",
 ]
 
 [[package]]
@@ -2477,7 +2495,7 @@ checksum = "e4eba85ea1d0a966a983acd07deee566e67395d2d96b6fb39e62b5a833f1eb0b"
 [[package]]
 name = "gridcraft-calc"
 version = "0.20.0"
-source = "git+https://github.com/storytold/gridcraft?rev=894b418bf24f4366c83e35a964567c876cfe6df1#894b418bf24f4366c83e35a964567c876cfe6df1"
+source = "git+https://github.com/storytold/gridcraft?rev=d52648ff65d6ee64bb7b28bd3bfd2ec880b35452#d52648ff65d6ee64bb7b28bd3bfd2ec880b35452"
 dependencies = [
  "gridcraft-core",
  "gridcraft-formula",
@@ -2490,7 +2508,7 @@ dependencies = [
 [[package]]
 name = "gridcraft-chart"
 version = "0.20.0"
-source = "git+https://github.com/storytold/gridcraft?rev=894b418bf24f4366c83e35a964567c876cfe6df1#894b418bf24f4366c83e35a964567c876cfe6df1"
+source = "git+https://github.com/storytold/gridcraft?rev=d52648ff65d6ee64bb7b28bd3bfd2ec880b35452#d52648ff65d6ee64bb7b28bd3bfd2ec880b35452"
 dependencies = [
  "gridcraft-calc",
  "gridcraft-core",
@@ -2503,7 +2521,7 @@ dependencies = [
 [[package]]
 name = "gridcraft-core"
 version = "0.20.0"
-source = "git+https://github.com/storytold/gridcraft?rev=894b418bf24f4366c83e35a964567c876cfe6df1#894b418bf24f4366c83e35a964567c876cfe6df1"
+source = "git+https://github.com/storytold/gridcraft?rev=d52648ff65d6ee64bb7b28bd3bfd2ec880b35452#d52648ff65d6ee64bb7b28bd3bfd2ec880b35452"
 dependencies = [
  "chrono",
  "js-sys",
@@ -2514,11 +2532,12 @@ dependencies = [
 [[package]]
 name = "gridcraft-engine"
 version = "0.20.0"
-source = "git+https://github.com/storytold/gridcraft?rev=894b418bf24f4366c83e35a964567c876cfe6df1#894b418bf24f4366c83e35a964567c876cfe6df1"
+source = "git+https://github.com/storytold/gridcraft?rev=d52648ff65d6ee64bb7b28bd3bfd2ec880b35452#d52648ff65d6ee64bb7b28bd3bfd2ec880b35452"
 dependencies = [
  "cap-std",
  "craft-csv",
  "craft-gridcraft-format",
+ "craft-pages",
  "getrandom 0.4.4",
  "gridcraft-calc",
  "gridcraft-chart",
@@ -2543,7 +2562,7 @@ dependencies = [
 [[package]]
 name = "gridcraft-formula"
 version = "0.20.0"
-source = "git+https://github.com/storytold/gridcraft?rev=894b418bf24f4366c83e35a964567c876cfe6df1#894b418bf24f4366c83e35a964567c876cfe6df1"
+source = "git+https://github.com/storytold/gridcraft?rev=d52648ff65d6ee64bb7b28bd3bfd2ec880b35452#d52648ff65d6ee64bb7b28bd3bfd2ec880b35452"
 dependencies = [
  "gridcraft-core",
  "serde",
@@ -2554,7 +2573,7 @@ dependencies = [
 [[package]]
 name = "gridcraft-functions"
 version = "0.20.0"
-source = "git+https://github.com/storytold/gridcraft?rev=894b418bf24f4366c83e35a964567c876cfe6df1#894b418bf24f4366c83e35a964567c876cfe6df1"
+source = "git+https://github.com/storytold/gridcraft?rev=d52648ff65d6ee64bb7b28bd3bfd2ec880b35452#d52648ff65d6ee64bb7b28bd3bfd2ec880b35452"
 dependencies = [
  "gridcraft-core",
  "regex",
@@ -2563,7 +2582,7 @@ dependencies = [
 [[package]]
 name = "gridcraft-math"
 version = "0.20.0"
-source = "git+https://github.com/storytold/gridcraft?rev=894b418bf24f4366c83e35a964567c876cfe6df1#894b418bf24f4366c83e35a964567c876cfe6df1"
+source = "git+https://github.com/storytold/gridcraft?rev=d52648ff65d6ee64bb7b28bd3bfd2ec880b35452#d52648ff65d6ee64bb7b28bd3bfd2ec880b35452"
 dependencies = [
  "ratex-font",
  "ratex-layout",
@@ -2574,7 +2593,7 @@ dependencies = [
 [[package]]
 name = "gridcraft-model"
 version = "0.20.0"
-source = "git+https://github.com/storytold/gridcraft?rev=894b418bf24f4366c83e35a964567c876cfe6df1#894b418bf24f4366c83e35a964567c876cfe6df1"
+source = "git+https://github.com/storytold/gridcraft?rev=d52648ff65d6ee64bb7b28bd3bfd2ec880b35452#d52648ff65d6ee64bb7b28bd3bfd2ec880b35452"
 dependencies = [
  "gridcraft-core",
  "gridcraft-formula",
@@ -2589,7 +2608,7 @@ dependencies = [
 [[package]]
 name = "gridcraft-numfmt"
 version = "0.20.0"
-source = "git+https://github.com/storytold/gridcraft?rev=894b418bf24f4366c83e35a964567c876cfe6df1#894b418bf24f4366c83e35a964567c876cfe6df1"
+source = "git+https://github.com/storytold/gridcraft?rev=d52648ff65d6ee64bb7b28bd3bfd2ec880b35452#d52648ff65d6ee64bb7b28bd3bfd2ec880b35452"
 dependencies = [
  "gridcraft-core",
 ]
@@ -2597,7 +2616,7 @@ dependencies = [
 [[package]]
 name = "gridcraft-pdf"
 version = "0.20.0"
-source = "git+https://github.com/storytold/gridcraft?rev=894b418bf24f4366c83e35a964567c876cfe6df1#894b418bf24f4366c83e35a964567c876cfe6df1"
+source = "git+https://github.com/storytold/gridcraft?rev=d52648ff65d6ee64bb7b28bd3bfd2ec880b35452#d52648ff65d6ee64bb7b28bd3bfd2ec880b35452"
 dependencies = [
  "craft-pdf 0.1.0 (git+https://github.com/storytold/craft-libs?rev=d525cf04982a102cd219b437c96f4823b831d436)",
  "craft-stream-codecs",
@@ -2610,7 +2629,7 @@ dependencies = [
 [[package]]
 name = "gridcraft-xlsx"
 version = "0.20.0"
-source = "git+https://github.com/storytold/gridcraft?rev=894b418bf24f4366c83e35a964567c876cfe6df1#894b418bf24f4366c83e35a964567c876cfe6df1"
+source = "git+https://github.com/storytold/gridcraft?rev=d52648ff65d6ee64bb7b28bd3bfd2ec880b35452#d52648ff65d6ee64bb7b28bd3bfd2ec880b35452"
 dependencies = [
  "craft-cfb 0.1.0 (git+https://github.com/storytold/craft-libs?rev=d525cf04982a102cd219b437c96f4823b831d436)",
  "craft-csv",
