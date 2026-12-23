@@ -196,7 +196,7 @@ dependencies = [
  "num-traits",
  "pastey 0.1.1",
  "rayon",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
  "v_frame",
  "y4m",
 ]
@@ -659,7 +659,7 @@ version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0fa961b519f0b462e3a3b4a34b64d119eeaca1d59af726fe450bbba07a9fc0a1"
 dependencies = [
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
 ]
 
 [[package]]
@@ -767,7 +767,7 @@ version = "0.1.0"
 source = "git+https://github.com/storytold/craft-libs?rev=c7f3ca30aba60683533097983e3a3a18eace6348#c7f3ca30aba60683533097983e3a3a18eace6348"
 dependencies = [
  "craft-media",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
 ]
 
 [[package]]
@@ -846,7 +846,7 @@ version = "0.1.0"
 source = "git+https://github.com/storytold/craft-libs?rev=d525cf04982a102cd219b437c96f4823b831d436#d525cf04982a102cd219b437c96f4823b831d436"
 dependencies = [
  "memchr",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
 ]
 
 [[package]]
@@ -865,7 +865,7 @@ dependencies = [
  "craft-zip 0.1.0 (git+https://github.com/storytold/craft-libs?rev=c7f3ca30aba60683533097983e3a3a18eace6348)",
  "serde",
  "serde_json",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
  "zip",
 ]
 
@@ -883,7 +883,7 @@ dependencies = [
  "log",
  "md4",
  "miniz_oxide 0.9.1",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
 ]
 
 [[package]]
@@ -901,7 +901,7 @@ dependencies = [
  "craft-xml 0.1.0 (git+https://github.com/storytold/craft-libs?rev=c09cc994ba803972cbf7ae7f0c911035a6f43ce4)",
  "log",
  "quick-xml 0.41.0",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
  "unicode-bidi",
  "zeroize",
 ]
@@ -962,7 +962,7 @@ dependencies = [
  "harfrust 0.13.3",
  "kurbo",
  "skrifa 0.47.0",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
  "unicode-bidi",
  "unicode-segmentation",
  "windows-registry",
@@ -977,7 +977,7 @@ dependencies = [
  "harfrust 0.13.3",
  "kurbo",
  "skrifa 0.47.0",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
  "unicode-bidi",
  "unicode-segmentation",
  "windows-registry",
@@ -1011,7 +1011,7 @@ dependencies = [
  "sha2 0.10.9",
  "skrifa 0.47.0",
  "tar",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
  "toml",
  "ureq",
  "wuff",
@@ -1024,7 +1024,7 @@ source = "git+https://github.com/storytold/craft-libs?rev=d525cf04982a102cd219b4
 dependencies = [
  "serde",
  "serde_json",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
 ]
 
 [[package]]
@@ -1151,7 +1151,7 @@ dependencies = [
  "rayon",
  "serde_json",
  "sha2 0.10.9",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
  "tiff",
  "zune-core",
  "zune-jpeg",
@@ -1163,7 +1163,7 @@ name = "craft-jpeg"
 version = "0.1.0"
 source = "git+https://github.com/storytold/craft-libs?rev=c09cc994ba803972cbf7ae7f0c911035a6f43ce4#c09cc994ba803972cbf7ae7f0c911035a6f43ce4"
 dependencies = [
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
 ]
 
 [[package]]
@@ -1240,7 +1240,7 @@ name = "craft-media"
 version = "0.1.0"
 source = "git+https://github.com/storytold/craft-libs?rev=c7f3ca30aba60683533097983e3a3a18eace6348#c7f3ca30aba60683533097983e3a3a18eace6348"
 dependencies = [
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
 ]
 
 [[package]]
@@ -1263,7 +1263,7 @@ dependencies = [
  "encoding_rs",
  "image",
  "kurbo",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
 ]
 
 [[package]]
@@ -1274,7 +1274,7 @@ dependencies = [
  "encoding_rs",
  "image",
  "kurbo",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
 ]
 
 [[package]]
@@ -1320,7 +1320,7 @@ dependencies = [
  "log",
  "sha1 0.11.0",
  "sha2 0.11.3",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
  "zeroize",
 ]
 
@@ -1338,7 +1338,7 @@ dependencies = [
  "hmac",
  "sha1 0.11.0",
  "sha2 0.11.3",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
  "zeroize",
 ]
 
@@ -1350,7 +1350,7 @@ dependencies = [
  "craft-odf 0.1.0 (git+https://github.com/storytold/craft-libs?rev=c09cc994ba803972cbf7ae7f0c911035a6f43ce4)",
  "craft-sheet 0.1.0 (git+https://github.com/storytold/craft-libs?rev=c09cc994ba803972cbf7ae7f0c911035a6f43ce4)",
  "craft-xml 0.1.0 (git+https://github.com/storytold/craft-libs?rev=c09cc994ba803972cbf7ae7f0c911035a6f43ce4)",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
 ]
 
 [[package]]
@@ -1361,7 +1361,7 @@ dependencies = [
  "craft-odf 0.1.0 (git+https://github.com/storytold/craft-libs?rev=d525cf04982a102cd219b437c96f4823b831d436)",
  "craft-sheet 0.1.0 (git+https://github.com/storytold/craft-libs?rev=d525cf04982a102cd219b437c96f4823b831d436)",
  "craft-xml 0.1.0 (git+https://github.com/storytold/craft-libs?rev=d525cf04982a102cd219b437c96f4823b831d436)",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
 ]
 
 [[package]]
@@ -1377,7 +1377,7 @@ dependencies = [
  "hmac",
  "sha1 0.11.0",
  "sha2 0.11.3",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
  "zeroize",
 ]
 
@@ -1394,7 +1394,7 @@ dependencies = [
  "hmac",
  "sha1 0.11.0",
  "sha2 0.11.3",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
  "zeroize",
 ]
 
@@ -1406,7 +1406,7 @@ dependencies = [
  "craft-xml 0.1.0 (git+https://github.com/storytold/craft-libs?rev=c09cc994ba803972cbf7ae7f0c911035a6f43ce4)",
  "craft-zip 0.1.0 (git+https://github.com/storytold/craft-libs?rev=c09cc994ba803972cbf7ae7f0c911035a6f43ce4)",
  "log",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
 ]
 
 [[package]]
@@ -1417,7 +1417,7 @@ dependencies = [
  "craft-xml 0.1.0 (git+https://github.com/storytold/craft-libs?rev=c7f3ca30aba60683533097983e3a3a18eace6348)",
  "craft-zip 0.1.0 (git+https://github.com/storytold/craft-libs?rev=c7f3ca30aba60683533097983e3a3a18eace6348)",
  "log",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
 ]
 
 [[package]]
@@ -1428,7 +1428,7 @@ dependencies = [
  "craft-xml 0.1.0 (git+https://github.com/storytold/craft-libs?rev=d525cf04982a102cd219b437c96f4823b831d436)",
  "craft-zip 0.1.0 (git+https://github.com/storytold/craft-libs?rev=d525cf04982a102cd219b437c96f4823b831d436)",
  "log",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
 ]
 
 [[package]]
@@ -1451,7 +1451,7 @@ dependencies = [
  "hayro-interpret",
  "hayro-syntax",
  "serde",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
 ]
 
 [[package]]
@@ -1461,7 +1461,7 @@ source = "git+https://github.com/storytold/craft-libs?rev=c09cc994ba803972cbf7ae
 dependencies = [
  "krilla",
  "serde",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
 ]
 
 [[package]]
@@ -1471,7 +1471,7 @@ source = "git+https://github.com/storytold/craft-libs?rev=c7f3ca30aba60683533097
 dependencies = [
  "krilla",
  "serde",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
 ]
 
 [[package]]
@@ -1494,7 +1494,7 @@ dependencies = [
  "log",
  "serde",
  "serde_json",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
 ]
 
 [[package]]
@@ -1553,7 +1553,7 @@ dependencies = [
  "fax",
  "hayro-ccitt",
  "hayro-jbig2 0.3.0 (git+https://github.com/storytold/craft-libs?rev=d525cf04982a102cd219b437c96f4823b831d436)",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
 ]
 
 [[package]]
@@ -1600,7 +1600,7 @@ version = "0.1.0"
 source = "git+https://github.com/storytold/craft-libs?rev=c09cc994ba803972cbf7ae7f0c911035a6f43ce4#c09cc994ba803972cbf7ae7f0c911035a6f43ce4"
 dependencies = [
  "serde",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
  "tiff",
 ]
 
@@ -1644,7 +1644,7 @@ dependencies = [
  "craft-media",
  "rav1e",
  "rayon",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
 ]
 
 [[package]]
@@ -1657,7 +1657,7 @@ dependencies = [
  "log",
  "serde",
  "serde_json",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
  "unicode-segmentation",
 ]
 
@@ -1671,7 +1671,7 @@ dependencies = [
  "md-5 0.10.6",
  "miniz_oxide 0.9.1",
  "sha1 0.10.7",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
 ]
 
 [[package]]
@@ -1684,7 +1684,7 @@ dependencies = [
  "md-5 0.10.6",
  "miniz_oxide 0.9.1",
  "sha1 0.10.7",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
 ]
 
 [[package]]
@@ -1696,7 +1696,7 @@ dependencies = [
  "craft-opc 0.1.0 (git+https://github.com/storytold/craft-libs?rev=c09cc994ba803972cbf7ae7f0c911035a6f43ce4)",
  "craft-sheet 0.1.0 (git+https://github.com/storytold/craft-libs?rev=c09cc994ba803972cbf7ae7f0c911035a6f43ce4)",
  "craft-xml 0.1.0 (git+https://github.com/storytold/craft-libs?rev=c09cc994ba803972cbf7ae7f0c911035a6f43ce4)",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
 ]
 
 [[package]]
@@ -1708,7 +1708,7 @@ dependencies = [
  "craft-opc 0.1.0 (git+https://github.com/storytold/craft-libs?rev=d525cf04982a102cd219b437c96f4823b831d436)",
  "craft-sheet 0.1.0 (git+https://github.com/storytold/craft-libs?rev=d525cf04982a102cd219b437c96f4823b831d436)",
  "craft-xml 0.1.0 (git+https://github.com/storytold/craft-libs?rev=d525cf04982a102cd219b437c96f4823b831d436)",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
 ]
 
 [[package]]
@@ -1718,7 +1718,7 @@ source = "git+https://github.com/storytold/craft-libs?rev=c09cc994ba803972cbf7ae
 dependencies = [
  "quick-xml 0.41.0",
  "serde",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
 ]
 
 [[package]]
@@ -1728,7 +1728,7 @@ source = "git+https://github.com/storytold/craft-libs?rev=c7f3ca30aba60683533097
 dependencies = [
  "quick-xml 0.41.0",
  "serde",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
 ]
 
 [[package]]
@@ -1738,7 +1738,7 @@ source = "git+https://github.com/storytold/craft-libs?rev=d525cf04982a102cd219b4
 dependencies = [
  "quick-xml 0.41.0",
  "serde",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
 ]
 
 [[package]]
@@ -1747,7 +1747,7 @@ version = "0.1.0"
 source = "git+https://github.com/storytold/craft-libs?rev=c09cc994ba803972cbf7ae7f0c911035a6f43ce4#c09cc994ba803972cbf7ae7f0c911035a6f43ce4"
 dependencies = [
  "flate2",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
  "zip",
 ]
 
@@ -1757,7 +1757,7 @@ version = "0.1.0"
 source = "git+https://github.com/storytold/craft-libs?rev=c7f3ca30aba60683533097983e3a3a18eace6348#c7f3ca30aba60683533097983e3a3a18eace6348"
 dependencies = [
  "flate2",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
  "zip",
 ]
 
@@ -1767,7 +1767,7 @@ version = "0.1.0"
 source = "git+https://github.com/storytold/craft-libs?rev=d525cf04982a102cd219b437c96f4823b831d436#d525cf04982a102cd219b437c96f4823b831d436"
 dependencies = [
  "flate2",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
  "zip",
 ]
 
@@ -1891,7 +1891,7 @@ dependencies = [
  "log",
  "serde",
  "serde_json",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
  "unicode-properties",
 ]
 
@@ -1940,7 +1940,7 @@ dependencies = [
  "image",
  "log",
  "symphonia",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
 ]
 
 [[package]]
@@ -1953,7 +1953,7 @@ dependencies = [
  "deckcraft-geom",
  "serde",
  "serde_json",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
  "unicode-segmentation",
 ]
 
@@ -1971,7 +1971,7 @@ dependencies = [
  "kurbo",
  "log",
  "serde",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
 ]
 
 [[package]]
@@ -1984,7 +1984,7 @@ dependencies = [
  "deckcraft-model",
  "log",
  "miniz_oxide 0.9.1",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
 ]
 
 [[package]]
@@ -2001,7 +2001,7 @@ dependencies = [
  "deckcraft-color",
  "deckcraft-geom",
  "deckcraft-model",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
 ]
 
 [[package]]
@@ -2262,7 +2262,7 @@ dependencies = [
  "document-features",
  "image",
  "num-traits",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
 ]
 
 [[package]]
@@ -2563,7 +2563,7 @@ dependencies = [
  "chrono",
  "js-sys",
  "serde",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
 ]
 
 [[package]]
@@ -2592,7 +2592,7 @@ dependencies = [
  "log",
  "serde",
  "serde_json",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
  "unicode-segmentation",
  "url",
  "web-time",
@@ -2605,7 +2605,7 @@ source = "git+https://github.com/storytold/gridcraft?rev=c69c968a3e53e4b52e2030f
 dependencies = [
  "gridcraft-core",
  "serde",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
  "unicode-general-category",
 ]
 
@@ -2641,7 +2641,7 @@ dependencies = [
  "serde_json",
  "sha1 0.11.0",
  "sha2 0.11.3",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
 ]
 
 [[package]]
@@ -2686,7 +2686,7 @@ dependencies = [
  "gridcraft-model",
  "quick-xml 0.42.0",
  "sha2 0.11.3",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
  "zip",
 ]
 
@@ -3644,7 +3644,7 @@ dependencies = [
  "rayon",
  "sha2 0.11.3",
  "stringprep",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
  "weezl 0.2.1",
 ]
 
@@ -4067,7 +4067,7 @@ dependencies = [
  "log",
  "ndarray",
  "rayon",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
 ]
 
 [[package]]
@@ -4091,7 +4091,7 @@ dependencies = [
  "serde",
  "serde_html_form 0.4.2",
  "serde_json",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
  "tokio",
  "tower",
  "tower-http",
@@ -4629,7 +4629,7 @@ dependencies = [
  "rand 0.9.5",
  "rand_chacha 0.9.0",
  "simd_helpers",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
  "v_frame",
  "wasm-bindgen",
 ]
@@ -5528,11 +5528,11 @@ dependencies = [
 
 [[package]]
 name = "thiserror"
-version = "2.0.22"
+version = "2.0.24"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7b7327c14fbbaded77b23f1429185cf047428534ba6ca9f748e5cc2dcafc32ba"
+checksum = "c21300cb2a837045128c2d4c73955e9e85128ad08d789c1b41c24ee1b116d8d6"
 dependencies = [
- "thiserror-impl 2.0.22",
+ "thiserror-impl 2.0.24",
 ]
 
 [[package]]
@@ -5548,9 +5548,9 @@ dependencies = [
 
 [[package]]
 name = "thiserror-impl"
-version = "2.0.22"
+version = "2.0.24"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b986a5e7f7af45e778b1dfb9aa98546d812c3bb6b7250d58fefc5014e90b8e7b"
+checksum = "a34eeede7ab47a68da2c8682932c532f95f05d48040854615b1abea0beb3f2a1"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -6030,7 +6030,7 @@ dependencies = [
  "peniko",
  "png",
  "smallvec",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
 ]
 
 [[package]]
@@ -6047,7 +6047,7 @@ dependencies = [
  "peniko",
  "png",
  "smallvec",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
 ]
 
 [[package]]
@@ -6063,7 +6063,7 @@ dependencies = [
  "peniko",
  "png",
  "smallvec",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
 ]
 
 [[package]]
@@ -6501,7 +6501,7 @@ dependencies = [
  "log",
  "serde",
  "serde_json",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
  "unicode-segmentation",
  "url",
  "wordcraft-geom",
@@ -6556,7 +6556,7 @@ dependencies = [
  "rustix 1.1.6",
  "serde",
  "serde_json",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
  "winapi-util",
  "winsafe",
  "wordcraft-doc",
@@ -6659,7 +6659,7 @@ dependencies = [
  "js-sys",
  "kurbo",
  "log",
- "thiserror 2.0.22",
+ "thiserror 2.0.24",
  "wordcraft-doc",
  "wordcraft-fonts",
  "wordcraft-geom",
