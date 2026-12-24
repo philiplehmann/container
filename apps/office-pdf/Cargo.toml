@@ -39,11 +39,11 @@ ocr-rs = { version = "2.4", default-features = false }
 # ArtCraft engines (MIT OR Apache-2.0), each pinned to one commit; bump them together with the
 # [patch.crates-io] block below.
 # WordCraft: DOCX / DOC / ODT / RTF / HTML / Markdown / TXT.
-wordcraft-engine = { git = "https://github.com/storytold/wordcraft", rev = "84a1b515d675da8b957ee95c5a0b95895f61ab5c" }
+wordcraft-engine = { git = "https://github.com/storytold/wordcraft", rev = "739a2da81edae1148a4f7d8680f592333c1b025c" }
 # DeckCraft: PPTX / PPT.
 deckcraft-engine = { git = "https://github.com/storytold/deckcraft", rev = "553cbd8289f469733ff64d80eb17e0f3e1797b9f" }
 # GridCraft: XLSX / XLS / XLSB / ODS / CSV.
-gridcraft-engine = { git = "https://github.com/storytold/gridcraft", rev = "5db2b4fa1311858a53dbf1f4ce7a38d58231bd75" }
+gridcraft-engine = { git = "https://github.com/storytold/gridcraft", rev = "88c5a8e30b264381f103603d13d406a682449fa4" }
 # craft-libs' PDF reader (vendored hayro): text extraction and page rendering. Same revision as
 # WordCraft's, so the build has one craft-pdf.
 craft-pdf = { git = "https://github.com/storytold/craft-libs", rev = "aefb39847582b2515a995fb2300ddcb8dba0c377", features = ["read", "interpret", "raster"] }
