@@ -62,6 +62,12 @@
       "groupName": "craft engines"
     },
     {
+      "description": "Update testcontainers and testcontainers-modules together: each modules release requires the matching testcontainers release, and bollard pins bollard-stubs exactly, so the two versions cannot coexist in Cargo.lock",
+      "matchManagers": ["cargo"],
+      "matchDepNames": ["testcontainers", "testcontainers-modules"],
+      "groupName": "testcontainers-rs"
+    },
+    {
       "description": "office-pdf's OCR: the Docker image pins MNN and the models by checksum",
       "matchManagers": ["cargo"],
       "matchDepNames": ["ocr-rs"],
