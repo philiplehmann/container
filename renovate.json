@@ -83,6 +83,15 @@
       "description": "One PR for the Rust version: mise.toml, the rust:<version> build images and Cargo.toml rust-version must stay equal (checked by @riwi/cargo:lint)",
       "matchDepNames": ["rust"],
       "groupName": "Rust"
+    },
+    {
+      "description": "Take the Rust version for mise.toml and Cargo.toml from the rust:<version>-slim-trixie tags: the images are published after the Rust release, and the group must not be updated before they exist",
+      "matchManagers": ["mise", "custom.regex"],
+      "matchDepNames": ["rust"],
+      "overrideDatasource": "docker",
+      "overridePackageName": "rust",
+      "extractVersion": "^(?<version>\\d+\\.\\d+\\.\\d+)-slim-trixie$",
+      "pinDigests": false
     }
   ]
 }
