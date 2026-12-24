@@ -33,8 +33,8 @@ minio = "0.4"
 futures-util = { version = "0.3", default-features = false, features = ["std", "io"] }
 
 [dev-dependencies]
-testcontainers = { version = "0.27.2", features = ["blocking"] }
-testcontainers-modules = { version = "0.15.0", features = ["minio"] }
+testcontainers = { version = "0.29.2", features = ["blocking"] }
+testcontainers-modules = { version = "0.16.0", features = ["minio"] }
 rcgen = "0.14"
 tempfile = "3"
 tower = "0.5"
