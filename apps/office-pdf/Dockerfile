@@ -22,7 +22,7 @@ RUN sh /tmp/fetch-ocr-models.sh /models
 # Toolchain and build dependencies only, the image the `binary-<arch>` targets run `cargo build` in
 # (same Debian, so the same glibc and libstdc++, as the runtime image). Its version must match
 # `rust` in the root mise.toml (checked by the lint target).
-FROM rust:1.100.1-slim-trixie@sha256:bdf548b9314415469f081d13981d641e7720fb716ca288af2006993cdf8fd819 AS builder
+FROM rust:1.100.1-slim-trixie@sha256:ad7ede69a91f2774ba938f9beeb7971568f056854f269b7be7b27cfb4d72062e AS builder
 
 # OCR (ocr-rs) compiles a C++ bridge to MNN and generates its bindings with bindgen (libclang).
 RUN --mount=type=cache,target=/var/lib/apt/lists,sharing=locked \
