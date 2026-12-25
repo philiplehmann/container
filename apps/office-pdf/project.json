@@ -49,6 +49,7 @@
     },
     "docker-test": {
       "executor": "@riwi/bun:test",
+      "inputs": ["default", "^production", "{workspaceRoot}/docker/collect-runtime.sh"],
       "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
       "dependsOn": ["docker-build-test"],
       "options": {
@@ -99,6 +100,7 @@
     },
     "docker-push": {
       "executor": "@riwi/docker:build",
+      "inputs": ["default", "{workspaceRoot}/docker/collect-runtime.sh"],
       "dependsOn": ["binary-amd64", "binary-arm64"],
       "options": {
         "platforms": ["amd64", "arm64"],

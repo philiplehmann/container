@@ -18,3 +18,8 @@ Values, probes and examples: [mailhog chart README](../../charts/mailhog/README.
 
 - SMTP 1025
 - HTTP 8025
+
+## Debugging
+
+The image is distroless: it has no shell or package manager, so `docker exec ... sh` does not work.
+Use `docker debug <container>` or `kubectl debug` with a debug image instead.

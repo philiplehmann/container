@@ -4,13 +4,11 @@
 # Tip: Modify "docker-build" options in project.json to change docker build args.
 #
 # Run the container with `docker run -p 3000:3000 -t philiplehmann/pdftk`.
-FROM oven/bun:1.5.0-slim@sha256:87bb0c95059d336a4f0eeb75385e4035a6027e7323ac0d91587c2fa83e44123d AS pdftk
+FROM oven/bun:1.5.0-slim@sha256:87bb0c95059d336a4f0eeb75385e4035a6027e7323ac0d91587c2fa83e44123d AS builder
 
 ARG PDFTK_VERSION
 ARG PDFTK_SHA256
 ARG BUILDKIT_SBOM_SCAN_STAGE=true
-ARG JAVA_VERSION
-ARG TARGETPLATFORM
 
 RUN --mount=type=cache,target=/var/lib/apt/lists,sharing=locked \
     --mount=type=cache,target=/var/cache/apt,sharing=locked \
@@ -20,52 +18,47 @@ RUN --mount=type=cache,target=/var/lib/apt/lists,sharing=locked \
                     curl ca-certificates && \
     mkdir -p /pdftk && \
     curl -fsSL --retry 3 -o /pdftk/pdftk.jar "https://gitlab.com/api/v4/projects/5024297/packages/generic/pdftk-java/v${PDFTK_VERSION}/pdftk-all.jar" && \
-    echo "${PDFTK_SHA256}  /pdftk/pdftk.jar" | sha256sum -c - && \
-    \
-    case "${TARGETPLATFORM}" in \
-        "linux/amd64") JRE_ARCH="x64" ;; \
-        "linux/arm64") JRE_ARCH="aarch64" ;; \
-        *) echo "Unsupported platform: ${TARGETPLATFORM}" >&2; exit 1 ;; \
-    esac && \
-    JRE_BASE_URL="https://github.com/adoptium/temurin${JAVA_VERSION%%.*}-binaries/releases/download/jdk-${JAVA_VERSION%+*}%2B${JAVA_VERSION#*+}" && \
-    JRE_FILE="OpenJDK${JAVA_VERSION%%.*}U-jre_${JRE_ARCH}_linux_hotspot_${JAVA_VERSION%+*}_${JAVA_VERSION#*+}.tar.gz" && \
-    mkdir /java && \
-    curl -fsSL --retry 3 "${JRE_BASE_URL}/${JRE_FILE}.sha256.txt" -o /tmp/SHA256.txt && \
-    curl -fsSL --retry 3 "${JRE_BASE_URL}/${JRE_FILE}" -o "/tmp/${JRE_FILE}" && \
-    echo "$(cut -d' ' -f1 /tmp/SHA256.txt)  /tmp/${JRE_FILE}" | sha256sum -c - && \
-    tar --strip-components=1 -C /java -zxf "/tmp/${JRE_FILE}" && \
-    rm -f /tmp/SHA256.txt "/tmp/${JRE_FILE}"
+    echo "${PDFTK_SHA256}  /pdftk/pdftk.jar" | sha256sum -c -
 
-FROM oven/bun:1.5.0-slim@sha256:87bb0c95059d336a4f0eeb75385e4035a6027e7323ac0d91587c2fa83e44123d
+WORKDIR /app
+
+RUN mkdir tmp
+
+COPY dist/apps/pdftk pdftk
+
+# You can remove this install step if you build with `--bundle` option.
+# The bundled output will include external dependencies.
+RUN bun install --production --cwd pdftk
+
+FROM oven/bun:1.5.0-distroless@sha256:68cb4fac8a13b70a8f4921ef471fef7978959debf5b7381210665a873b354df2 AS bun
+
+# distroless/java: Temurin JRE, no shell or package manager, so nothing can RUN in this stage.
+# The Java version comes with the image.
+FROM gcr.io/distroless/java25-debian13:nonroot@sha256:1824306a43ade0e23658a606e8b6bd4422778a5e5d437cfc7c4035dce32396ca
 
 ENV HOST=0.0.0.0
 ENV PORT=3000
+ENV PDFTK_JAR=/pdftk/pdftk.jar
 ENV PDFTK_PROCESS_ENABLED=false
 ENV PDFTK_PROCESS_RETENTION_MS=3600000
 ENV PDFTK_PROCESS_MAX_COMPLETED=1000
+# Same as in the oven/bun images
+ENV BUN_RUNTIME_TRANSPILER_CACHE_PATH=0
 
 LABEL org.opencontainers.image.authors="me@philiplehmann.ch"
 
 WORKDIR /app
 
-RUN mkdir /app/tmp && \
-    chown -R 1000:1000 /app/tmp
-
-COPY --from=pdftk /pdftk /pdftk
-COPY --from=pdftk /java /java
-COPY apps/pdftk/bin/pdftk /bin/pdftk
-COPY dist/apps/pdftk pdftk
-
-ENV JAVA_HOME=/java
-ENV PATH=$JAVA_HOME/bin/:$PATH
-
-# You can remove this install step if you build with `--bundle` option.
-# The bundled output will include external dependencies.
-RUN bun install --production --cwd pdftk
+COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
+COPY --from=builder /pdftk /pdftk
+COPY --from=builder /app/pdftk pdftk
+COPY --from=builder --chown=1000:1000 /app/tmp tmp
 
 USER 1000:1000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
     CMD ["bun", "-e", "fetch(`http://127.0.0.1:${process.env.PORT}/health/liveness`).then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
 
+# The base image's entrypoint is `java -jar`.
+ENTRYPOINT []
 CMD [ "bun", "pdftk" ]

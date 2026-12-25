@@ -4,17 +4,32 @@
 # Tip: Modify "docker-build" options in project.json to change docker build args.
 #
 # Run the container with `docker run -p 3000:3000 -t poppler`.
-FROM oven/bun:1.5.0-slim@sha256:87bb0c95059d336a4f0eeb75385e4035a6027e7323ac0d91587c2fa83e44123d
-
-LABEL org.opencontainers.image.authors="me@philiplehmann.ch"
+FROM oven/bun:1.5.0-slim@sha256:87bb0c95059d336a4f0eeb75385e4035a6027e7323ac0d91587c2fa83e44123d AS builder
 
 ARG POPPLER_VERSION
+ARG BUILDKIT_SBOM_SCAN_STAGE=true
 
 RUN --mount=type=cache,target=/var/lib/apt/lists,sharing=locked \
     --mount=type=cache,target=/var/cache/apt,sharing=locked \
     rm -f /etc/apt/apt.conf.d/docker-clean && \
     apt-get update && \
     apt-get install --no-install-recommends --yes poppler-utils=${POPPLER_VERSION}
+
+COPY docker/collect-runtime.sh /usr/local/bin/collect-runtime.sh
+RUN collect-runtime.sh /rootfs /usr/bin/pdftotext /usr/bin/pdftohtml
+
+WORKDIR /app
+
+COPY dist/apps/poppler poppler
+
+# You can remove this install step if you build with `--bundle` option.
+# The bundled output will include external dependencies.
+RUN bun install --production --cwd poppler
+
+# distroless: no shell or package manager, so nothing can RUN in this stage
+FROM oven/bun:1.5.0-distroless@sha256:68cb4fac8a13b70a8f4921ef471fef7978959debf5b7381210665a873b354df2
+
+LABEL org.opencontainers.image.authors="me@philiplehmann.ch"
 
 WORKDIR /app
 
@@ -24,15 +39,14 @@ ENV POPPLER_PROCESS_ENABLED=false
 ENV POPPLER_PROCESS_RETENTION_MS=3600000
 ENV POPPLER_PROCESS_MAX_COMPLETED=1000
 
-COPY dist/apps/poppler poppler
-
-# You can remove this install step if you build with `--bundle` option.
-# The bundled output will include external dependencies.
-RUN bun install --production --cwd poppler
+COPY --from=builder /rootfs /
+COPY --from=builder /app/poppler poppler
 
 USER 1000:1000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
     CMD ["bun", "-e", "fetch(`http://127.0.0.1:${process.env.PORT}/health/liveness`).then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
 
+# The base image's entrypoint is bun itself.
+ENTRYPOINT []
 CMD [ "bun", "poppler" ]

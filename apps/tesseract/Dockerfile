@@ -4,18 +4,11 @@
 # Tip: Modify "docker-build" options in project.json to change docker build args.
 #
 # Run the container with `docker run -p 3000:3000 -t philiplehmann/tesseract`.
-FROM oven/bun:1.5.0-slim@sha256:87bb0c95059d336a4f0eeb75385e4035a6027e7323ac0d91587c2fa83e44123d
-
-ENV HOST=0.0.0.0
-ENV PORT=3000
-ENV TESSERACT_PROCESS_ENABLED=false
-ENV TESSERACT_PROCESS_RETENTION_MS=3600000
-ENV TESSERACT_PROCESS_MAX_COMPLETED=1000
+FROM oven/bun:1.5.0-slim@sha256:87bb0c95059d336a4f0eeb75385e4035a6027e7323ac0d91587c2fa83e44123d AS builder
 
 ARG TESSERACT_VERSION
 ARG TESSERACT_LOCALE_VERSION
-
-LABEL org.opencontainers.image.authors="me@philiplehmann.ch"
+ARG BUILDKIT_SBOM_SCAN_STAGE=true
 
 RUN --mount=type=cache,target=/var/lib/apt/lists,sharing=locked \
     --mount=type=cache,target=/var/cache/apt,sharing=locked \
@@ -25,8 +18,10 @@ RUN --mount=type=cache,target=/var/lib/apt/lists,sharing=locked \
                     tesseract-ocr=${TESSERACT_VERSION} \
                     tesseract-ocr-deu=${TESSERACT_LOCALE_VERSION} \
                     tesseract-ocr-fra=${TESSERACT_LOCALE_VERSION} \
-                    tesseract-ocr-eng=${TESSERACT_LOCALE_VERSION} \
-                    imagemagick
+                    tesseract-ocr-eng=${TESSERACT_LOCALE_VERSION}
+
+COPY docker/collect-runtime.sh /usr/local/bin/collect-runtime.sh
+RUN collect-runtime.sh /rootfs /usr/bin/tesseract /usr/share/tesseract-ocr
 
 WORKDIR /app
 
@@ -36,9 +31,27 @@ COPY dist/apps/tesseract tesseract
 # The bundled output will include external dependencies.
 RUN bun install --production --cwd tesseract
 
+# distroless: no shell or package manager, so nothing can RUN in this stage
+FROM oven/bun:1.5.0-distroless@sha256:68cb4fac8a13b70a8f4921ef471fef7978959debf5b7381210665a873b354df2
+
+LABEL org.opencontainers.image.authors="me@philiplehmann.ch"
+
+WORKDIR /app
+
+ENV HOST=0.0.0.0
+ENV PORT=3000
+ENV TESSERACT_PROCESS_ENABLED=false
+ENV TESSERACT_PROCESS_RETENTION_MS=3600000
+ENV TESSERACT_PROCESS_MAX_COMPLETED=1000
+
+COPY --from=builder /rootfs /
+COPY --from=builder /app/tesseract tesseract
+
 USER 1000:1000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
     CMD ["bun", "-e", "fetch(`http://127.0.0.1:${process.env.PORT}/health/liveness`).then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
 
+# The base image's entrypoint is bun itself.
+ENTRYPOINT []
 CMD [ "bun", "tesseract" ]

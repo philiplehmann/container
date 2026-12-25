@@ -9,29 +9,24 @@ ARG BUILDKIT_SBOM_SCAN_STAGE=true
 
 # Install MailHog:
 RUN mkdir -p /root/gocode && \
-    GOSUMDB=off GOPATH=/root/gocode GOPROXY=https://proxy.golang.org/cached-only go install github.com/mailhog/MailHog@${MAILHOG_VERSION}
+    CGO_ENABLED=0 GOSUMDB=off GOPATH=/root/gocode GOPROXY=https://proxy.golang.org/cached-only go install github.com/mailhog/MailHog@${MAILHOG_VERSION}
 
-FROM debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
+COPY apps/mailhog/healthcheck.go /tmp/healthcheck.go
+RUN CGO_ENABLED=0 go build -ldflags="-s -w" -o /usr/local/bin/healthcheck /tmp/healthcheck.go
+
+# distroless/static: no libc, shell or package manager, the binaries are static
+FROM gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5
 
 LABEL org.opencontainers.image.authors="me@philiplehmann.ch"
 
-RUN --mount=type=cache,target=/var/lib/apt/lists,sharing=locked \
-    --mount=type=cache,target=/var/cache/apt,sharing=locked \
-    rm -f /etc/apt/apt.conf.d/docker-clean && \
-    apt-get update && \
-    apt-get upgrade --yes
-RUN useradd -ms /bin/bash -u 1000 mailhog
+COPY --from=builder /root/gocode/bin/MailHog /usr/local/bin/healthcheck /usr/local/bin/
 
-COPY --from=builder /root/gocode/bin/MailHog /usr/local/bin/
-
-USER mailhog
-
-WORKDIR /home/mailhog
+USER 1000:1000
 
 # Expose the SMTP and HTTP ports:
 EXPOSE 1025 8025
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-    CMD ["bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8025"]
+    CMD ["/usr/local/bin/healthcheck"]
 
 CMD ["MailHog"]
