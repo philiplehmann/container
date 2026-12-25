@@ -169,6 +169,11 @@ curl -X DELETE 'http://localhost:3000/processes'
 curl -X DELETE 'http://localhost:3000/processes?olderThan=60000'
 ```
 
+## Debugging
+
+The image is distroless: it has no shell or package manager, so `docker exec ... sh` does not work.
+Use `docker debug <container>` or `kubectl debug` with a debug image instead.
+
 ## online test
 
 [![tesseract.api.datage.ch](https://uptime.riwi.dev/api/badge/37/status)](https://tesseract.api.datage.ch/)

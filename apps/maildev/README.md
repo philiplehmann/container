@@ -302,6 +302,11 @@ docker logs maildev-server
 docker logs -f maildev-server
 ```
 
+## Debugging
+
+The image is distroless: it has no shell or package manager, so `docker exec ... sh` does not work.
+Use `docker debug <container>` or `kubectl debug` with a debug image instead.
+
 ## Comparison with MailCatcher
 
 | Feature              | MailDev            | MailCatcher        |

@@ -151,7 +151,8 @@ curl -X POST \
 
 ## Process Management
 
-The service includes endpoints for monitoring and managing running child processes.
+The service includes endpoints for monitoring and managing running child processes. In the Docker image their
+`command` is `java`, as pdftk runs without a wrapper script there.
 
 ### Environment Variables
 
@@ -197,6 +198,11 @@ curl -X DELETE 'http://localhost:3000/processes'
 # Clear processes older than 1 minute
 curl -X DELETE 'http://localhost:3000/processes?olderThan=60000'
 ```
+
+## Debugging
+
+The image is distroless: it has no shell or package manager, so `docker exec ... sh` does not work.
+Use `docker debug <container>` or `kubectl debug` with a debug image instead.
 
 ## online test
 

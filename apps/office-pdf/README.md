@@ -257,6 +257,11 @@ handling of these variables.
 Text is laid out with the fonts fontconfig finds. The image ships Liberation, DejaVu, Carlito,
 Caladea and Noto; mount or install more fonts (e.g. `fonts-noto-cjk`) for other scripts.
 
+## Debugging
+
+The image is distroless: it has no shell or package manager, so `docker exec ... sh` does not work.
+Use `docker debug <container>` or `kubectl debug` with a debug image instead.
+
 ## Development
 
 The toolchain is `rust` in the root `mise.toml` (installed by mise). OCR needs a C++

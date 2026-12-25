@@ -49,25 +49,31 @@ RUN arch="$(uname -m)" && \
 ENV MNN_LIB_DIR=/opt/mnn/lib
 ENV MNN_INCLUDE_DIR=/opt/mnn/include
 
-FROM debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
-
-ARG TARGETARCH
-
-LABEL org.opencontainers.image.authors="me@philiplehmann.ch"
-
-# Fonts: the engines lay out text with the fonts fontconfig finds (loaded at runtime, hence
-# libfontconfig1); libstdc++6 for the OCR runtime (MNN, C++). Carlito and Caladea are metric
-# compatible with Calibri and Cambria, Liberation with Arial, Times New Roman and Courier New. Add
-# fonts-noto-cjk for Chinese, Japanese and Korean.
+# Fonts: the engines lay out text with the fonts fontconfig finds (libfontconfig is loaded at
+# runtime). Carlito and Caladea are metric compatible with Calibri and Cambria, Liberation with
+# Arial, Times New Roman and Courier New. Add fonts-noto-cjk for Chinese, Japanese and Korean.
+FROM debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979 AS fonts
 RUN --mount=type=cache,target=/var/lib/apt/lists,sharing=locked \
     --mount=type=cache,target=/var/cache/apt,sharing=locked \
     rm -f /etc/apt/apt.conf.d/docker-clean && \
     apt-get update && \
     apt-get upgrade --yes && \
     apt-get install --yes --no-install-recommends \
-                    ca-certificates libfontconfig1 fontconfig libstdc++6 \
+                    libfontconfig1 fontconfig \
                     fonts-liberation2 fonts-dejavu-core fonts-crosextra-carlito fonts-crosextra-caladea fonts-noto-core
+COPY docker/collect-runtime.sh /usr/local/bin/collect-runtime.sh
+RUN collect-runtime.sh /rootfs "/usr/lib/$(uname -m)-linux-gnu/libfontconfig.so.1" \
+      /etc/fonts /usr/share/fontconfig /usr/share/fonts /var/cache/fontconfig
 
+# distroless/cc ships glibc, libstdc++ (for the OCR runtime MNN) and ca-certificates; no shell or
+# package manager, so nothing can RUN in this stage
+FROM gcr.io/distroless/cc-debian13:nonroot@sha256:147226966a55b5d45e282d5c504872f2b0abcc2ef2a3a7eba44f8e175f872bdd
+
+ARG TARGETARCH
+
+LABEL org.opencontainers.image.authors="me@philiplehmann.ch"
+
+COPY --from=fonts /rootfs /
 # --chmod: independent of the file mode the binary has in the build context.
 COPY --from=binary --chmod=0755 /${TARGETARCH}/office-pdf /usr/local/bin/office-pdf
 COPY --from=models /models /usr/share/office-pdf/models
