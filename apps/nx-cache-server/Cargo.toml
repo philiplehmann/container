@@ -2,7 +2,7 @@
 name = "nx-cache-server"
 version = "2.6.0"
 edition = "2021"
-rust-version = "1.100.1"
+rust-version = "1.101.0"
 license = "Apache-2.0"
 publish = false
 description = "Self-hosted Nx remote cache server backed by S3 and S3-compatible storage"
